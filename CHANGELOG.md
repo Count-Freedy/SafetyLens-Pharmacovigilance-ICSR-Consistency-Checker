@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 — 2026-12-19
+
+Frontend-only enterprise UX & 3D studio overhaul (backend API unchanged):
+
+- Added dual enterprise theme (**Midnight Pro** ↔ **Clinical Daylight**) persisted in `localStorage`, refined glass surfaces, custom scrollbars, and sticky headers.
+- Added **6-step interactive Guided Walkthrough**, first-visit welcome banner, plain-English glossary for `C1–C15` and uncertainty tags, and contextual `(i)` `InfoTip` popovers across metrics, KPIs, badges, and rules.
+- Upgraded **3D Case Risk Universe** (`RiskUniverse3D.tsx`) with camera fly-to presets, status-filter dimming, animated energy pulses on cross-case arcs, fullscreen toggle, and theme sync.
+- Added **3D Benchmark Prism City** (`EvalMetrics3D.tsx`) for `C1–C15` metrics and **Live 3D Risk Beacon** (`MiniRiskBeacon3D.tsx`) inside the Live Analyzer.
+- Overhauled **Review Queue** (Split Inbox ⇄ Cards, triage progress bar, review-state tabs, sorting, inline reviewer notes, 5-step vertical stepper, `J`/`K`/`C`/`D`/`F` shortcuts), **Live Analyzer** (Visual Guided Form Builder + 4 presets + JSON/XML mode), **Cases Directory** (Portfolio Card Grid ⇄ Sortable Table with radial Consistency rings), **Rule Health & Eval** (smoke-detector analogies, precision cards, 100-dot low-prevalence waffle matrix), and **Import / Export Data Hub** modal.
+
 ## 0.3.0 — 2026-12-19
 
 - Added full-stack **SafetyLens Studio** web app: **FastAPI REST backend** (`api/server.py`) + **React 19 / TypeScript / Vite / Tailwind CSS / Three.js** frontend (`frontend/`).

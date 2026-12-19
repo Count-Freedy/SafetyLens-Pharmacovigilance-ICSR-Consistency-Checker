@@ -1,25 +1,33 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   Box,
-  Download,
+  Compass,
+  Database,
   FileCode2,
   FolderKanban,
   ListChecks,
-  Search,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
 } from "lucide-react";
 import { api } from "./api";
-import { CaseTimeline, HighlightedEvidence, RiskGauge, SeverityBadge, StatusBadge } from "./components/Badges";
 import { AnalyzerView } from "./components/AnalyzerView";
 import { CaseDrawer } from "./components/CaseDrawer";
+import { CasesDirectoryView } from "./components/CasesDirectoryView";
+import { ExportImportModal } from "./components/ExportImportMenu";
 import { HealthEvalView } from "./components/HealthEvalView";
+import { InfoTip } from "./components/InfoTip";
+import { ReviewQueueView } from "./components/ReviewQueueView";
 import { RiskUniverse3D } from "./components/RiskUniverse3D";
+import { WalkthroughModal } from "./components/WalkthroughModal";
+import { CHECK_META, METRIC_META, STATUS_META } from "./data/glossary";
 import type {
   CaseDetailData,
   CaseListItem,
   FeedbackDecision,
+  FeedbackRecord,
   FindingItem,
   OverviewData,
   RuleHealthRow,
@@ -29,21 +37,31 @@ type NavTab = "overview" | "queue" | "analyzer" | "cases" | "health";
 
 export function App() {
   const [tab, setTab] = useState<NavTab>("overview");
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    return (localStorage.getItem("safetylens_theme") as "dark" | "light") || "dark";
+  });
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [findings, setFindings] = useState<FindingItem[]>([]);
   const [cases, setCases] = useState<CaseListItem[]>([]);
   const [ruleHealth, setRuleHealth] = useState<RuleHealthRow[]>([]);
+  const [feedbackLog, setFeedbackLog] = useState<FeedbackRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  // Filters
-  const [search, setSearch] = useState("");
-  const [sevFilter, setSevFilter] = useState("");
-  const [chkFilter, setChkFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  // Navigation / cross-view handoff
+  const [queueCheckSeed, setQueueCheckSeed] = useState("");
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+  const [showWelcome, setShowWelcome] = useState(() => !localStorage.getItem("safetylens_welcome_hidden"));
+  const [dataHubOpen, setDataHubOpen] = useState(false);
 
   // Drawer
   const [drawerDetail, setDrawerDetail] = useState<CaseDetailData | null>(null);
   const [drawerLoading, setDrawerLoading] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("safetylens_theme", theme);
+  }, [theme]);
 
   const loadAll = useCallback(async () => {
     try {
@@ -52,6 +70,7 @@ export function App() {
       setFindings(fd.findings);
       setCases(cs.cases);
       setRuleHealth(fb.rule_health);
+      setFeedbackLog(fb.records as FeedbackRecord[]);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to connect to SafetyLens API");
@@ -66,53 +85,33 @@ export function App() {
     setDrawerLoading(true);
     setDrawerDetail(null);
     try {
-      const detail = await api.caseDetail(caseId);
-      setDrawerDetail(detail);
+      setDrawerDetail(await api.caseDetail(caseId));
     } finally {
       setDrawerLoading(false);
     }
   }, []);
 
   const submitFeedback = useCallback(
-    async (caseId: string, checkId: string, hash: string, decision: FeedbackDecision) => {
-      const resp = await api.submitFeedback({ case_id: caseId, check_id: checkId, finding_hash: hash, decision });
+    async (caseId: string, checkId: string, hash: string, decision: FeedbackDecision, note = "") => {
+      const resp = await api.submitFeedback({
+        case_id: caseId,
+        check_id: checkId,
+        finding_hash: hash,
+        decision,
+        reviewer_note: note,
+      });
       setRuleHealth(resp.rule_health);
+      const saved = resp.record as FeedbackRecord;
+      setFeedbackLog((prev) => [saved, ...prev]);
+
       setFindings((prev) =>
-        prev.map((f) =>
-          f.finding_hash === hash
-            ? {
-                ...f,
-                feedback: {
-                  timestamp: new Date().toISOString(),
-                  case_id: caseId,
-                  check_id: checkId,
-                  finding_hash: hash,
-                  decision,
-                  reviewer_note: "",
-                },
-              }
-            : f
-        )
+        prev.map((f) => (f.finding_hash === hash ? { ...f, feedback: saved } : f))
       );
       setDrawerDetail((prev) =>
         prev && prev.case.case_id === caseId
           ? {
               ...prev,
-              findings: prev.findings.map((f) =>
-                f.finding_hash === hash
-                  ? {
-                      ...f,
-                      feedback: {
-                        timestamp: new Date().toISOString(),
-                        case_id: caseId,
-                        check_id: checkId,
-                        finding_hash: hash,
-                        decision,
-                        reviewer_note: "",
-                      },
-                    }
-                  : f
-              ),
+              findings: prev.findings.map((f) => (f.finding_hash === hash ? { ...f, feedback: saved } : f)),
             }
           : prev
       );
@@ -129,52 +128,54 @@ export function App() {
     []
   );
 
-  const filteredFindings = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return findings.filter((f) => {
-      if (sevFilter && f.severity !== sevFilter) return false;
-      if (chkFilter && f.check_id !== chkFilter) return false;
-      if (statusFilter && f.readiness_status !== statusFilter) return false;
-      if (q) {
-        const hay = [
-          f.case_id,
-          f.check_id,
-          f.what_was_found,
-          f.why_flagged,
-          f.where_evidence_is,
-          f.what_remains_uncertain,
-          f.what_needs_review,
-        ]
-          .join(" ")
-          .toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-  }, [findings, search, sevFilter, chkFilter, statusFilter]);
-
-  const checkOptions = useMemo(() => Array.from(new Set(findings.map((f) => f.check_id))).sort(), [findings]);
-
-  const navItems: { id: NavTab; label: string; icon: typeof Box; badge?: number }[] = [
-    { id: "overview", label: "3D Overview", icon: Box },
-    { id: "queue", label: "Review Queue", icon: ListChecks, badge: findings.length },
-    { id: "analyzer", label: "Live Analyzer", icon: FileCode2 },
-    { id: "cases", label: "Cases Directory", icon: FolderKanban, badge: cases.length },
-    { id: "health", label: "Rule Health & Eval", icon: Activity },
+  const navItems: { id: NavTab; label: string; desc: string; icon: typeof Box; badge?: number }[] = [
+    { id: "overview", label: "3D Command", desc: "Spatial risk map", icon: Box },
+    { id: "queue", label: "Review Queue", desc: "5-part triage inbox", icon: ListChecks, badge: findings.length },
+    { id: "analyzer", label: "Live Analyzer", desc: "Form, JSON & XML", icon: FileCode2 },
+    { id: "cases", label: "Cases Directory", desc: "Portfolio & table", icon: FolderKanban, badge: cases.length },
+    { id: "health", label: "Rule Health & Eval", desc: "3D metrics & stress", icon: Activity },
   ];
+
+  const tabMeta: Record<NavTab, { title: string; subtitle: string }> = {
+    overview: {
+      title: "Pre-Lock Quality Command Center",
+      subtitle: "Interactive 3D overview of every safety report before lock and submission.",
+    },
+    queue: {
+      title: "Five-Part Findings Review Queue",
+      subtitle: "Plain-English evidence briefings — you decide Confirm, Dismiss, or Needs Follow-Up.",
+    },
+    analyzer: {
+      title: "Live Case Analyzer & Sandbox",
+      subtitle: "Test any case via visual form sliders, JSON, or ICH E2B(R3) XML in real time.",
+    },
+    cases: {
+      title: "ICSR Cases Directory",
+      subtitle: "Browse every case by Completeness, Consistency, Region, and Lock Readiness.",
+    },
+    health: {
+      title: "Rule Health & Adversarial Evaluation",
+      subtitle: "Plain-English accuracy metrics, 3D rule towers, live feedback health, and stress testing.",
+    },
+  };
 
   return (
     <div className="min-h-screen flex">
-      {/* Sidebar */}
-      <aside className="hidden lg:flex flex-col w-64 shrink-0 border-r border-slate-800/80 bg-[#070b15]/90 p-5 sticky top-0 h-screen">
-        <div className="flex items-center gap-2.5 mb-8">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+      {/* Enterprise Sidebar */}
+      <aside
+        className="hidden lg:flex flex-col w-68 shrink-0 border-r border-[var(--border-subtle)] p-5 sticky top-0 h-screen"
+        style={{ background: "var(--surface-sidebar)", backdropFilter: "blur(16px)" }}
+      >
+        <div className="flex items-center gap-3 mb-7">
+          <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/25">
             <ShieldCheck className="w-5 h-5 text-white" />
           </div>
           <div>
-            <div className="font-bold text-white tracking-tight leading-none">SafetyLens</div>
-            <div className="text-[10px] uppercase tracking-widest text-cyan-400 mt-1">
-              Studio v{overview?.version || "0.3.0"}
+            <div className="font-extrabold text-[var(--text-primary)] tracking-tight text-base leading-none">
+              SafetyLens
+            </div>
+            <div className="text-[10px] font-bold uppercase tracking-widest text-cyan-400 mt-1">
+              ICSR Studio · v0.4
             </div>
           </div>
         </div>
@@ -187,18 +188,21 @@ export function App() {
               <button
                 key={item.id}
                 onClick={() => setTab(item.id)}
-                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-left transition cursor-pointer border ${
                   active
-                    ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/15 text-white border border-cyan-500/35"
-                    : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/50 border border-transparent"
+                    ? "bg-gradient-to-r from-cyan-500/18 to-indigo-500/15 text-[var(--text-primary)] border-cyan-500/40 shadow-sm"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] border-transparent"
                 }`}
               >
-                <span className="flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" />
-                  {item.label}
+                <span className="flex items-center gap-3">
+                  <Icon className={`w-4 h-4 ${active ? "text-cyan-400" : ""}`} />
+                  <span>
+                    <span className="block text-xs font-bold leading-tight">{item.label}</span>
+                    <span className="block text-[10px] opacity-75">{item.desc}</span>
+                  </span>
                 </span>
                 {item.badge !== undefined && (
-                  <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                  <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--surface-inset)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                     {item.badge}
                   </span>
                 )}
@@ -207,385 +211,313 @@ export function App() {
           })}
         </nav>
 
-        <div className="mt-6 pt-4 border-t border-slate-800/80 space-y-2">
-          <div className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Exports</div>
-          <div className="grid grid-cols-2 gap-2">
-            <a
-              href="/api/export/json"
-              className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-[11px] text-slate-200"
-            >
-              <Download className="w-3 h-3" /> JSON
-            </a>
-            <a
-              href="/api/export/csv"
-              className="flex items-center justify-center gap-1 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-[11px] text-slate-200"
-            >
-              <Download className="w-3 h-3" /> CSV
-            </a>
-          </div>
-          <div className="text-[10px] text-slate-500 pt-2 leading-relaxed">
-            Read-only engine · Zero case edits · 100% offline deterministic core
+        {/* Data Hub + Tour triggers */}
+        <div className="mt-5 pt-4 border-t border-[var(--border-subtle)] space-y-2.5">
+          <button
+            onClick={() => setDataHubOpen(true)}
+            className="w-full py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-indigo-500/15 to-cyan-500/15 hover:from-indigo-500/25 hover:to-cyan-500/25 border border-cyan-500/35 text-xs font-bold text-cyan-400 flex items-center justify-center gap-2 cursor-pointer transition"
+          >
+            <Database className="w-4 h-4" /> Import / Export Hub
+          </button>
+          <button
+            onClick={() => {
+              setTourStep(0);
+              setTourOpen(true);
+            }}
+            className="w-full py-2 px-3.5 rounded-xl bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)] flex items-center justify-center gap-2 cursor-pointer transition"
+          >
+            <Compass className="w-4 h-4 text-emerald-400" /> Guided Walkthrough
+          </button>
+          <div className="text-[10px] text-[var(--text-muted)] pt-1 leading-relaxed text-center">
+            Read-only · Zero auto-edits · 100% offline core
           </div>
         </div>
       </aside>
 
-      {/* Main Content */}
+      {/* Main workspace */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#060a14]/85 backdrop-blur-md px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <header
+          className="sticky top-0 z-30 border-b border-[var(--border-subtle)] px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3"
+          style={{ background: "var(--surface-header)", backdropFilter: "blur(16px)" }}
+        >
           <div>
-            <h1 className="text-lg font-bold text-white tracking-tight">
-              {tab === "overview"
-                ? "Pre-Lock Quality Command Center"
-                : tab === "queue"
-                  ? "Five-Part Findings Review Queue"
-                  : tab === "analyzer"
-                    ? "Live Case Analyzer"
-                    : tab === "cases"
-                      ? "ICSR Cases Directory"
-                      : "Rule Health & Adversarial Evaluation"}
+            <h1 className="text-lg font-extrabold text-[var(--text-primary)] tracking-tight leading-tight">
+              {tabMeta[tab].title}
             </h1>
-            <p className="text-xs text-slate-400">
-              Explainable ICSR consistency assurance · Human-in-the-loop governance · Real-time FastAPI engine
-            </p>
+            <p className="text-xs text-[var(--text-muted)]">{tabMeta[tab].subtitle}</p>
           </div>
-          <div className="flex items-center gap-2 lg:hidden flex-wrap">
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Clickable metric pills with plain-English tooltips */}
+            {overview && (
+              <div className="hidden xl:flex items-center gap-2 text-[11px] font-mono mr-1">
+                <span className="px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-400 inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-slow" />
+                  {overview.ms_per_case.toFixed(2)} ms/case
+                  <InfoTip title={METRIC_META.ms_per_case.title} body={METRIC_META.ms_per_case.tip} />
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-400 inline-flex items-center gap-1.5">
+                  FPR {(overview.clean_fpr * 100).toFixed(1)}%
+                  <InfoTip title={METRIC_META.clean_fpr.title} body={METRIC_META.clean_fpr.tip} />
+                </span>
+              </div>
+            )}
+
+            <button
+              onClick={() => setDataHubOpen(true)}
+              className="px-3 py-1.5 rounded-xl bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Database className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="hidden sm:inline">Data Hub</span>
+            </button>
+
+            <button
+              onClick={() => {
+                setTourStep(0);
+                setTourOpen(true);
+              }}
+              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-md shadow-cyan-500/20 cursor-pointer"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Guided Tour</span>
+            </button>
+
+            <button
+              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+              className="p-2 rounded-xl bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-[var(--text-primary)] cursor-pointer"
+              title={`Switch to ${theme === "dark" ? "Clinical Daylight" : "Midnight Pro"} theme`}
+              aria-label="Toggle color theme"
+            >
+              {theme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-500" />}
+            </button>
+          </div>
+
+          {/* Mobile/tablet nav pills */}
+          <div className="flex w-full lg:hidden items-center gap-1.5 flex-wrap pt-1">
             {navItems.map((n) => (
               <button
                 key={n.id}
                 onClick={() => setTab(n.id)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold ${
-                  tab === n.id ? "bg-cyan-500 text-slate-950" : "bg-slate-900 text-slate-300"
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                  tab === n.id
+                    ? "bg-cyan-500 text-slate-950"
+                    : "bg-[var(--surface-inset)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
                 }`}
               >
                 {n.label}
               </button>
             ))}
           </div>
-          {overview && (
-            <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono">
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse-slow" />
-                {overview.ms_per_case.toFixed(2)} ms/case
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-300">
-                FPR {(overview.clean_fpr * 100).toFixed(1)}%
-              </span>
-            </div>
-          )}
         </header>
 
-        <main className="p-6 max-w-[1400px] w-full mx-auto space-y-6 flex-1">
+        <main className="p-5 sm:p-7 max-w-[1440px] w-full mx-auto space-y-6 flex-1">
           {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
+            <div className="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-400">
               API connection error: {error}
             </div>
           )}
 
+          {/* First-visit friendly welcome banner */}
+          {showWelcome && tab === "overview" && (
+            <div className="no-print glass-panel rounded-3xl p-5 border-l-4 border-l-cyan-400 flex flex-wrap items-center justify-between gap-4 animate-fade-in">
+              <div className="max-w-2xl">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+                  New to SafetyLens or ICSRs?
+                </div>
+                <p className="text-sm text-[var(--text-primary)] font-semibold mt-0.5">
+                  Take a 60-second interactive walkthrough covering what safety reports are, how to spin the 3D Risk Universe, and how reviewers triage alerts.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setTourStep(0);
+                    setTourOpen(true);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold cursor-pointer"
+                >
+                  Start 6-Step Tour
+                </button>
+                <button
+                  onClick={() => {
+                    setShowWelcome(false);
+                    localStorage.setItem("safetylens_welcome_hidden", "1");
+                  }}
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  Hide
+                </button>
+              </div>
+            </div>
+          )}
+
           {overview && tab === "overview" && (
-            <>
-              {/* KPI Strip */}
+            <div className="space-y-6 animate-fade-in">
+              {/* Executive KPI Grid */}
               <section className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
-                <div className="glass-panel glass-panel-hover rounded-2xl p-4">
-                  <div className="text-[10px] uppercase tracking-wider text-slate-400">Cases Checked</div>
-                  <div className="text-2xl font-bold text-white font-mono mt-1">{overview.cases_checked}</div>
-                </div>
-                <div className="glass-panel glass-panel-hover rounded-2xl p-4">
-                  <div className="text-[10px] uppercase tracking-wider text-rose-300/80">Hold Before Lock</div>
-                  <div className="text-2xl font-bold text-rose-400 font-mono mt-1">
-                    {overview.status_counts.HOLD_BEFORE_LOCK}
+                {[
+                  {
+                    label: "Cases Checked",
+                    val: overview.cases_checked,
+                    color: "text-[var(--text-primary)]",
+                    tip: "Total ICSRs scanned read-only across structured fields, narratives, attachments, and labels.",
+                  },
+                  {
+                    label: "Hold Before Lock",
+                    val: overview.status_counts.HOLD_BEFORE_LOCK,
+                    color: "text-rose-400",
+                    tip: STATUS_META.HOLD_BEFORE_LOCK.tip,
+                  },
+                  {
+                    label: "Review Needed",
+                    val: overview.status_counts.REVIEW_RECOMMENDED,
+                    color: "text-amber-400",
+                    tip: STATUS_META.REVIEW_RECOMMENDED.tip,
+                  },
+                  {
+                    label: "Ready to Lock",
+                    val: overview.status_counts.READY_TO_LOCK,
+                    color: "text-emerald-400",
+                    tip: STATUS_META.READY_TO_LOCK.tip,
+                  },
+                  {
+                    label: "Total Findings",
+                    val: `${overview.findings_count}`,
+                    sub: `${overview.severity_counts.CRITICAL}C · ${overview.severity_counts.HIGH}H`,
+                    color: "text-orange-400",
+                    tip: "Potential discrepancies requiring human review (not automatic errors!).",
+                  },
+                  {
+                    label: "Reviews Logged",
+                    val: overview.feedback_count,
+                    color: "text-cyan-400",
+                    tip: "Total human Confirm/Dismiss/Follow-Up dispositions powering live Rule Health.",
+                  },
+                ].map((k) => (
+                  <div key={k.label} className="glass-panel glass-panel-hover rounded-2xl p-4">
+                    <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)] font-bold flex items-center justify-between gap-1">
+                      <span>{k.label}</span>
+                      <InfoTip title={k.label} body={k.tip} />
+                    </div>
+                    <div className={`text-2xl font-extrabold font-mono mt-1.5 ${k.color}`}>
+                      {k.val}
+                      {k.sub && (
+                        <span className="ml-1.5 text-[11px] font-semibold text-[var(--text-muted)]">{k.sub}</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div className="glass-panel glass-panel-hover rounded-2xl p-4">
-                  <div className="text-[10px] uppercase tracking-wider text-amber-300/80">Review Needed</div>
-                  <div className="text-2xl font-bold text-amber-300 font-mono mt-1">
-                    {overview.status_counts.REVIEW_RECOMMENDED}
-                  </div>
-                </div>
-                <div className="glass-panel glass-panel-hover rounded-2xl p-4">
-                  <div className="text-[10px] uppercase tracking-wider text-emerald-300/80">Ready to Lock</div>
-                  <div className="text-2xl font-bold text-emerald-400 font-mono mt-1">
-                    {overview.status_counts.READY_TO_LOCK}
-                  </div>
-                </div>
-                <div className="glass-panel glass-panel-hover rounded-2xl p-4">
-                  <div className="text-[10px] uppercase tracking-wider text-slate-400">Findings (Crit/High)</div>
-                  <div className="text-2xl font-bold text-orange-300 font-mono mt-1">
-                    {overview.findings_count}{" "}
-                    <span className="text-xs text-slate-400">
-                      ({overview.severity_counts.CRITICAL}/{overview.severity_counts.HIGH})
-                    </span>
-                  </div>
-                </div>
-                <div className="glass-panel glass-panel-hover rounded-2xl p-4">
-                  <div className="text-[10px] uppercase tracking-wider text-slate-400">Reviewed Feedback</div>
-                  <div className="text-2xl font-bold text-cyan-300 font-mono mt-1">{overview.feedback_count}</div>
-                </div>
+                ))}
               </section>
 
-              {/* Hero 3D Universe + Check Distribution */}
+              {/* Hero 3D Universe + Readable Findings by Rule */}
               <section className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-                <div className="xl:col-span-2 glass-panel rounded-2xl p-5 space-y-3">
+                <div className="xl:col-span-2 glass-panel rounded-3xl p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="text-sm font-bold text-white flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-cyan-400" /> 3D Case Risk Universe (Completeness × Consistency × Risk)
+                      <h2 className="text-sm font-extrabold text-[var(--text-primary)] flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 text-cyan-400" /> 3D Case Risk Universe
+                        <InfoTip
+                          title="Completeness × Consistency × Risk"
+                          body="Format checks only inspect the X-axis (Completeness). SafetyLens reveals the Y-axis (Consistency). Any sphere inside the red slab looks complete yet contains a dangerous conflict!"
+                        />
                       </h2>
-                      <p className="text-xs text-slate-400">
-                        Red slab marks cases that pass completeness yet fail consistency — arcs link related cases across batches.
+                      <p className="text-xs text-[var(--text-muted)]">
+                        Drag to orbit, use camera presets, or click any glowing sphere to open its side-by-side dossier.
                       </p>
                     </div>
                   </div>
-                  <RiskUniverse3D cases={overview.readiness} links={overview.links} onSelectCase={(id) => void openCase(id)} />
+                  <RiskUniverse3D
+                    cases={overview.readiness}
+                    links={overview.links}
+                    theme={theme}
+                    onSelectCase={(id) => void openCase(id)}
+                  />
                 </div>
 
-                <div className="glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4">
-                  <div>
-                    <h2 className="text-sm font-bold text-white mb-1">Findings by Rule</h2>
-                    <p className="text-xs text-slate-400 mb-4">Click any rule bar to filter the Review Queue.</p>
-                    <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
-                      {overview.check_counts.map((cc) => {
-                        const maxC = Math.max(...overview.check_counts.map((x) => x.count), 1);
-                        return (
-                          <button
-                            key={cc.check_id}
-                            onClick={() => {
-                              setChkFilter(cc.check_id);
-                              setTab("queue");
-                            }}
-                            className="w-full text-left group cursor-pointer"
-                          >
-                            <div className="flex justify-between text-xs mb-1">
-                              <span className="font-mono font-semibold text-slate-200 group-hover:text-cyan-300">
-                                {cc.check_id}
-                              </span>
-                              <span className="font-mono text-slate-400">{cc.count}</span>
-                            </div>
-                            <div className="h-2 rounded-full bg-slate-800/90 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-indigo-500 group-hover:from-cyan-400 group-hover:to-sky-400 transition-all"
-                                style={{ width: `${(cc.count / maxC) * 100}%` }}
-                              />
-                            </div>
-                          </button>
-                        );
-                      })}
+                <div className="glass-panel rounded-3xl p-5 flex flex-col gap-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-sm font-extrabold text-[var(--text-primary)] flex items-center gap-1.5">
+                        Findings by Rule
+                        <InfoTip
+                          title="Interactive Rule Breakdown"
+                          body="Shows which of the 15 checks triggered alerts. Click any row to jump straight to those findings inside the Review Queue."
+                        />
+                      </h2>
+                      <p className="text-xs text-[var(--text-muted)]">Click any rule to filter the Review Queue.</p>
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">Benchmark F1 / F2</span>
-                    <span className="font-mono font-bold text-emerald-300">
+                  <div className="space-y-2 max-h-[345px] overflow-y-auto pr-1.5 flex-1">
+                    {overview.check_counts.map((cc) => {
+                      const maxC = Math.max(...overview.check_counts.map((x) => x.count), 1);
+                      const meta = CHECK_META[cc.check_id];
+                      return (
+                        <button
+                          key={cc.check_id}
+                          onClick={() => {
+                            setQueueCheckSeed(cc.check_id);
+                            setTab("queue");
+                          }}
+                          className="w-full text-left group p-2.5 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-cyan-400/45 transition cursor-pointer"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs mb-1.5">
+                            <span className="flex items-center gap-1.5 min-w-0">
+                              <span className="font-mono font-extrabold text-cyan-400 shrink-0">{cc.check_id}</span>
+                              <span className="font-semibold text-[var(--text-primary)] truncate group-hover:text-cyan-400">
+                                {meta?.shortTitle || cc.check_id}
+                              </span>
+                              {meta && (
+                                <InfoTip title={`${meta.id} · ${meta.title}`} body={meta.plainEnglish} />
+                              )}
+                            </span>
+                            <span className="font-mono font-bold text-[var(--text-secondary)] shrink-0">
+                              {cc.count}
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full bg-slate-800/35 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 transition-all"
+                              style={{ width: `${(cc.count / maxC) * 100}%` }}
+                            />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
+                    <span className="text-[var(--text-muted)] flex items-center gap-1">
+                      Benchmark F1 / F2
+                      <InfoTip title="Safety-Weighted Benchmark" body={METRIC_META.f2.tip} />
+                    </span>
+                    <span className="font-mono font-extrabold text-emerald-400">
                       {overview.micro_f1.toFixed(3)} / {overview.micro_f2.toFixed(3)}
                     </span>
                   </div>
                 </div>
               </section>
-            </>
+            </div>
           )}
 
           {tab === "queue" && (
-            <div className="space-y-5">
-              {/* Filter Bar */}
-              <div className="glass-panel rounded-2xl p-4 flex flex-wrap items-center gap-3">
-                <div className="relative flex-1 min-w-[220px]">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search case ID, product, evidence passage, or question…"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 focus:border-cyan-500/50 outline-none text-xs text-slate-100"
-                  />
-                </div>
-                <select
-                  value={chkFilter}
-                  onChange={(e) => setChkFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200"
-                >
-                  <option value="">All checks</option>
-                  {checkOptions.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200"
-                >
-                  <option value="">All readiness</option>
-                  <option value="HOLD_BEFORE_LOCK">Hold Before Lock</option>
-                  <option value="REVIEW_RECOMMENDED">Review Recommended</option>
-                </select>
-                <div className="flex items-center gap-1.5">
-                  {["", "CRITICAL", "HIGH", "MEDIUM"].map((sev) => (
-                    <button
-                      key={sev || "ALL"}
-                      onClick={() => setSevFilter(sev)}
-                      className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border cursor-pointer transition ${
-                        sevFilter === sev
-                          ? "bg-cyan-500 text-slate-950 border-cyan-400"
-                          : "bg-slate-900 border-slate-700 text-slate-300 hover:border-slate-500"
-                      }`}
-                    >
-                      {sev || "All"}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-4">
-                {filteredFindings.length === 0 ? (
-                  <div className="glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">
-                    No findings match the current filters.
-                  </div>
-                ) : (
-                  filteredFindings.map((f) => {
-                    const cur = f.feedback?.decision;
-                    return (
-                      <article
-                        key={f.finding_hash}
-                        className="glass-panel glass-panel-hover rounded-2xl p-5 space-y-4"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex items-center gap-3.5">
-                            <RiskGauge score={f.risk_score} severity={f.severity} />
-                            <div>
-                              <div className="flex flex-wrap items-center gap-2">
-                                <SeverityBadge severity={f.severity} />
-                                <StatusBadge status={f.readiness_status} />
-                                <span className="font-mono font-bold text-white text-sm">
-                                  {f.check_id} — {f.case_id}
-                                </span>
-                              </div>
-                              <div className="text-[11px] font-mono text-slate-500 mt-0.5">
-                                Hash #{f.finding_hash}
-                              </div>
-                            </div>
-                          </div>
-                          <button
-                            onClick={() => void openCase(f.case_id)}
-                            className="px-3.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-cyan-500/20 border border-slate-700 hover:border-cyan-500/40 text-xs font-semibold text-cyan-200 cursor-pointer transition"
-                          >
-                            Inspect Side-by-Side
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-[170px_1fr] gap-y-2 gap-x-4 text-xs leading-relaxed">
-                          <div className="text-slate-400 font-semibold">1. What was found</div>
-                          <div className="text-slate-100">{f.what_was_found}</div>
-                          <div className="text-slate-400 font-semibold">2. Why flagged</div>
-                          <div className="text-slate-200">{f.why_flagged}</div>
-                          <div className="text-slate-400 font-semibold">3. Evidence</div>
-                          <div className="text-slate-200">
-                            <HighlightedEvidence text={f.where_evidence_is} />
-                          </div>
-                          <div className="text-slate-400 font-semibold">4. What remains uncertain</div>
-                          <div className="text-slate-300">{f.what_remains_uncertain}</div>
-                          <div className="text-cyan-300 font-semibold">5. What needs review</div>
-                          <div className="text-cyan-100 font-medium">{f.what_needs_review}</div>
-                        </div>
-
-                        {(f.uncertainty_tags.length > 0 || f.related_case_ids.length > 0) && (
-                          <div className="flex flex-wrap gap-1.5">
-                            {f.uncertainty_tags.map((t) => (
-                              <span
-                                key={t}
-                                className="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-[10px] font-mono text-sky-300"
-                              >
-                                {t}
-                              </span>
-                            ))}
-                            {f.related_case_ids.map((rid) => (
-                              <button
-                                key={rid}
-                                onClick={() => void openCase(rid)}
-                                className="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/35 text-[10px] font-mono text-purple-200 hover:bg-purple-500/25 cursor-pointer"
-                              >
-                                related: {rid}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-
-                        {f.timeline && f.timeline.length >= 2 && <CaseTimeline points={f.timeline} />}
-
-                        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-800/80">
-                          {(["confirmed", "dismissed", "needs_followup"] as FeedbackDecision[]).map((dec) => (
-                            <button
-                              key={dec}
-                              onClick={() => void submitFeedback(f.case_id, f.check_id, f.finding_hash, dec)}
-                              className={`px-3 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition ${
-                                cur === dec
-                                  ? dec === "confirmed"
-                                    ? "bg-emerald-600/40 border-emerald-400 text-white"
-                                    : dec === "dismissed"
-                                      ? "bg-rose-600/40 border-rose-400 text-white"
-                                      : "bg-amber-600/40 border-amber-400 text-white"
-                                  : "bg-slate-950/70 border-slate-700/80 text-slate-300 hover:border-slate-500"
-                              }`}
-                            >
-                              {dec === "confirmed" ? "Confirm" : dec === "dismissed" ? "Dismiss" : "Needs Follow-Up"}
-                            </button>
-                          ))}
-                          {cur && (
-                            <span className="ml-2 text-[11px] text-slate-400">
-                              Saved to server JSONL ({cur.replaceAll("_", " ")})
-                            </span>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })
-                )}
-              </div>
-            </div>
+            <ReviewQueueView
+              findings={findings}
+              initialCheckFilter={queueCheckSeed}
+              onClearInitialCheck={() => setQueueCheckSeed("")}
+              onOpenCase={(id) => void openCase(id)}
+              onFeedback={(cid, chk, h, dec, note) => void submitFeedback(cid, chk, h, dec, note)}
+            />
           )}
 
-          {tab === "analyzer" && <AnalyzerView />}
+          {tab === "analyzer" && <AnalyzerView theme={theme} />}
 
           {tab === "cases" && (
-            <div className="glass-panel rounded-2xl p-5 overflow-x-auto">
-              <table className="w-full text-xs text-left">
-                <thead className="text-slate-400 uppercase tracking-wider text-[10px] border-b border-slate-800">
-                  <tr>
-                    <th className="py-3 px-3">Case ID</th>
-                    <th className="py-3 px-3">Status</th>
-                    <th className="py-3 px-3">Product / Event</th>
-                    <th className="py-3 px-3">Jur.</th>
-                    <th className="py-3 px-3">Completeness</th>
-                    <th className="py-3 px-3">Consistency</th>
-                    <th className="py-3 px-3">Checks</th>
-                    <th className="py-3 px-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/70">
-                  {cases.map((c) => (
-                    <tr key={c.case_id} className="hover:bg-slate-800/35 transition">
-                      <td className="py-3 px-3 font-mono font-bold text-white">{c.case_id}</td>
-                      <td className="py-3 px-3"><StatusBadge status={c.readiness.status} /></td>
-                      <td className="py-3 px-3 text-slate-200">{c.product} · {c.event}</td>
-                      <td className="py-3 px-3 font-mono text-slate-400">{c.jurisdiction}</td>
-                      <td className="py-3 px-3 font-mono text-cyan-300">{c.readiness.completeness_score.toFixed(2)}</td>
-                      <td className="py-3 px-3 font-mono text-emerald-300">{c.readiness.consistency_score}/100</td>
-                      <td className="py-3 px-3 font-mono text-amber-300">
-                        {c.readiness.triggered_checks.join(", ") || "—"}
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        <button
-                          onClick={() => void openCase(c.case_id)}
-                          className="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-cyan-500/20 text-cyan-200 border border-slate-700 cursor-pointer"
-                        >
-                          Inspect
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <CasesDirectoryView cases={cases} onOpenCase={(id) => void openCase(id)} />
           )}
 
           {tab === "health" && overview && (
-            <HealthEvalView ruleHealth={ruleHealth} evalChecks={overview.evaluation_checks} />
+            <HealthEvalView ruleHealth={ruleHealth} evalChecks={overview.evaluation_checks} theme={theme} />
           )}
         </main>
       </div>
@@ -597,9 +529,26 @@ export function App() {
           setDrawerDetail(null);
           setDrawerLoading(false);
         }}
-        onFeedback={(cid, chk, h, dec) => void submitFeedback(cid, chk, h, dec)}
+        onFeedback={(cid, chk, h, dec, note) => void submitFeedback(cid, chk, h, dec, note)}
+      />
+
+      <WalkthroughModal
+        open={tourOpen}
+        step={tourStep}
+        onStepChange={setTourStep}
+        onJumpTab={setTab}
+        onClose={() => setTourOpen(false)}
+      />
+
+      <ExportImportModal
+        open={dataHubOpen}
+        onClose={() => setDataHubOpen(false)}
+        findingsCount={findings.length}
+        feedbackItems={feedbackLog}
+        onImportedCase={(detail) => setDrawerDetail(detail)}
       />
     </div>
   );
 }
+
 export default App;

@@ -1,14 +1,18 @@
 import { useState } from "react";
-import { Activity, AlertTriangle, FlaskConical, Play } from "lucide-react";
+import { Activity, AlertTriangle, FlaskConical, Play, ShieldCheck } from "lucide-react";
 import { api } from "../api";
+import { CHECK_META, METRIC_META } from "../data/glossary";
 import type { CheckEvalRow, RuleHealthRow, StressTestData } from "../types";
+import { EvalMetrics3D } from "./EvalMetrics3D";
+import { InfoTip } from "./InfoTip";
 
 interface Props {
   ruleHealth: RuleHealthRow[];
   evalChecks: CheckEvalRow[];
+  theme: "dark" | "light";
 }
 
-export function HealthEvalView({ ruleHealth, evalChecks }: Props) {
+export function HealthEvalView({ ruleHealth, evalChecks, theme }: Props) {
   const [stress, setStress] = useState<StressTestData | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -22,137 +26,231 @@ export function HealthEvalView({ ruleHealth, evalChecks }: Props) {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Live HITL Rule Health */}
-      <div className="glass-panel rounded-2xl p-6">
-        <div className="flex items-center justify-between mb-4">
+    <div className="space-y-6 animate-fade-in">
+      {/* Beginner-friendly Smoke Detector Explainer */}
+      <div className="glass-panel rounded-3xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <Activity className="w-5 h-5 text-emerald-400" /> Live Rule Health (Human-in-the-Loop Feedback)
+            <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+              Plain-English Guide
+            </div>
+            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+              How to Read SafetyLens Accuracy &amp; Health Scores
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Aggregated straight from reviewer Confirm / Dismiss dispositions. Flags noisy rules below configured precision threshold.
+          </div>
+          <span className="text-[11px] px-3 py-1 rounded-full bg-cyan-500/12 border border-cyan-500/30 text-cyan-400 font-semibold">
+            Smoke-Detector Analogy
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          {[
+            { key: "precision", val: "Low False Alarms", color: "border-l-cyan-400", desc: METRIC_META.precision.analogy, tip: METRIC_META.precision.tip },
+            { key: "recall", val: "No Missed Fires", color: "border-l-emerald-400", desc: METRIC_META.recall.analogy, tip: METRIC_META.recall.tip },
+            { key: "f2", val: "2× Safety Focus", color: "border-l-indigo-400", desc: METRIC_META.f2.analogy, tip: METRIC_META.f2.tip },
+            { key: "clean_fpr", val: "False Alarm Rate", color: "border-l-amber-400", desc: "Percentage of healthy clean cases flagged by mistake.", tip: METRIC_META.clean_fpr.tip },
+          ].map((c) => (
+            <div key={c.key} className={`rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] border-l-4 ${c.color} p-4`}>
+              <div className="flex items-center justify-between gap-1 text-xs font-bold text-[var(--text-primary)]">
+                <span>{METRIC_META[c.key as keyof typeof METRIC_META].title}</span>
+                <InfoTip title={METRIC_META[c.key as keyof typeof METRIC_META].title} body={c.tip} />
+              </div>
+              <div className="text-[11px] font-semibold text-cyan-400 mt-1">{c.val}</div>
+              <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-relaxed">{c.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 3D Rule Prism City */}
+      <div className="glass-panel rounded-3xl p-6 space-y-3">
+        <div>
+          <h2 className="text-base font-extrabold text-[var(--text-primary)]">
+            3D Benchmark Prism City — Rules C1 to C15
+          </h2>
+          <p className="text-xs text-[var(--text-muted)]">
+            Each 3D tower represents one consistency check. Hover any tower to see what it catches in plain English and its exact TP/FP/FN counts.
+          </p>
+        </div>
+        <EvalMetrics3D checks={evalChecks} theme={theme} />
+      </div>
+
+      {/* Live HITL Rule Health */}
+      <div className="glass-panel rounded-3xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 className="text-base font-extrabold text-[var(--text-primary)] flex items-center gap-2">
+              <Activity className="w-5 h-5 text-emerald-400" /> Live Rule Health (From Reviewer Feedback)
+            </h2>
+            <p className="text-xs text-[var(--text-muted)] mt-0.5">
+              Every time you click Confirm or Dismiss in the Review Queue, that rule’s real-world precision updates here automatically.
             </p>
           </div>
+          <InfoTip
+            title="Noisy Rule Protection"
+            body="Once a rule has ≥3 decisive human reviews (confirmed + dismissed), if fewer than 60% are confirmed it gets flagged as NOISY_REVIEW_THRESHOLD so engineers can tune config.toml."
+          />
         </div>
 
         {ruleHealth.length === 0 ? (
-          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-6 text-center text-sm text-slate-400">
-            No reviewer feedback logged yet. Confirm or Dismiss findings in the Review Queue to populate live rule precision.
+          <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-inset)] p-8 text-center">
+            <ShieldCheck className="w-8 h-8 text-cyan-400 mx-auto mb-2 opacity-75" />
+            <div className="text-sm font-bold text-[var(--text-primary)]">No human reviews logged yet</div>
+            <p className="text-xs text-[var(--text-muted)] mt-1 max-w-md mx-auto">
+              Head to <strong>Review Queue</strong> and click <strong>Confirm Issue</strong> or <strong>Dismiss</strong> on any finding to watch live precision arcs light up here!
+            </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="text-slate-400 border-b border-slate-800 uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th className="py-2.5 px-3">Check</th>
-                  <th className="py-2.5 px-3">Reviews</th>
-                  <th className="py-2.5 px-3">Confirmed</th>
-                  <th className="py-2.5 px-3">Dismissed</th>
-                  <th className="py-2.5 px-3">Follow-Up</th>
-                  <th className="py-2.5 px-3">Precision</th>
-                  <th className="py-2.5 px-3">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/70">
-                {ruleHealth.map((r) => (
-                  <tr key={r.check_id} className="hover:bg-slate-800/30">
-                    <td className="py-2.5 px-3 font-mono font-bold text-white">{r.check_id}</td>
-                    <td className="py-2.5 px-3 font-mono">{r.total_reviews}</td>
-                    <td className="py-2.5 px-3 font-mono text-emerald-300">{r.confirmed}</td>
-                    <td className="py-2.5 px-3 font-mono text-rose-300">{r.dismissed}</td>
-                    <td className="py-2.5 px-3 font-mono text-amber-300">{r.needs_followup}</td>
-                    <td className="py-2.5 px-3">
-                      {r.reviewer_precision === null ? (
-                        <span className="text-slate-500">n/a</span>
-                      ) : (
-                        <div className="flex items-center gap-2">
-                          <div className="w-24 h-2 rounded-full bg-slate-800 overflow-hidden">
-                            <div
-                              className={`h-full ${r.reviewer_precision < 0.6 ? "bg-rose-500" : "bg-emerald-500"}`}
-                              style={{ width: `${Math.round(r.reviewer_precision * 100)}%` }}
-                            />
-                          </div>
-                          <span className="font-mono">{Math.round(r.reviewer_precision * 100)}%</span>
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-3">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                          r.health_status === "NOISY_REVIEW_THRESHOLD"
-                            ? "bg-rose-500/20 text-rose-300"
-                            : r.health_status === "HEALTHY"
-                              ? "bg-emerald-500/20 text-emerald-300"
-                              : "bg-slate-700/60 text-slate-300"
-                        }`}
-                      >
-                        {r.health_status.replaceAll("_", " ")}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {ruleHealth.map((r) => {
+              const pct = r.reviewer_precision !== null ? Math.round(r.reviewer_precision * 100) : null;
+              const isNoisy = r.health_status === "NOISY_REVIEW_THRESHOLD";
+              return (
+                <div
+                  key={r.check_id}
+                  className={`rounded-2xl p-4 bg-[var(--surface-inset)] border ${
+                    isNoisy ? "border-rose-500/45" : "border-[var(--border-subtle)]"
+                  } space-y-2.5`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-mono font-bold text-cyan-400 text-xs">{r.check_id}</div>
+                      <div className="font-bold text-sm text-[var(--text-primary)]">
+                        {CHECK_META[r.check_id]?.shortTitle || r.check_id}
+                      </div>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        isNoisy
+                          ? "bg-rose-500/20 text-rose-400"
+                          : r.health_status === "HEALTHY"
+                            ? "bg-emerald-500/20 text-emerald-400"
+                            : "bg-slate-500/20 text-[var(--text-muted)]"
+                      }`}
+                    >
+                      {r.health_status === "NOISY_REVIEW_THRESHOLD"
+                        ? "Tune Rule"
+                        : r.health_status === "HEALTHY"
+                          ? "Healthy"
+                          : "Needs ≥3 Reviews"}
+                    </span>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] mb-1">
+                      <span className="text-[var(--text-muted)]">Reviewer Precision</span>
+                      <span className="font-mono font-bold text-[var(--text-primary)]">
+                        {pct === null ? "Waiting" : `${pct}%`}
                       </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-800/40 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${isNoisy ? "bg-rose-500" : "bg-emerald-500"}`}
+                        style={{ width: `${pct ?? 0}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between text-[11px] font-mono text-[var(--text-muted)]">
+                    <span className="text-emerald-400">✓ {r.confirmed}</span>
+                    <span className="text-rose-400">✗ {r.dismissed}</span>
+                    <span className="text-amber-400">⏳ {r.needs_followup}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Adversarial Stress Test Runner */}
-      <div className="glass-panel rounded-2xl p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+      {/* Adversarial Stress Test + 100-dot Waffle Simulation */}
+      <div className="glass-panel rounded-3xl p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <FlaskConical className="w-5 h-5 text-purple-400" /> Adversarial Stress Test &amp; Low-Prevalence Simulator
+            <h2 className="text-base font-extrabold text-[var(--text-primary)] flex items-center gap-2">
+              <FlaskConical className="w-5 h-5 text-purple-400" /> Stress Test — Real-World Messy Text
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Injects UK/US spelling swaps, frequency paraphrases, ALL-CAPS/whitespace noise, OCR corruption, and a 10% base-rate batch.
+            <p className="text-xs text-[var(--text-muted)] mt-0.5 max-w-xl">
+              Deliberately scrambles spelling, phrasing, casing, spacing, and OCR characters (like turning “5 mg” into “5 mq”) to reveal where SafetyLens is strong — and where real scanned PDFs still trip it up.
             </p>
           </div>
           <button
             onClick={() => void runStress()}
             disabled={busy}
-            className="px-4 py-2 rounded-lg bg-purple-500 hover:bg-purple-400 text-white font-semibold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-400 hover:to-indigo-400 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-purple-500/20 cursor-pointer disabled:opacity-50"
           >
-            <Play className="w-3.5 h-3.5" /> {busy ? "Running…" : "Run Live Stress Test"}
+            <Play className="w-3.5 h-3.5" /> {busy ? "Running stress test…" : "Run Live Stress Test"}
           </button>
         </div>
 
         {stress && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <div className="space-y-5 animate-fade-in">
+            {/* Bar comparison across 5 channels */}
+            <div className="space-y-3">
               {stress.channels.map((ch) => (
-                <div key={ch.channel} className="rounded-xl bg-slate-950/75 border border-slate-800 p-3.5">
-                  <div className="text-[11px] font-mono text-slate-400 mb-1 truncate">{ch.channel}</div>
-                  <div className={`text-2xl font-bold font-mono ${ch.f1 < 0.99 ? "text-amber-300" : "text-emerald-300"}`}>
-                    {(ch.f1 * 100).toFixed(1)}%
+                <div key={ch.channel} className="rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+                    <div>
+                      <span className="font-mono font-bold text-[var(--text-primary)]">{ch.channel}</span>
+                      <span className="ml-2 text-[11px] text-[var(--text-muted)]">{ch.notes}</span>
+                    </div>
+                    <span className={`font-mono font-extrabold ${ch.f1 < 0.99 ? "text-amber-400" : "text-emerald-400"}`}>
+                      {(ch.f1 * 100).toFixed(1)}% F1
+                    </span>
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-1">
-                    P {ch.precision.toFixed(2)} · R {ch.recall.toFixed(2)} · FN {ch.FN}
+                  <div className="h-2.5 rounded-full bg-slate-800/35 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        ch.f1 < 0.99
+                          ? "bg-gradient-to-r from-amber-500 to-orange-400"
+                          : "bg-gradient-to-r from-emerald-500 to-cyan-400"
+                      }`}
+                      style={{ width: `${ch.f1 * 100}%` }}
+                    />
+                  </div>
+                  <div className="text-[10px] font-mono text-[var(--text-muted)] mt-1">
+                    Caught {ch.TP} · False alarms {ch.FP} · Missed {ch.FN}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-xl bg-slate-950/70 border border-slate-800 p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-              <div>
-                <span className="font-semibold text-white">Low-Prevalence Simulation</span>{" "}
-                <span className="text-slate-400">
-                  ({stress.low_prevalence.total} cases, {stress.low_prevalence.positive_cases} defective / 10% base rate)
-                </span>
+            {/* 100-dot Waffle Matrix for Low-Prevalence Base-Rate Simulation */}
+            <div className="rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] p-5 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-5 items-center">
+              <div className="space-y-2">
+                <div className="text-xs font-extrabold text-[var(--text-primary)] flex items-center gap-1.5">
+                  100-Case Real-World Alert-Burden Simulation (10% Defect Rate)
+                  <InfoTip
+                    title="Why Low Prevalence Matters"
+                    body="In real safety databases, ~90% of cases are fine and only ~10% have defects. Each dot represents 1 simulated case: emerald = clean passed silently, cyan/crimson = defect caught accurately!"
+                  />
+                </div>
+                <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                  Out of <strong>{stress.low_prevalence.total}</strong> simulated cases (
+                  <strong>{stress.low_prevalence.positive_cases}</strong> truly defective, 90 clean), SafetyLens caught{" "}
+                  <strong className="text-emerald-400">{stress.low_prevalence.tp}</strong>, missed{" "}
+                  <strong className="text-amber-400">{stress.low_prevalence.fn}</strong>, and raised{" "}
+                  <strong className="text-rose-400">{stress.low_prevalence.fp}</strong> false alarms (
+                  <strong>{(stress.low_prevalence.fpr * 100).toFixed(1)}%</strong> FPR).
+                </p>
               </div>
-              <div className="flex flex-wrap gap-4 font-mono">
-                <span className="text-emerald-300">TP: {stress.low_prevalence.tp}</span>
-                <span className="text-rose-300">FP: {stress.low_prevalence.fp}</span>
-                <span className="text-amber-300">FN: {stress.low_prevalence.fn}</span>
-                <span className="text-cyan-300">FPR: {(stress.low_prevalence.fpr * 100).toFixed(1)}%</span>
+              <div className="grid grid-cols-10 gap-1.5 p-2 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">
+                {Array.from({ length: stress.low_prevalence.total }).map((_, idx) => {
+                  const isTp = idx < stress.low_prevalence.tp;
+                  const isFn = idx >= stress.low_prevalence.tp && idx < stress.low_prevalence.tp + stress.low_prevalence.fn;
+                  const isFp =
+                    idx >= stress.low_prevalence.tp + stress.low_prevalence.fn &&
+                    idx < stress.low_prevalence.tp + stress.low_prevalence.fn + stress.low_prevalence.fp;
+                  const col = isTp ? "bg-rose-500" : isFn ? "bg-amber-400" : isFp ? "bg-purple-400" : "bg-emerald-500/45";
+                  return <span key={idx} className={`w-3 h-3 rounded-[4px] ${col}`} />;
+                })}
               </div>
             </div>
 
             {stress.missed_examples.length > 0 && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 space-y-1">
-                <div className="font-semibold flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4" /> Exposed Failure Modes (Honest Recall Drops)
+              <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-500 dark:text-amber-200 space-y-1">
+                <div className="font-bold flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4" /> Honest Exposed Blind Spots (Why OCR Review Warnings Matter)
                 </div>
                 {stress.missed_examples.map((m, i) => (
                   <div key={i} className="font-mono text-[11px]">{m}</div>
@@ -161,23 +259,6 @@ export function HealthEvalView({ ruleHealth, evalChecks }: Props) {
             )}
           </div>
         )}
-      </div>
-
-      {/* Per-check Benchmark Matrix */}
-      <div className="glass-panel rounded-2xl p-6">
-        <h2 className="text-sm font-bold text-white mb-3">Per-Check Manifest Benchmark (C1–C15)</h2>
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
-          {evalChecks.map((row) => (
-            <div
-              key={row.check_id}
-              className="rounded-lg bg-slate-950/75 border border-slate-800 p-2.5 text-center"
-            >
-              <div className="font-mono text-xs font-bold text-cyan-300">{row.check_id}</div>
-              <div className="text-sm font-bold text-emerald-300 mt-0.5">{row.f2.toFixed(2)}</div>
-              <div className="text-[10px] text-slate-500">TP {row.TP}</div>
-            </div>
-          ))}
-        </div>
       </div>
     </div>
   );

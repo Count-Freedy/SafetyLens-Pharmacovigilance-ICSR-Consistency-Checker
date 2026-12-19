@@ -1,51 +1,116 @@
 @import "tailwindcss";
 
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #070b14;
+  --bg-gradient:
+    radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.14), transparent 36%),
+    radial-gradient(circle at 86% 8%, rgba(99, 102, 241, 0.12), transparent 32%),
+    radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.07), transparent 40%),
+    #070b14;
+  --surface-panel: linear-gradient(180deg, rgba(16, 24, 42, 0.86) 0%, rgba(10, 16, 30, 0.92) 100%);
+  --surface-sidebar: rgba(8, 12, 24, 0.92);
+  --surface-header: rgba(7, 11, 20, 0.84);
+  --surface-inset: rgba(5, 9, 19, 0.72);
+  --surface-hover: rgba(30, 41, 59, 0.55);
+  --tip-bg: rgba(8, 14, 28, 0.98);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(56, 189, 248, 0.35);
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --scroll-track: #090e1c;
+  --scroll-thumb: #263654;
+  --scroll-thumb-hover: #38507d;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f2f5fa;
+  --bg-gradient:
+    radial-gradient(circle at 10% 0%, rgba(14, 165, 233, 0.09), transparent 35%),
+    radial-gradient(circle at 90% 10%, rgba(99, 102, 241, 0.08), transparent 32%),
+    #f2f5fa;
+  --surface-panel: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.95) 100%);
+  --surface-sidebar: rgba(255, 255, 255, 0.92);
+  --surface-header: rgba(248, 250, 252, 0.88);
+  --surface-inset: rgba(241, 245, 249, 0.92);
+  --surface-hover: rgba(226, 232, 240, 0.65);
+  --tip-bg: rgba(255, 255, 255, 0.99);
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(14, 165, 233, 0.45);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --scroll-track: #e8edf5;
+  --scroll-thumb: #b6c4da;
+  --scroll-thumb-hover: #8ca0be;
+}
+
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background:
-      radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.12), transparent 36%),
-      radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.1), transparent 32%),
-      radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.06), transparent 38%),
-      #060a14;
-    color: #e2e8f0;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text-primary);
     min-height: 100vh;
+    transition: background 240ms ease, color 200ms ease;
   }
 
   ::-webkit-scrollbar {
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #0a101f;
+    background: var(--scroll-track);
+    border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb {
-    background: #24324d;
+    background: var(--scroll-thumb);
     border-radius: 999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #334a73;
+    background: var(--scroll-thumb-hover);
   }
 }
 
 .glass-panel {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.82) 0%, rgba(10, 16, 30, 0.88) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  backdrop-filter: blur(14px);
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 4px 20px -12px rgba(0, 0, 0, 0.35);
 }
 
 .glass-panel-hover {
-  transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+  transition: border-color 180ms ease, transform 180ms ease, box-shadow 200ms ease;
 }
 .glass-panel-hover:hover {
-  border-color: rgba(56, 189, 248, 0.35);
-  box-shadow: 0 12px 32px -12px rgba(14, 165, 233, 0.25);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px -14px rgba(14, 165, 233, 0.22);
 }
 
 @keyframes pulseSlow {
-  0%, 100% { opacity: 0.7; }
+  0%, 100% { opacity: 0.65; }
   50% { opacity: 1; }
 }
 .animate-pulse-slow {
   animation: pulseSlow 2.6s ease-in-out infinite;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeSlideIn 260ms ease-out both;
+}
+
+@media print {
+  aside, header button, .no-print { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .glass-panel { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
 }
