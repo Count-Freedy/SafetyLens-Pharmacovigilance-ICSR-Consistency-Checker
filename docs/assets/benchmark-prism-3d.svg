@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 390" width="1100" height="390" role="img" aria-label="SafetyLens C1-C15 3D Benchmark Prism City and Stress Test Results">
+  <defs>
+    <linearGradient id="bgP" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050914"/>
+      <stop offset="100%" stop-color="#0c152b"/>
+    </linearGradient>
+    <linearGradient id="tFront" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="tSide" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064e3b"/>
+    </linearGradient>
+    <linearGradient id="tTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1100" height="390" rx="18" fill="url(#bgP)" stroke="#273449"/>
+  <text x="36" y="40" fill="#f8fafc" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="800">
+    3D Benchmark Prism City (C1–C15) &amp; Adversarial Stress Test
+  </text>
+  <text x="36" y="62" fill="#94a3b8" font-family="Inter, Segoe UI, sans-serif" font-size="12">
+    Tower height = F2 safety-weighted score (all 15 rules = 1.000 on 25-case benchmark) · Honest OCR noise drop shown on right
+  </text>
+
+  <!-- 15 Isometric 3D Towers in 3 rows of 5 -->
+  <g transform="translate(50, 95)" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">
+    <!-- Floor plate -->
+    <polygon points="10,235 615,235 680,175 75,175" fill="#0d172c" stroke="#1e3a5f"/>
+
+    <!-- Helper rows rendered explicitly for crisp SVG compatibility -->
+    <!-- Back row: C11-C15 -->
+    <g transform="translate(90, 62)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C11</text>
+    </g>
+    <g transform="translate(198, 62)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C12</text>
+    </g>
+    <g transform="translate(306, 62)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C13</text>
+    </g>
+    <g transform="translate(414, 62)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C14</text>
+    </g>
+    <g transform="translate(522, 62)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C15</text>
+    </g>
+
+    <!-- Middle row: C6-C10 -->
+    <g transform="translate(62, 88)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C6</text>
+    </g>
+    <g transform="translate(170, 88)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C7</text>
+    </g>
+    <g transform="translate(278, 88)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C8</text>
+    </g>
+    <g transform="translate(386, 88)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C9</text>
+    </g>
+    <g transform="translate(494, 88)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C10</text>
+    </g>
+
+    <!-- Front row: C1-C5 -->
+    <g transform="translate(34, 114)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C1</text>
+    </g>
+    <g transform="translate(142, 114)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C2</text>
+    </g>
+    <g transform="translate(250, 114)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C3</text>
+    </g>
+    <g transform="translate(358, 114)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C4</text>
+    </g>
+    <g transform="translate(466, 114)">
+      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
+      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
+      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
+      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C5</text>
+    </g>
+  </g>
+
+  <!-- Right Stress Test Panel -->
+  <g transform="translate(730, 96)" font-family="Inter, Segoe UI, sans-serif">
+    <rect width="334" height="252" rx="14" fill="#0d172c" stroke="#273449"/>
+    <text x="18" y="28" fill="#f8fafc" font-size="13" font-weight="700">Adversarial Stress-Test F1</text>
+
+    <g font-size="11" fill="#cbd5e1">
+      <text x="18" y="58">baseline</text>
+      <text x="316" y="58" text-anchor="end" fill="#6ee7b7" font-family="monospace" font-weight="700">100.0%</text>
+      <rect x="18" y="66" width="298" height="9" rx="4.5" fill="#1e293b"/>
+      <rect x="18" y="66" width="298" height="9" rx="4.5" fill="#10b981"/>
+
+      <text x="18" y="98">uk_us_spelling</text>
+      <text x="316" y="98" text-anchor="end" fill="#6ee7b7" font-family="monospace" font-weight="700">100.0%</text>
+      <rect x="18" y="106" width="298" height="9" rx="4.5" fill="#1e293b"/>
+      <rect x="18" y="106" width="298" height="9" rx="4.5" fill="#10b981"/>
+
+      <text x="18" y="138">frequency_paraphrase</text>
+      <text x="316" y="138" text-anchor="end" fill="#6ee7b7" font-family="monospace" font-weight="700">100.0%</text>
+      <rect x="18" y="146" width="298" height="9" rx="4.5" fill="#1e293b"/>
+      <rect x="18" y="146" width="298" height="9" rx="4.5" fill="#10b981"/>
+
+      <text x="18" y="178">casing_whitespace (fixed!)</text>
+      <text x="316" y="178" text-anchor="end" fill="#7dd3fc" font-family="monospace" font-weight="700">100.0%</text>
+      <rect x="18" y="186" width="298" height="9" rx="4.5" fill="#1e293b"/>
+      <rect x="18" y="186" width="298" height="9" rx="4.5" fill="#38bdf8"/>
+
+      <text x="18" y="218">ocr_corruption (0→O, g→q)</text>
+      <text x="316" y="218" text-anchor="end" fill="#fde68a" font-family="monospace" font-weight="700">97.1%</text>
+      <rect x="18" y="226" width="298" height="9" rx="4.5" fill="#1e293b"/>
+      <rect x="18" y="226" width="289" height="9" rx="4.5" fill="#f59e0b"/>
+    </g>
+  </g>
+</svg>

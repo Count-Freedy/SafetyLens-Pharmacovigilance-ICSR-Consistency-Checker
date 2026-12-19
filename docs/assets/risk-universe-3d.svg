@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" width="1100" height="500" role="img" aria-label="SafetyLens 3D Case Risk Universe Isometric Visual">
+  <defs>
+    <linearGradient id="bg3d" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050914"/>
+      <stop offset="100%" stop-color="#0b1428"/>
+    </linearGradient>
+    <linearGradient id="slab" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ef4444" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ef4444" stop-opacity="0.06"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+  </defs>
+
+  <rect width="1100" height="500" rx="18" fill="url(#bg3d)" stroke="#273449"/>
+
+  <!-- Header -->
+  <text x="36" y="42" fill="#f8fafc" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="800">
+    3D Case Risk Universe — Why Complete ≠ Consistent
+  </text>
+  <text x="36" y="64" fill="#94a3b8" font-family="Inter, Segoe UI, sans-serif" font-size="12.5">
+    Isometric projection of the live Three.js WebGL space in SafetyLens Studio (Completeness × Consistency × Risk Depth)
+  </text>
+
+  <!-- Isometric Cube Floor Grid -->
+  <g transform="translate(80, 96)">
+    <!-- Back vertical faces -->
+    <polygon points="410,16 740,126 740,306 410,196" fill="#0f172a" fill-opacity="0.55" stroke="#334155"/>
+    <polygon points="410,16 80,126 80,306 410,196" fill="#0a1222" fill-opacity="0.6" stroke="#334155"/>
+    <!-- Floor -->
+    <polygon points="410,196 740,306 410,416 80,306" fill="#091020" stroke="#334155" stroke-width="1.5"/>
+
+    <!-- Floor grid lines -->
+    <g stroke="#1e3a5f" stroke-opacity="0.55" stroke-width="1">
+      <line x1="327.5" y1="223.5" x2="657.5" y2="333.5"/>
+      <line x1="245" y1="251" x2="575" y2="361"/>
+      <line x1="162.5" y1="278.5" x2="492.5" y2="388.5"/>
+      <line x1="492.5" y1="223.5" x2="162.5" y2="333.5"/>
+      <line x1="575" y1="251" x2="245" y2="361"/>
+      <line x1="657.5" y1="278.5" x2="327.5" y2="388.5"/>
+    </g>
+
+    <!-- Red Translucent Danger Slab (Complete >= 0.80, Inconsistent <= 60) -->
+    <polygon points="568,176 740,234 740,306 568,248" fill="url(#slab)" stroke="#ef4444" stroke-dasharray="5 4" stroke-opacity="0.75"/>
+    <polygon points="568,248 740,306 610,349 438,291" fill="#ef4444" fill-opacity="0.11" stroke="#ef4444" stroke-opacity="0.38"/>
+    <polygon points="438,219 568,176 568,248 438,291" fill="#ef4444" fill-opacity="0.09" stroke="#ef4444" stroke-dasharray="5 4" stroke-opacity="0.6"/>
+
+    <!-- Curved Cross-Case Links -->
+    <path d="M 332 198 Q 418 76 510 198" fill="none" stroke="#c084fc" stroke-width="2.4" stroke-dasharray="6 4"/>
+    <path d="M 276 112 Q 395 40 486 184" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.85"/>
+    <path d="M 412 88 Q 520 55 588 214" fill="none" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.85"/>
+
+    <!-- Vertical grounding drop-lines -->
+    <g stroke-width="1" stroke-dasharray="3 3" opacity="0.45">
+      <line x1="276" y1="112" x2="276" y2="276" stroke="#10b981"/>
+      <line x1="412" y1="88" x2="412" y2="255" stroke="#10b981"/>
+      <line x1="628" y1="240" x2="628" y2="306" stroke="#ef4444"/>
+      <line x1="588" y1="214" x2="588" y2="288" stroke="#ef4444"/>
+      <line x1="486" y1="184" x2="486" y2="274" stroke="#f59e0b"/>
+      <line x1="510" y1="198" x2="510" y2="302" stroke="#f59e0b"/>
+    </g>
+
+    <!-- Ready to Lock Spheres (Top High Consistency) -->
+    <circle cx="276" cy="112" r="13" fill="#10b981" filter="url(#glow)" opacity="0.55"/>
+    <circle cx="276" cy="112" r="9" fill="#34d399" stroke="#ecfdf5" stroke-width="1.5"/>
+    <text x="276" y="94" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700">CLN-001..003 (100)</text>
+
+    <circle cx="412" cy="88" r="8" fill="#10b981" stroke="#ecfdf5" stroke-width="1.3"/>
+    <text x="412" y="72" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="11" font-weight="700">ICSR-107A</text>
+
+    <!-- Review Recommended Spheres -->
+    <circle cx="332" cy="198" r="9" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.3"/>
+    <text x="332" y="220" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="11" font-weight="700">DUP-001A</text>
+
+    <circle cx="510" cy="198" r="9" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.3"/>
+    <text x="510" y="222" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="11" font-weight="700">DUP-001B</text>
+
+    <circle cx="486" cy="184" r="9" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.3"/>
+    <text x="486" y="168" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="11" font-weight="700">ICSR-108B (C10)</text>
+
+    <circle cx="588" cy="214" r="10" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.3"/>
+    <text x="588" y="198" text-anchor="middle" fill="#fde68a" font-family="monospace" font-size="11" font-weight="700">ICSR-107B (C9)</text>
+
+    <!-- HOLD_BEFORE_LOCK Spheres inside Red Danger Slab! -->
+    <circle cx="628" cy="240" r="20" fill="#ef4444" filter="url(#glow)" opacity="0.65"/>
+    <ellipse cx="628" cy="240" rx="22" ry="9" fill="none" stroke="#fca5a5" stroke-width="1.4"/>
+    <circle cx="628" cy="240" r="12" fill="#ef4444" stroke="#fee2e2" stroke-width="1.8"/>
+    <text x="628" y="274" text-anchor="middle" fill="#fca5a5" font-family="monospace" font-size="11" font-weight="700">ICSR-103 (Comp 1.0 · Cons 3)</text>
+
+    <circle cx="688" cy="212" r="10" fill="#ef4444" stroke="#fee2e2" stroke-width="1.5"/>
+    <text x="688" y="196" text-anchor="middle" fill="#fca5a5" font-family="monospace" font-size="10.5" font-weight="700">ICSR-110 (C12)</text>
+
+    <!-- Axes Labels -->
+    <text x="410" y="446" text-anchor="middle" fill="#38bdf8" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700">
+      ← Low Completeness    Structured Completeness (0.0 → 1.0)    Well Documented →
+    </text>
+    <text x="52" y="210" text-anchor="middle" fill="#34d399" font-family="Inter, Segoe UI, sans-serif" font-size="12" font-weight="700" transform="rotate(-90 52 210)">
+      Consistency Score (0 → 100)
+    </text>
+  </g>
+
+  <!-- Right Legend Panel -->
+  <g transform="translate(830, 108)" font-family="Inter, Segoe UI, sans-serif" font-size="12">
+    <rect width="234" height="292" rx="14" fill="#0d172c" stroke="#273449"/>
+    <text x="18" y="28" fill="#f8fafc" font-size="13" font-weight="700">Interactive Controls</text>
+
+    <circle cx="28" cy="58" r="6" fill="#ef4444"/>
+    <text x="42" y="62" fill="#fca5a5" font-weight="700">HOLD_BEFORE_LOCK</text>
+    <text x="42" y="78" fill="#94a3b8" font-size="10.5">Risk ≥ 80 · Pulsing halo</text>
+
+    <circle cx="28" cy="106" r="6" fill="#f59e0b"/>
+    <text x="42" y="110" fill="#fde68a" font-weight="700">REVIEW_RECOMMENDED</text>
+    <text x="42" y="126" fill="#94a3b8" font-size="10.5">Risk 35–79 · Verify before lock</text>
+
+    <circle cx="28" cy="154" r="6" fill="#10b981"/>
+    <text x="42" y="158" fill="#6ee7b7" font-weight="700">READY_TO_LOCK</text>
+    <text x="42" y="174" fill="#94a3b8" font-size="10.5">Zero conflicts detected</text>
+
+    <line x1="18" y1="196" x2="216" y2="196" stroke="#273449"/>
+    <text x="18" y="218" fill="#e2e8f0" font-size="11.5" font-weight="700">Animated Cross-Case Arcs</text>
+    <text x="18" y="238" fill="#c084fc" font-size="11">● C14 Fuzzy Duplicate Pair</text>
+    <text x="18" y="256" fill="#38bdf8" font-size="11">● C10 Label Version Conflict</text>
+    <text x="18" y="274" fill="#fbbf24" font-size="11">● C9 Peer Causality Link</text>
+  </g>
+</svg>

@@ -1,30 +1,75 @@
-# SafetyLens
+<div align="center">
 
-![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
-![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
-![Offline Core](https://img.shields.io/badge/API%20Key-Not%20Required-0ea5e9)
-![Tests](https://img.shields.io/badge/Tests-65%20passed-22c55e)
-![Full-Stack](https://img.shields.io/badge/Studio-FastAPI%20%2B%20React%20%2B%20Three.js-38bdf8)
+![SafetyLens Studio Hero Banner](docs/assets/hero-banner.svg)
 
-**SafetyLens** is a read-only, pre-lock **Individual Case Safety Report (ICSR) quality review engine** for pharmacovigilance. It inspects structured fields, clinical narratives, follow-up correspondence, supporting source documents, reference labels, and comparable cases *before* a case is locked — surfacing explainable, evidence-linked review questions without auto-modifying case data.
+<p>
+  <a href="docs/SHOWCASE.md"><img src="https://img.shields.io/badge/✨_Visual_Showcase-3D_Previews_%26_Tour-0ea5e9?style=for-the-badge" alt="Visual Showcase"/></a>
+  <a href="https://count-freedy.github.io/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker/"><img src="https://img.shields.io/badge/▶_Interactive_Workbench-GitHub_Pages-10b981?style=for-the-badge" alt="Interactive Workbench"/></a>
+  <a href="docs/EVALUATION.md"><img src="https://img.shields.io/badge/Evaluation-Full_Metrics_%26_Stress-6366f1?style=for-the-badge" alt="Evaluation"/></a>
+</p>
 
-> **Core design principle:** A value can pass every format and mandatory-field validation rule and still contradict the rest of the case. SafetyLens checks **100% of cases** deterministically, highlights uncertainty (such as 10× OCR/zero-drop ratios, digit transpositions, partial dates, and DMY/MDY ambiguity), and keeps qualified human reviewers in control.
+<p>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+"/>
+  <img src="https://img.shields.io/badge/Frontend-React_19_%2B_TS_%2B_Three.js-06b6d4?logo=react&logoColor=white" alt="React + Three.js"/>
+  <img src="https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
+  <img src="https://img.shields.io/badge/Tests-65%20passed-22c55e" alt="65 Tests Passed"/>
+  <img src="https://img.shields.io/badge/API%20Key-Not%20Required-0ea5e9" alt="Offline Core"/>
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"/>
+</p>
+
+<p>
+  <strong>Read-only, pre-lock Individual Case Safety Report (ICSR) quality review engine &amp; full-stack 3D Studio.</strong><br/>
+  Catches hidden contradictions across structured database fields, clinical narratives, source letters, follow-ups, reference labels, and peer cases — <em>before</em> a case is locked and submitted.
+</p>
+
+</div>
 
 ---
 
-## Key Features
+> **Live Workbench Tip:** Enable **Settings → Pages → Source: GitHub Actions** once in your repo to activate the **Interactive Workbench** button above via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (serves the standalone HTML review workbench with filters, timelines, Quadrant chart, and feedback export — zero backend required).
 
-- **15 ICH E2B(R3)-aligned consistency checks (`C1–C15`)** spanning strength, onset dates & timelines, dosing frequency, `Decimal` daily-dose arithmetic, hospitalisation seriousness (with ConText-style negation & history scoping), outcome conflicts, stale product names after corrections, uncoded reported symptoms, dechallenge & peer causality, label effective-date/jurisdiction validity, label regimen limits, partial follow-up propagation, demographic conflicts, fuzzy duplicate linkage, and source traceability.
-- **Strict five-part finding format:** Every finding separates *What was found*, *Why it was flagged*, *Where the evidence is*, *What remains uncertain*, and *What needs review*.
-- **Zero database slowdown & offline reproducibility:** Runs in **~3.3 ms/case** (p95 **6.1 ms/case**) with zero external API keys, zero network calls, and zero case-data mutations.
-- **Native ICH E2B(R3)-style XML ingestion:** Check JSON snapshots *or* E2B(R3)-tagged XML exports (`data/e2b_samples/sample_e2b_r3_icsr.xml`), including UCUM dosing-interval conversion (`0.5 d` → `twice daily`, `8 h` → `three times daily`).
-- **Orthogonal Completeness × Consistency Readiness Gate:** Pairs a vigiGrade-inspired completeness score (`0.0–1.0`) with a consistency score (`0–100`) to classify each case as `READY_TO_LOCK`, `REVIEW_RECOMMENDED`, or `HOLD_BEFORE_LOCK` — with a `--strict` CLI exit code (`2`) for automated pre-lock gates.
-- **Adversarial stress testing & low-prevalence simulation:** Built-in noise-channel suite (`python main.py stress`) testing UK↔US spelling, frequency paraphrasing, ALL-CAPS/double-space PDF noise, OCR corruption (`0→O`, `g→q`, `l→1`), and a 100-case 10%-error-rate batch.
-- **Configuration-driven:** All paths, lexicons, tolerances, risk weights, readiness penalties, and feedback thresholds live in [`config.toml`](config.toml).
-- **Full-stack SafetyLens Studio (React + TypeScript + Three.js + FastAPI):** Interactive command center featuring a **3D WebGL Case Risk Universe** (`Completeness × Consistency × Risk Depth` with cross-case relationship arcs and a *"Complete but Inconsistent"* danger slab), **Side-by-Side Evidence Inspector**, **Live JSON / E2B(R3) XML Analyzer**, **server-persisted HITL Rule-Health Dashboard**, and **Live Adversarial Stress Test Runner**.
-- **Interactive pre-lock HTML report (offline fallback):** Self-contained HTML report (`--html-out`) with an inline SVG **Completeness vs. Consistency Quadrant**, per-case SVG timelines, and JSONL feedback export — plus an optional Streamlit UI (`app.py`).
-- **Closed-loop continuous improvement:** Logs reviewer dispositions to JSONL and flags noisy rules whose observed precision drops below threshold (`python main.py health`).
-- **Optional LLM extension boundary:** Disabled by default (`safetylens/llm_hook.py`); core detection, math, and evidence quotes remain strictly deterministic.
+## Why SafetyLens?
+
+Standard safety-database validation checks only answer *"Is every required field filled in and formatted properly?"* — so **`50 mg`**, **`Once daily`**, **`Not hospitalised`**, and **`Recovered`** all pass individually even when the attached doctor's letter says **`5 mg tablet`**, **`twice daily`**, **`hospitalised 2 days`**, and **`not fully resolved`**.
+
+SafetyLens checks **100% of cases** deterministically in **~3.35 ms/case** (no sampling delay, no LLM hallucinations, no database slowdown, zero autonomous edits) and emits calm, traceable **five-part review briefings** that keep qualified human reviewers in control.
+
+<details>
+<summary><strong>New to ICSRs / Pharmacovigilance? Click for a 30-second plain-English overview</strong></summary>
+
+- An **ICSR (Individual Case Safety Report)** records a suspected adverse reaction to a medicine — mixing structured checkboxes (`age`, `dose`, `outcome`) with free-text stories (narrative, discharge letters, emails).
+- **Completeness ≠ Consistency:** A case can have *every single field filled in* (`100%` complete) and still contradict its own attached source document (`3 / 100` consistent).
+- **Human-in-the-loop:** Source passages are treated as *evidence to investigate*, not automatic truth. Reviewers click **Confirm**, **Dismiss**, or **Needs Follow-Up**, logging feedback to measure rule precision over time.
+
+</details>
+
+---
+
+## Visual Showcase
+
+### 3D Case Risk Universe (Live Three.js in Studio · Isometric Preview Below)
+
+[![3D Case Risk Universe](docs/assets/risk-universe-3d.svg)](docs/SHOWCASE.md)
+
+### 3D Benchmark Prism City (`C1–C15`) & Adversarial Stress Test
+
+[![3D Benchmark Prism City and Stress Test](docs/assets/benchmark-prism-3d.svg)](docs/SHOWCASE.md)
+
+> Explore full interactive walkthroughs, exact five-part dossiers, and E2B XML demos in **[docs/SHOWCASE.md](docs/SHOWCASE.md)**.
+
+---
+
+## Platform Capabilities
+
+| Layer | Feature Highlights |
+| :--- | :--- |
+| **Deterministic Engine (`C1–C15`)** | Strength (`C1`), onset/timeline (`C2`), frequency (`C3`), `Decimal` daily-dose math (`C4`), hospitalisation w/ negation & history scope (`C5`), outcome conflict (`C6`), stale product after correction (`C7`), uncoded reported symptoms (`C8`), dechallenge & peer causality (`C9`), label effective-date/jurisdiction validity (`C10`), label regimen/indication limits (`C11`), partial follow-up propagation (`C12`), demographic conflicts & digit swaps (`C13`), fuzzy duplicate linkage (`C14`), and source traceability (`C15`). |
+| **Five-Part Findings Contract** | Every finding strictly separates: *(1) What was found · (2) Why flagged · (3) Where the evidence is · (4) What remains uncertain · (5) Question for the reviewer*. |
+| **Uncertainty & OCR Heuristics** | Automatically tags `10×`/`100×` zero-drop ratios (`50 mg` vs `5 mg`), adjacent-digit transpositions (`54` ↔ `45`, `12` ↔ `21`), partial dates (`"12 May"`), and DMY/MDY numeric ambiguity. |
+| **Native ICH E2B(R3) XML** | Parses E2B(R3)-tagged XML directly (`safetylens/e2b_loader.py`) with UCUM dosing-interval conversion (`0.5 d` → `twice daily`, `8 h` → `three times daily`). |
+| **Pre-Lock Readiness Gate** | Orthogonal vigiGrade-inspired **Completeness (`0.0–1.0`)** × **Consistency (`0–100`)** score classifies every case into `READY_TO_LOCK`, `REVIEW_RECOMMENDED`, or `HOLD_BEFORE_LOCK` (`--strict` returns exit code `2`). |
+| **Full-Stack 3D Studio (`v0.4.0`)** | FastAPI + React 19 + TypeScript + Tailwind v4 + **Three.js** (`Midnight Pro` ↔ `Clinical Daylight` theme toggle, 6-step Guided Tour, `(i)` InfoTips everywhere, **3D Risk Universe** w/ animated arcs & camera presets, **3D Benchmark Prism City**, **Live 3D Risk Beacon**, Split Triage Inbox w/ `J/K/C/D/F` shortcuts & notes, Visual Guided Form Builder, Portfolio Cases Directory, 100-dot Low-Prevalence Waffle Matrix, and Import/Export Data Hub). |
+| **Closed-Loop Feedback & CI** | Append-only JSONL disposition store (`feedback` / `health` CLI) flagging noisy rules below threshold; optional disabled-by-default LLM phrasing hook (`safetylens/llm_hook.py`); dual Python + Frontend GitHub Actions CI. |
 
 ---
 
@@ -32,43 +77,60 @@
 
 ```mermaid
 flowchart LR
-    C["Case JSON\n(structured + narrative\n+ sources + follow-ups)"] --> P["Deterministic Parsers\n(units · dates · freq · ConText)"]
-    L["Reference Labels\n(version · jurisdiction · dates)"] --> R["Check Registry\n(C1–C15)"]
-    CFG["config.toml"] --> P
-    CFG --> R
-    P --> R --> S["Risk Score &\nOCR / Transposition Tags"]
-    S --> O["Five-Part Findings\n(CLI · JSON · CSV · HTML)"]
-    O --> FB["Reviewer Feedback JSONL\n& Rule-Health Precision"]
+    C["Case Inputs\nJSON · ICH E2B(R3) XML\nGuided Form"] --> P["Deterministic Parsers\nDecimal units · dates · freq · ConText"]
+    L["Reference Labels\nversion · jurisdiction · dates"] --> R["Check Registry\n(C1–C15)"]
+    CFG["config.toml\npaths · lexicons · weights"] --> P & R
+    P --> R --> S["Risk Scoring · Readiness Gate\n& OCR / Transposition Tags"]
+    S --> API["FastAPI REST API\n& CLI Exports"]
+    API --> UI["React + Three.js 3D Studio\nHTML Workbench · CSV / JSON"]
+    UI --> FB["HITL Feedback JSONL\n& Live Rule Health"]
 ```
+
+---
+
+## Evaluation, Test Results & Honest Limits
+
+Measured via `python main.py eval --write-doc` (`50` repeated batch runs) and `python main.py stress` (full breakdown in [docs/EVALUATION.md](docs/EVALUATION.md)):
+
+### Core Benchmark & Performance
+
+| Metric | Measured Result | What It Means |
+| :--- | :--- | :--- |
+| Automated test suite (`pytest`) | **`65 passed`** | Parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, E2B XML, readiness gate, stress tests, HTML export, and FastAPI integration |
+| Frontend build (`tsc -b && vite build`) | **0 errors · 0 vulnerabilities** | Strict TypeScript + production Vite bundle (`React 19`, `Tailwind v4`, `Three.js`) |
+| Benchmark cases / planted pairs | `25` cases / `18` `(case × check)` pairs | Covers clean baselines, consistency defects, hard negatives, and edge cases |
+| Clean & hard-negative FPR | **`0.0%`** (`0 / 9` cases) | Zero false alarms on clean baselines, negated/historical hospitalisations, `500 µg = 0.5 mg`, DMY/partial dates, and valid US vs EU label versions |
+| Micro / Macro P / R / F1 / F2 | **`1.000 / 1.000 / 1.000 / 1.000`** | Exact functional verification across all 15 rules *(see template-leakage note below)* |
+| Mean / p95 processing latency | **`3.346 ms/case`** / **`6.132 ms/case`** | **~299 cases/sec** (>3× faster than initial `11.07 ms/case` after regex caching & precomputed fast-rejects) |
+
+### Adversarial Stress Test & Low-Prevalence Simulation
+
+| Channel / Simulation | TP | FP | FN | Precision | Recall | F1 | Notes |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| `baseline` | 18 | 0 | 0 | 1.000 | 1.000 | 1.000 | Unmodified 25-case benchmark |
+| `uk_us_spelling` | 18 | 0 | 0 | 1.000 | 1.000 | 1.000 | `hospitalisation↔hospitalization`, `diarrhoea↔diarrhea`, etc. |
+| `frequency_paraphrase` | 18 | 0 | 0 | 1.000 | 1.000 | 1.000 | `twice daily→q12h`, `once daily→every 24 hours`, `TID` |
+| `casing_whitespace` | 18 | 0 | 0 | 1.000 | 1.000 | **1.000** | Fixed a real double-space `C5` negation bypass (previously `0.849` F1!) |
+| `ocr_corruption` | 17 | 0 | 1 | 1.000 | 0.944 | **0.971** | Honest drop on `5 mq` / `5O mg` — motivates OCR uncertainty warnings |
+| Low-prevalence (`100` cases, `10%` defects) | 10 | 0 | 0 | 1.000 | 1.000 | 1.000 | **`0.0%` FPR** across 90 clean cases |
+
+> **Completeness ≠ Consistency proof (`python main.py readiness`):** On the benchmark batch, **`ICSR-103`** (`C5`, `C6`) and **`ICSR-110`** (`C12`) both achieve **`1.00` Completeness (`well_documented=True`)**, yet SafetyLens holds both before lock (**Consistency `3/100`** and **`20/100`**, **`HOLD_BEFORE_LOCK`**).
+
+> **Validity note:** Perfect synthetic benchmark scores verify deterministic logic and hard-negative guardrails — *not* production accuracy on real-world noisy multi-patient narratives. See [docs/LIMITATIONS_AND_GOVERNANCE.md](docs/LIMITATIONS_AND_GOVERNANCE.md) for template-leakage and governance caveats.
 
 ---
 
 ## Quickstart
 
+### 1. Clone & Install Backend
+
 ```bash
 git clone https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git
 cd SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker
 pip install -r requirements.txt
-
-# Run tests
-python -m pytest -v
-
-# Check a single case (JSON or ICH E2B(R3) XML; --strict exits 2 on HOLD_BEFORE_LOCK)
-python main.py check data/cases/case_01_strength_mismatch.json
-python main.py check data/e2b_samples/sample_e2b_r3_icsr.xml --strict
-
-# Print orthogonal Completeness x Consistency readiness gate across all cases
-python main.py readiness
-
-# Run full batch + generate interactive HTML workbench, JSON, and CSV
-python main.py batch --html-out reports/review.html --json-out reports/findings.json --csv-out reports/findings.csv
-
-# Run evaluation benchmark + adversarial stress tests & regenerate docs/EVALUATION.md
-python main.py eval --write-doc
-python main.py stress
 ```
 
-**Full-Stack SafetyLens Studio (FastAPI + React + Three.js 3D UI):**
+### 2. Launch Full-Stack 3D SafetyLens Studio *(Recommended)*
 
 ```bash
 cd frontend && npm install && npm run build && cd ..
@@ -76,73 +138,70 @@ python -m uvicorn api.server:app --host 127.0.0.1 --port 8000
 # Open http://127.0.0.1:8000
 ```
 
-**Optional live Streamlit workbench:**
+### 3. CLI Workflows (Pre-Lock Gate, Exports, Eval & Feedback)
 
 ```bash
-pip install streamlit
-streamlit run app.py
-```
+# Run full test suite (65 tests)
+python -m pytest -v
 
-**Log human feedback & check rule health:**
+# Check a single JSON or ICH E2B(R3) XML (--strict exits 2 on HOLD_BEFORE_LOCK)
+python main.py check data/cases/case_01_strength_mismatch.json
+python main.py check data/e2b_samples/sample_e2b_r3_icsr.xml --strict
 
-```bash
+# Print Completeness x Consistency readiness matrix
+python main.py readiness
+
+# Batch run + standalone HTML workbench + JSON + CSV
+python main.py batch --html-out reports/review.html --json-out reports/findings.json --csv-out reports/findings.csv
+
+# Regenerate evaluation report & stress test
+python main.py eval --write-doc
+python main.py stress
+
+# Record human feedback & inspect per-rule precision health
 python main.py feedback --case-id ICSR-101 --check-id C1 --finding-hash f1ef7a326071 --decision confirmed
 python main.py health
 ```
 
+*(Optional standalone Streamlit UI: `pip install streamlit && streamlit run app.py`.)*
+
 ---
 
-## Sample Five-Part Output
-
-Running `python main.py check data/cases/case_01_strength_mismatch.json`:
+## Repository Structure
 
 ```text
-[CRITICAL | Score 80/100] C1 — Case ICSR-101 (#f1ef7a326071)
-  1. What was found:         Suspect product 'Product A' strength is recorded as 50 mg, while text states '5 mg' (5 mg).
-  2. Why it was flagged:     Both values are valid standalone strengths so format checks pass, but they conflict and can distort calculated exposure and causality assessment.
-  3. Where the evidence is:  Case field suspect_product.strength (v1) vs Source DOC-101 (reporter follow-up letter, 2026-03-14, p.2): "She takes one 5 mg Product A tablet each morning, started 02 Mar 2026."
-  4. What remains uncertain: The source passage is evidence to investigate, not necessarily authoritative (a later correction or titration may apply). Values differ by exactly 10x (50 mg vs 5 mg), which is consistent with a decimal/zero-drop or OCR error.
-  5. What needs review:      Confirm the actual strength of Product A and whether derived daily dose, narrative, and clinical assessment require updating.
-  Tags: possible_ocr_zero_shift
+├── config.toml                   # All paths, lexicons, tolerances, risk weights & thresholds
+├── main.py                       # CLI entry point (check, batch, readiness, eval, stress, feedback, health)
+├── app.py                        # Optional standalone Streamlit workbench
+├── api/server.py                 # FastAPI REST backend + SPA static host
+├── frontend/                     # React 19 + TypeScript + Vite + Tailwind v4 + Three.js 3D Studio
+├── safetylens/                   # Deterministic parsers, C1–C15 checks, readiness, stress tests, reporting
+├── data/
+│   ├── cases/                    # 25 synthetic benchmark cases + ground-truth manifest.json
+│   ├── labels/                   # Illustrative versioned reference labels (EU/US)
+│   └── e2b_samples/              # Sample ICH E2B(R3)-tagged XML case
+├── tests/                        # 65 pytest unit, clean-baseline, hold-out, stress, and API tests
+├── docs/                         # SHOWCASE.md, assets/, ARCHITECTURE, TECH_STACK, CHECKS, EVALUATION, GOVERNANCE
+└── .github/workflows/            # ci.yml (Python + Frontend build) & pages.yml (GitHub Pages workbench)
 ```
 
-A secondary `C11` (`HIGH | 78/100`) finding also surfaces on the same case because the overstated `50 mg` daily dose exceeds the `Product A` `v1.0` reference label maximum of `20 mg/day`.
-
 ---
 
-## Benchmark Results
+## Documentation Index
 
-Measured via `python main.py eval --write-doc` on the 25-case synthetic benchmark (`50` repeated batch runs) plus adversarial stress testing (full breakdown in [docs/EVALUATION.md](docs/EVALUATION.md)):
-
-| Metric | Value |
+| Document | Purpose |
 | :--- | :--- |
-| Cases / planted `(case × check)` pairs | `25` cases / `18` pairs |
-| Clean & hard-negative FPR | **`0.0%`** (`0 / 9` negative cases) |
-| Micro Precision / Recall / F1 / F2 | `1.000 / 1.000 / 1.000 / 1.000` |
-| Stress: UK↔US / paraphrase / ALL-CAPS+whitespace | `1.000 / 1.000 / 1.000` F1 |
-| Stress: OCR corruption (`0→O`, `g→q`, `l→1`) | **`0.971` F1** (`0.944` recall — honest drop on `5 mq`) |
-| Low-prevalence (`100` cases, `10%` defects) | `TP=10, FP=0, FN=0` (`0.0%` FPR) |
-| Mean / p95 latency | **`3.346 ms/case`** / **`6.132 ms/case`** |
-| Test suite (`pytest`) | **`65 passed`** (parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, E2B XML, readiness gate, stress tests, HTML export, FastAPI integration) |
-
-> **Scope note:** Benchmark figures reflect deterministic rule verification on synthetic data — see [docs/LIMITATIONS_AND_GOVERNANCE.md](docs/LIMITATIONS_AND_GOVERNANCE.md) for template-leakage caveats and production requirements.
-
----
-
-## Documentation
-
-| Document | Contents |
-| :--- | :--- |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System flow, module layout, data contracts, and design invariants |
-| [docs/TECH_STACK.md](docs/TECH_STACK.md) | Runtime stack, deliberate non-dependencies, and production upgrade path |
-| [docs/CHECKS_REFERENCE.md](docs/CHECKS_REFERENCE.md) | Full `C1–C15` rule catalog, E2B(R3) mapping, and risk scoring |
-| [docs/EVALUATION.md](docs/EVALUATION.md) | Generated metrics, bucket accuracy, latency, and validity threats |
-| [docs/LIMITATIONS_AND_GOVERNANCE.md](docs/LIMITATIONS_AND_GOVERNANCE.md) | Human-in-the-loop guarantees, regulatory alignment, and known limits |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Guide to adding new checks and clean-baseline tests |
-| [CHANGELOG.md](CHANGELOG.md) | Release history |
+| [docs/SHOWCASE.md](docs/SHOWCASE.md) | 3D isometric previews, interactive `<details>` tour, live sample outputs |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System flow, module boundaries, data contracts, design invariants |
+| [docs/TECH_STACK.md](docs/TECH_STACK.md) | Tech stack, non-dependencies, and production upgrade mapping |
+| [docs/CHECKS_REFERENCE.md](docs/CHECKS_REFERENCE.md) | Full `C1–C15` catalog, ICH E2B(R3) field anchors, risk scoring |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | Auto-generated metrics, bucket accuracy, latency, and stress tests |
+| [docs/LIMITATIONS_AND_GOVERNANCE.md](docs/LIMITATIONS_AND_GOVERNANCE.md) | Human-in-the-loop guarantees, regulatory alignment, known limits |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to add a new check and clean-baseline test |
+| [CHANGELOG.md](CHANGELOG.md) | Versioned release history |
 
 ---
 
 ## License
 
-MIT — see [LICENSE](LICENSE). All included cases and labels are purely synthetic dummy data.
+MIT — see [LICENSE](LICENSE). All included cases, labels, and XML samples are purely synthetic illustrative data. Not a validated GxP system.
