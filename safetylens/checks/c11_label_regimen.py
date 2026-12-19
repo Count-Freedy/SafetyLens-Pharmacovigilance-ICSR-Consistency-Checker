@@ -41,7 +41,7 @@ def check_label_regimen(case: CaseRecord, config: AppConfig, labels: tuple[Label
     if label.max_daily_dose_mg is not None:
         max_mg = Decimal(str(label.max_daily_dose_mg))
         stated = parse_single_quantity(case.suspect_product.daily_dose, config.parsing)
-        prose_est = estimate_regimen_daily_dose_mg(case.narrative, config)
+        prose_est = estimate_regimen_daily_dose_mg(" ".join(case.narrative.split()), config)
         candidates = [v for v in (stated.value_mg if stated else None, prose_est) if v is not None]
         peak = max(candidates) if candidates else None
         if peak is not None and peak > max_mg:

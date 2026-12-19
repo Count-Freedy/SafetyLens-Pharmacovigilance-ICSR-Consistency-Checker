@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 — 2026-12-19
+
+- Added read-only **ICH E2B(R3)-style XML ingestion** (`safetylens/e2b_loader.py`) with UCUM dosing-interval conversion (`0.5 d` → `twice daily`, `8 h` → `three times daily`) and sample XML (`data/e2b_samples/sample_e2b_r3_icsr.xml`).
+- Added **orthogonal Completeness × Consistency pre-lock readiness gate** (`safetylens/readiness.py`, `main.py readiness`, `--strict` exit code `2`) demonstrating well-documented cases (`1.00` completeness) that still hold before lock.
+- Added **adversarial perturbation stress testing & 10% low-prevalence alert-burden simulation** (`safetylens/stress_test.py`, `main.py stress`), exposing real whitespace/OCR gaps and fixing PDF/email repeated-whitespace normalization across checks (eliminating a double-space `C5` negation bypass!).
+- Upgraded interactive HTML workbench (`safetylens/html_report.py`) with an inline SVG **Completeness vs. Consistency Quadrant**, readiness status badges, and highlighted evidence quotes.
+- Reduced mean latency to **`3.35 ms/case`** (`p95 6.13 ms`); expanded `pytest` suite to **`61` passing tests**.
+
 ## 0.1.0 — 2026-12-19
 
 Initial public release of **SafetyLens**:

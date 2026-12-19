@@ -23,7 +23,7 @@ def check_followup_diff(case: CaseRecord, config: AppConfig, labels: tuple[Label
     suspect_low = case.suspect_product.name.strip().lower()
     prev_low = {p.strip().lower() for p in case.suspect_product.previous_names}
     conmed_low = {c.strip().lower() for c in case.concomitant_products}
-    narr_low = case.narrative.lower()
+    narr_low = " ".join(case.narrative.split()).lower()
     ref_year = None
     if case.assessment_date and len(case.assessment_date) >= 4:
         ref_year = int(case.assessment_date[:4])

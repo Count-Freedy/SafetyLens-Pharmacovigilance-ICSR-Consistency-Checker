@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ichicsr lang="en">
+  <safetyreport>
+    <C.1.1>EU-SAFETYLENS-XML-001</C.1.1>
+    <C.1.version>1</C.1.version>
+    <C.1.jurisdiction>EU</C.1.jurisdiction>
+    <C.1.4>20260314</C.1.4>
+    <C.1.5>20260316</C.1.5>
+    <patient>
+      <D.2.2a>48</D.2.2a>
+      <D.5>2</D.5>
+      <reaction>
+        <E.i.1.2>Agitation</E.i.1.2>
+        <E.i.3.2c>false</E.i.3.2c>
+        <E.i.4>20260309</E.i.4>
+        <E.i.7>1</E.i.7>
+        <G.k.9.i.2.r.3>possible</G.k.9.i.2.r.3>
+        <listedness>listed</listedness>
+        <label_version>v1.0</label_version>
+      </reaction>
+      <drug>
+        <G.k.1>1</G.k.1>
+        <G.k.2.2>Product A</G.k.2.2>
+        <G.k.strength>50 mg</G.k.strength>
+        <G.k.4.r.1a>50</G.k.4.r.1a>
+        <G.k.4.r.1b>mg</G.k.4.r.1b>
+        <G.k.4.r.2>0.5</G.k.4.r.2>
+        <G.k.4.r.3>d</G.k.4.r.3>
+        <G.k.4.r.4>20260302</G.k.4.r.4>
+        <G.k.4.r.5>20260312</G.k.4.r.5>
+        <G.k.daily_dose>50 mg</G.k.daily_dose>
+        <G.k.7.r.1>generalised anxiety disorder</G.k.7.r.1>
+      </drug>
+    </patient>
+    <H.1>A 48-year-old female started one 5 mg Product A tablet twice daily on 02 Mar 2026. She was hospitalised for 2 days with agitation on 09 Mar 2026. At discharge symptoms were not fully resolved.</H.1>
+    <source_document>
+      <doc_id>XML-DOC-01</doc_id>
+      <doc_type>discharge summary</doc_type>
+      <doc_date>20260314</doc_date>
+      <page>2</page>
+      <text>One 5 mg Product A tablet twice daily since 02 Mar 2026. Admitted for agitation on 09 Mar 2026; not fully resolved at discharge.</text>
+    </source_document>
+  </safetyreport>
+</ichicsr>

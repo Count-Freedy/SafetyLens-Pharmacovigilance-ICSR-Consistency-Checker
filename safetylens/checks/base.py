@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -10,6 +11,13 @@ from safetylens.models import CaseRecord, Finding, LabelRef
 
 SingleCaseCheckFn = Callable[[CaseRecord, AppConfig, tuple[LabelRef, ...]], list[Finding]]
 BatchCheckFn = Callable[[list[CaseRecord], AppConfig, tuple[LabelRef, ...]], list[Finding]]
+
+_WS_RE = re.compile(r"\s+")
+
+
+def _norm_ws(text: str) -> str:
+    """Collapse repeated whitespace/newlines so PDF/email line breaks never break triggers."""
+    return _WS_RE.sub(" ", text).strip()
 
 
 @dataclass(frozen=True)
@@ -33,7 +41,7 @@ def iter_case_texts(case: CaseRecord, include_narrative: bool = True, include_fo
         units.append(
             TextUnit(
                 location=f"Source {doc.doc_id} ({doc.doc_type}, {doc.date}, p.{doc.page})",
-                text=doc.text,
+                text=_norm_ws(doc.text),
                 doc_id=doc.doc_id,
                 page=doc.page,
                 doc_date=doc.date,
@@ -45,7 +53,7 @@ def iter_case_texts(case: CaseRecord, include_narrative: bool = True, include_fo
             units.append(
                 TextUnit(
                     location=f"Follow-up {fu.followup_id} ({fu.date})",
-                    text=fu.text,
+                    text=_norm_ws(fu.text),
                     doc_id=fu.followup_id,
                     doc_date=fu.date,
                     is_followup=True,
@@ -55,7 +63,7 @@ def iter_case_texts(case: CaseRecord, include_narrative: bool = True, include_fo
         units.append(
             TextUnit(
                 location=f"Narrative (v{case.version})",
-                text=case.narrative,
+                text=_norm_ws(case.narrative),
                 version=case.version,
             )
         )

@@ -103,6 +103,27 @@ class LLMExplainerConfig:
 
 
 @dataclass(frozen=True)
+class ReadinessConfig:
+    hold_risk_threshold: int = 80
+    review_risk_threshold: int = 35
+    penalty_missing_onset: float = 0.50
+    penalty_missing_age: float = 0.70
+    penalty_missing_sex: float = 0.70
+    penalty_missing_indication: float = 0.70
+    penalty_missing_outcome: float = 0.70
+    penalty_missing_dose: float = 0.90
+    penalty_missing_narrative: float = 0.90
+    well_documented_threshold: float = 0.80
+
+
+@dataclass(frozen=True)
+class StressTestConfig:
+    seed: int = 42
+    low_prevalence_total: int = 100
+    low_prevalence_error_rate: float = 0.10
+
+
+@dataclass(frozen=True)
 class AppConfig:
     root_dir: Path
     paths: PathsConfig
@@ -115,6 +136,8 @@ class AppConfig:
     lexicons: LexiconsConfig
     duplicate_weights: dict[str, float]
     llm_explainer: LLMExplainerConfig = field(default_factory=LLMExplainerConfig)
+    readiness: ReadinessConfig = field(default_factory=ReadinessConfig)
+    stress_test: StressTestConfig = field(default_factory=StressTestConfig)
 
 
 def _resolve(root: Path, rel_path: str) -> Path:
@@ -257,6 +280,27 @@ def load_config(config_path: str | Path = "config.toml") -> AppConfig:
         api_key_env_var=str(llm_raw.get("api_key_env_var", "SAFETYLENS_LLM_API_KEY")),
     )
 
+    rd_raw = raw.get("readiness", {})
+    readiness = ReadinessConfig(
+        hold_risk_threshold=int(rd_raw.get("hold_risk_threshold", 80)),
+        review_risk_threshold=int(rd_raw.get("review_risk_threshold", 35)),
+        penalty_missing_onset=float(rd_raw.get("penalty_missing_onset", 0.50)),
+        penalty_missing_age=float(rd_raw.get("penalty_missing_age", 0.70)),
+        penalty_missing_sex=float(rd_raw.get("penalty_missing_sex", 0.70)),
+        penalty_missing_indication=float(rd_raw.get("penalty_missing_indication", 0.70)),
+        penalty_missing_outcome=float(rd_raw.get("penalty_missing_outcome", 0.70)),
+        penalty_missing_dose=float(rd_raw.get("penalty_missing_dose", 0.90)),
+        penalty_missing_narrative=float(rd_raw.get("penalty_missing_narrative", 0.90)),
+        well_documented_threshold=float(rd_raw.get("well_documented_threshold", 0.80)),
+    )
+
+    st_raw = raw.get("stress_test", {})
+    stress_test = StressTestConfig(
+        seed=int(st_raw.get("seed", 42)),
+        low_prevalence_total=int(st_raw.get("low_prevalence_total", 100)),
+        low_prevalence_error_rate=float(st_raw.get("low_prevalence_error_rate", 0.10)),
+    )
+
     return AppConfig(
         root_dir=root,
         paths=paths,
@@ -269,4 +313,6 @@ def load_config(config_path: str | Path = "config.toml") -> AppConfig:
         lexicons=lexicons,
         duplicate_weights=duplicate_weights,
         llm_explainer=llm_explainer,
+        readiness=readiness,
+        stress_test=stress_test,
     )

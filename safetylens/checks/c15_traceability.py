@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from safetylens.checks.base import _norm_ws
 from safetylens.config import AppConfig
 from safetylens.models import CaseRecord, EvidenceSpan, Finding, LabelRef
 from safetylens.parsers.context import analyze_context, split_sentences
@@ -11,7 +12,7 @@ from safetylens.scoring import make_finding
 
 def check_traceability(case: CaseRecord, config: AppConfig, labels: tuple[LabelRef, ...] = ()) -> list[Finding]:
     """Detect narrative 'no relevant medical history' claims unsupported or contradicted by sources."""
-    narr_low = case.narrative.lower()
+    narr_low = _norm_ws(case.narrative).lower()
     matched_assertion = next(
         (ph for ph in config.lexicons.no_history_phrases if ph in narr_low),
         None,
@@ -24,7 +25,7 @@ def check_traceability(case: CaseRecord, config: AppConfig, labels: tuple[LabelR
     source_addresses_history = False
 
     for doc in case.source_documents:
-        for sent in split_sentences(doc.text):
+        for sent in split_sentences(_norm_ws(doc.text)):
             s_low = sent.text.lower()
             if any(ph in s_low for ph in config.lexicons.no_history_phrases):
                 source_addresses_history = True

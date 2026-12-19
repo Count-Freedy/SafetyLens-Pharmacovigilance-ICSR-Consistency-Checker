@@ -3,7 +3,7 @@
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Offline Core](https://img.shields.io/badge/API%20Key-Not%20Required-0ea5e9)
-![Tests](https://img.shields.io/badge/Tests-57%20passed-22c55e)
+![Tests](https://img.shields.io/badge/Tests-61%20passed-22c55e)
 
 **SafetyLens** is a read-only, pre-lock **Individual Case Safety Report (ICSR) quality review engine** for pharmacovigilance. It inspects structured fields, clinical narratives, follow-up correspondence, supporting source documents, reference labels, and comparable cases *before* a case is locked — surfacing explainable, evidence-linked review questions without auto-modifying case data.
 
@@ -15,9 +15,12 @@
 
 - **15 ICH E2B(R3)-aligned consistency checks (`C1–C15`)** spanning strength, onset dates & timelines, dosing frequency, `Decimal` daily-dose arithmetic, hospitalisation seriousness (with ConText-style negation & history scoping), outcome conflicts, stale product names after corrections, uncoded reported symptoms, dechallenge & peer causality, label effective-date/jurisdiction validity, label regimen limits, partial follow-up propagation, demographic conflicts, fuzzy duplicate linkage, and source traceability.
 - **Strict five-part finding format:** Every finding separates *What was found*, *Why it was flagged*, *Where the evidence is*, *What remains uncertain*, and *What needs review*.
-- **Zero database slowdown & offline reproducibility:** Runs in **~5.4 ms/case** (p95 **11.9 ms/case**) with zero external API keys, zero network calls, and zero case-data mutations.
-- **Configuration-driven:** All paths, lexicons, tolerances, risk weights, and feedback thresholds live in [`config.toml`](config.toml).
-- **Interactive pre-lock reviewer workbench:** Generates a self-contained HTML report (`--html-out`) with inline SVG case timelines, live filters, and Confirm / Dismiss / Needs Follow-Up dispositions exportable to JSONL — plus an optional Streamlit UI (`app.py`).
+- **Zero database slowdown & offline reproducibility:** Runs in **~3.3 ms/case** (p95 **6.1 ms/case**) with zero external API keys, zero network calls, and zero case-data mutations.
+- **Native ICH E2B(R3)-style XML ingestion:** Check JSON snapshots *or* E2B(R3)-tagged XML exports (`data/e2b_samples/sample_e2b_r3_icsr.xml`), including UCUM dosing-interval conversion (`0.5 d` → `twice daily`, `8 h` → `three times daily`).
+- **Orthogonal Completeness × Consistency Readiness Gate:** Pairs a vigiGrade-inspired completeness score (`0.0–1.0`) with a consistency score (`0–100`) to classify each case as `READY_TO_LOCK`, `REVIEW_RECOMMENDED`, or `HOLD_BEFORE_LOCK` — with a `--strict` CLI exit code (`2`) for automated pre-lock gates.
+- **Adversarial stress testing & low-prevalence simulation:** Built-in noise-channel suite (`python main.py stress`) testing UK↔US spelling, frequency paraphrasing, ALL-CAPS/double-space PDF noise, OCR corruption (`0→O`, `g→q`, `l→1`), and a 100-case 10%-error-rate batch.
+- **Configuration-driven:** All paths, lexicons, tolerances, risk weights, readiness penalties, and feedback thresholds live in [`config.toml`](config.toml).
+- **Interactive pre-lock reviewer workbench:** Self-contained HTML report (`--html-out`) with an inline SVG **Completeness vs. Consistency Quadrant**, per-case SVG timelines, highlighted evidence quotes, live filters, and Confirm / Dismiss / Needs Follow-Up dispositions exportable to JSONL — plus an optional Streamlit UI (`app.py`).
 - **Closed-loop continuous improvement:** Logs reviewer dispositions to JSONL and flags noisy rules whose observed precision drops below threshold (`python main.py health`).
 - **Optional LLM extension boundary:** Disabled by default (`safetylens/llm_hook.py`); core detection, math, and evidence quotes remain strictly deterministic.
 
@@ -48,14 +51,19 @@ pip install -r requirements.txt
 # Run tests
 python -m pytest -v
 
-# Check a single case
+# Check a single case (JSON or ICH E2B(R3) XML; --strict exits 2 on HOLD_BEFORE_LOCK)
 python main.py check data/cases/case_01_strength_mismatch.json
+python main.py check data/e2b_samples/sample_e2b_r3_icsr.xml --strict
+
+# Print orthogonal Completeness x Consistency readiness gate across all cases
+python main.py readiness
 
 # Run full batch + generate interactive HTML workbench, JSON, and CSV
 python main.py batch --html-out reports/review.html --json-out reports/findings.json --csv-out reports/findings.csv
 
-# Run evaluation benchmark & regenerate docs/EVALUATION.md
+# Run evaluation benchmark + adversarial stress tests & regenerate docs/EVALUATION.md
 python main.py eval --write-doc
+python main.py stress
 ```
 
 **Optional live Streamlit workbench:**
@@ -94,15 +102,18 @@ A secondary `C11` (`HIGH | 78/100`) finding also surfaces on the same case becau
 
 ## Benchmark Results
 
-Measured via `python main.py eval --write-doc` on the 25-case synthetic benchmark (`50` repeated batch runs; full breakdown in [docs/EVALUATION.md](docs/EVALUATION.md)):
+Measured via `python main.py eval --write-doc` on the 25-case synthetic benchmark (`50` repeated batch runs) plus adversarial stress testing (full breakdown in [docs/EVALUATION.md](docs/EVALUATION.md)):
 
 | Metric | Value |
 | :--- | :--- |
 | Cases / planted `(case × check)` pairs | `25` cases / `18` pairs |
 | Clean & hard-negative FPR | **`0.0%`** (`0 / 9` negative cases) |
 | Micro Precision / Recall / F1 / F2 | `1.000 / 1.000 / 1.000 / 1.000` |
-| Mean / p95 latency | **`5.423 ms/case`** / **`11.900 ms/case`** |
-| Test suite (`pytest`) | **`57 passed`** (parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, feedback loop, HTML export) |
+| Stress: UK↔US / paraphrase / ALL-CAPS+whitespace | `1.000 / 1.000 / 1.000` F1 |
+| Stress: OCR corruption (`0→O`, `g→q`, `l→1`) | **`0.971` F1** (`0.944` recall — honest drop on `5 mq`) |
+| Low-prevalence (`100` cases, `10%` defects) | `TP=10, FP=0, FN=0` (`0.0%` FPR) |
+| Mean / p95 latency | **`3.346 ms/case`** / **`6.132 ms/case`** |
+| Test suite (`pytest`) | **`61 passed`** (parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, E2B XML, readiness gate, stress tests, HTML export) |
 
 > **Scope note:** Benchmark figures reflect deterministic rule verification on synthetic data — see [docs/LIMITATIONS_AND_GOVERNANCE.md](docs/LIMITATIONS_AND_GOVERNANCE.md) for template-leakage caveats and production requirements.
 

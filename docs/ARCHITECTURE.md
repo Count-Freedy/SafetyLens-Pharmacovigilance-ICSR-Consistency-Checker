@@ -67,10 +67,15 @@ flowchart LR
 ├── safetylens/
 │   ├── config.py                 # Typed TOML configuration loader
 │   ├── models.py                 # CaseRecord, SourceDoc, LabelRef, Finding, FeedbackRecord
+│   ├── e2b_loader.py             # Read-only ICH E2B(R3)-style XML adapter + UCUM mapping
+│   ├── readiness.py              # Orthogonal Completeness x Consistency pre-lock gate
 │   ├── scoring.py                # Risk scoring + OCR/transposition uncertainty analysis
 │   ├── feedback.py               # Append-only feedback store + per-rule health metrics
-│   ├── reporting.py              # Five-part console, JSON, CSV (pandas), HTML exports
+│   ├── reporting.py              # Five-part console, JSON, CSV (pandas) exports
+│   ├── html_report.py            # Self-contained HTML workbench (quadrant + timelines)
 │   ├── evaluation.py             # Controlled synthetic benchmark & latency runner
+│   ├── stress_test.py            # Adversarial noise channels & low-prevalence simulation
+│   ├── llm_hook.py               # Optional disabled-by-default phrasing adapter
 │   ├── parsers/
 │   │   ├── units.py              # Decimal strength/dose parsing & unit normalization
 │   │   ├── dates.py              # Strict, partial, and DMY/MDY ambiguity-aware dates

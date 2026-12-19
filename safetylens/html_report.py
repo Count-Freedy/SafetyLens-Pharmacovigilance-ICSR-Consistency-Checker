@@ -7,8 +7,10 @@ import json
 from datetime import date
 from pathlib import Path
 
+from safetylens.config import AppConfig
 from safetylens.engine import RunResult
 from safetylens.models import CaseRecord, LabelRef
+from safetylens.readiness import CaseReadiness, compute_readiness
 
 
 def _build_timeline_svg(case: CaseRecord, labels: tuple[LabelRef, ...]) -> str:
@@ -59,10 +61,7 @@ def _build_timeline_svg(case: CaseRecord, labels: tuple[LabelRef, ...]) -> str:
     for dt, lbl, color in points:
         frac = (dt - min_d).days / span_days
         x = pad + frac * (width - 2 * pad)
-        if abs(x - last_x) < 76:
-            stagger = (stagger + 1) % 2
-        else:
-            stagger = 0
+        stagger = (stagger + 1) % 2 if abs(x - last_x) < 76 else 0
         last_x = x
         y_lbl = 17 if stagger == 0 else 58
         y_dt = 28 if stagger == 0 else 69
@@ -78,11 +77,63 @@ def _build_timeline_svg(case: CaseRecord, labels: tuple[LabelRef, ...]) -> str:
     return "".join(svg_parts)
 
 
+def _build_quadrant_svg(readiness_items: list[CaseReadiness]) -> str:
+    """Render a 2D Completeness (x) vs Consistency (y) quadrant SVG scatter chart."""
+    w, h, pad_l, pad_r, pad_t, pad_b = 760, 250, 56, 24, 24, 40
+    pw, ph = w - pad_l - pad_r, h - pad_t - pad_b
+
+    def _x(comp: float) -> float:
+        return pad_l + max(0.0, min(1.0, comp)) * pw
+
+    def _y(cons: int) -> float:
+        return pad_t + (1.0 - max(0, min(100, cons)) / 100.0) * ph
+
+    color_map = {
+        "HOLD_BEFORE_LOCK": "#ef4444",
+        "REVIEW_RECOMMENDED": "#facc15",
+        "READY_TO_LOCK": "#22c55e",
+    }
+
+    parts = [
+        f'<svg viewBox="0 0 {w} {h}" class="quad-svg" role="img" aria-label="Completeness vs Consistency Quadrant">',
+        f'<rect x="{pad_l}" y="{pad_t}" width="{pw}" height="{ph}" fill="#0f172a" stroke="#273449" rx="6" />',
+        # Quadrant dividers (completeness 0.80, consistency 65)
+        f'<line x1="{_x(0.80):.1f}" y1="{pad_t}" x2="{_x(0.80):.1f}" y2="{pad_t + ph}" stroke="#334155" stroke-dasharray="4 4" />',
+        f'<line x1="{pad_l}" y1="{_y(65):.1f}" x2="{pad_l + pw}" y2="{_y(65):.1f}" stroke="#334155" stroke-dasharray="4 4" />',
+        f'<text x="{_x(0.90):.1f}" y="{pad_t + 16}" text-anchor="middle" fill="#86efac" font-size="10" opacity="0.8">Complete &amp; Consistent</text>',
+        f'<text x="{_x(0.90):.1f}" y="{pad_t + ph - 8}" text-anchor="middle" fill="#fca5a5" font-size="10" opacity="0.9">Complete but Inconsistent (Missed by Format Checks!)</text>',
+        f'<text x="{pad_l + pw / 2:.1f}" y="{h - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">Structured Completeness Score (vigiGrade-inspired, 0.0 – 1.0)</text>',
+        f'<text x="16" y="{pad_t + ph / 2:.1f}" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90 16 {pad_t + ph / 2:.1f})">Consistency Score (0–100)</text>',
+    ]
+
+    # Small deterministic jitter when dots share identical coordinates
+    seen_coords: dict[tuple[int, int], int] = {}
+    for item in readiness_items:
+        cx, cy = _x(item.completeness_score), _y(item.consistency_score)
+        key = (round(cx), round(cy))
+        n = seen_coords.get(key, 0)
+        seen_coords[key] = n + 1
+        jx = ((n % 5) - 2) * 5.0 if n > 0 else 0.0
+        jy = ((n // 5) * 6.0) if n > 0 else 0.0
+        col = color_map.get(item.status, "#38bdf8")
+        tip = html.escape(
+            f"{item.case_id} | {item.status} | Comp={item.completeness_score:.2f} | Cons={item.consistency_score}"
+        )
+        parts.append(
+            f'<circle cx="{cx + jx:.1f}" cy="{cy + jy:.1f}" r="5.5" fill="{col}" opacity="0.88" stroke="#0b1120" stroke-width="1">'
+            f'<title>{tip}</title></circle>'
+        )
+
+    parts.append("</svg>")
+    return "".join(parts)
+
+
 def write_html_report(
     result: RunResult,
     cases: list[CaseRecord],
     labels: tuple[LabelRef, ...],
     output_path: str | Path,
+    config: AppConfig | None = None,
 ) -> Path:
     """Generate a single-file interactive HTML review workbench (no CDN, no server)."""
     path = Path(output_path)
@@ -90,6 +141,18 @@ def write_html_report(
 
     case_map = {c.case_id: c for c in cases}
     timelines = {cid: _build_timeline_svg(c, labels) for cid, c in case_map.items()}
+
+    if config is None:
+        from safetylens.config import load_config
+
+        config = load_config("config.toml")
+
+    readiness_items = compute_readiness(cases, result.findings, config)
+    readiness_map = {r.case_id: r.status for r in readiness_items}
+    hold_n = sum(1 for r in readiness_items if r.status == "HOLD_BEFORE_LOCK")
+    rev_n = sum(1 for r in readiness_items if r.status == "REVIEW_RECOMMENDED")
+    ready_n = sum(1 for r in readiness_items if r.status == "READY_TO_LOCK")
+    quadrant_svg = _build_quadrant_svg(readiness_items)
 
     counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
     for f in result.findings:
@@ -99,6 +162,7 @@ def write_html_report(
     for f in result.findings:
         item = f.to_dict()
         item["timeline_svg"] = timelines.get(f.case_id, "")
+        item["readiness_status"] = readiness_map.get(f.case_id, "REVIEW_RECOMMENDED")
         findings_payload.append(item)
 
     data_json = json.dumps(findings_payload, ensure_ascii=False).replace("</", "<\\/")
@@ -126,11 +190,14 @@ def write_html_report(
   header h1 {{ margin: 0 0 4px; font-size: 22px; letter-spacing: -0.02em; }}
   header p {{ margin: 0; color: var(--muted); font-size: 13px; }}
   main {{ max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }}
-  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 20px; }}
+  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }}
   .kpi {{ background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }}
   .kpi .lbl {{ font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }}
-  .kpi .val {{ font-size: 24px; font-weight: 700; margin-top: 2px; }}
-  .controls {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 20px; }}
+  .kpi .val {{ font-size: 22px; font-weight: 700; margin-top: 2px; }}
+  .panel {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin-bottom: 18px; }}
+  .panel h2 {{ margin: 0 0 8px; font-size: 14px; color: #cbd5e1; }}
+  .quad-svg {{ width: 100%; height: auto; display: block; }}
+  .controls {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 18px; }}
   .controls input, .controls select {{ background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 7px 10px; font-size: 13px; }}
   .controls input {{ flex: 1; min-width: 200px; }}
   .chip {{ cursor: pointer; border: 1px solid var(--border); background: var(--bg); color: var(--muted); border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; }}
@@ -149,9 +216,12 @@ def write_html_report(
   .badge.HIGH {{ background: rgba(249,115,22,.18); color: #fdba74; }}
   .badge.MEDIUM {{ background: rgba(250,204,21,.15); color: #fde047; }}
   .badge.LOW {{ background: rgba(34,197,94,.16); color: #86efac; }}
+  .badge.HOLD_BEFORE_LOCK {{ background: rgba(239,68,68,.14); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }}
+  .badge.REVIEW_RECOMMENDED {{ background: rgba(250,204,21,.12); color: #fde047; border: 1px solid rgba(250,204,21,.3); }}
   .score {{ font-size: 12px; color: var(--muted); font-weight: 600; }}
   .grid5 {{ display: grid; grid-template-columns: 190px 1fr; gap: 7px 14px; font-size: 13px; }}
   .grid5 .k {{ color: var(--muted); font-weight: 600; }}
+  .quote-hl {{ color: #fef08a; background: rgba(250,204,21,.12); padding: 0 3px; border-radius: 3px; }}
   .tags {{ margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }}
   .tag {{ background: var(--surface2); border: 1px solid var(--border); color: #bae6fd; font-size: 11px; padding: 2px 8px; border-radius: 999px; }}
   .tag.rel {{ color: #d8b4fe; }}
@@ -169,15 +239,21 @@ def write_html_report(
 <body>
 <header>
   <h1>SafetyLens — Pre-Lock ICSR Review Workbench</h1>
-  <p>Read-only human-in-the-loop quality review · Five-part explainable findings · Zero autonomous case edits</p>
+  <p>Read-only human-in-the-loop quality review · Completeness × Consistency Gate · Five-part explainable findings</p>
 </header>
 <main>
   <section class="kpis">
     <div class="kpi"><div class="lbl">Cases Checked</div><div class="val">{result.cases_checked}</div></div>
-    <div class="kpi"><div class="lbl">Findings</div><div class="val">{len(result.findings)}</div></div>
-    <div class="kpi"><div class="lbl">Critical / High</div><div class="val" style="color:var(--high)">{counts['CRITICAL']} / {counts['HIGH']}</div></div>
-    <div class="kpi"><div class="lbl">Medium / Low</div><div class="val" style="color:var(--med)">{counts['MEDIUM']} / {counts['LOW']}</div></div>
-    <div class="kpi"><div class="lbl">Throughput</div><div class="val" style="color:var(--accent)">{result.ms_per_case:.2f} <span style="font-size:13px">ms/case</span></div></div>
+    <div class="kpi"><div class="lbl">Hold Before Lock</div><div class="val" style="color:var(--crit)">{hold_n}</div></div>
+    <div class="kpi"><div class="lbl">Review Recommended</div><div class="val" style="color:var(--med)">{rev_n}</div></div>
+    <div class="kpi"><div class="lbl">Ready to Lock</div><div class="val" style="color:var(--low)">{ready_n}</div></div>
+    <div class="kpi"><div class="lbl">Findings (C/H)</div><div class="val" style="color:var(--high)">{len(result.findings)} <span style="font-size:12px">({counts['CRITICAL']}/{counts['HIGH']})</span></div></div>
+    <div class="kpi"><div class="lbl">Throughput</div><div class="val" style="color:var(--accent)">{result.ms_per_case:.2f} <span style="font-size:12px">ms/case</span></div></div>
+  </section>
+
+  <section class="panel">
+    <h2>Completeness vs. Consistency Quadrant (Hover any point for case details)</h2>
+    {quadrant_svg}
   </section>
 
   <section class="health-bar" id="healthBar">
@@ -205,6 +281,11 @@ let activeSev = "ALL";
 
 function esc(s) {{
   return String(s || "").replace(/[&<>"']/g, m => ({{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}}[m]));
+}}
+
+function highlightEvidence(text) {{
+  // Highlight quoted passages in evidence strings cleanly
+  return esc(text).replace(/&quot;([^&]{{1,220}}?)&quot;/g, '<span class="quote-hl">&quot;$1&quot;</span>');
 }}
 
 function setDecision(hash, caseId, checkId, decision) {{
@@ -270,6 +351,7 @@ function renderList() {{
       <div class="card-head">
         <div>
           <span class="badge ${{esc(f.severity)}}">${{esc(f.severity)}}</span>
+          <span class="badge ${{esc(f.readiness_status)}}">${{esc(f.readiness_status.replaceAll("_", " "))}}</span>
           <strong>${{esc(f.check_id)}} — Case ${{esc(f.case_id)}}</strong>
         </div>
         <span class="score">Risk Score: ${{f.risk_score}}/100</span>
@@ -277,7 +359,7 @@ function renderList() {{
       <div class="grid5">
         <div class="k">1. What was found</div><div>${{esc(f.what_was_found)}}</div>
         <div class="k">2. Why flagged</div><div>${{esc(f.why_flagged)}}</div>
-        <div class="k">3. Evidence</div><div>${{esc(f.where_evidence_is)}}</div>
+        <div class="k">3. Evidence</div><div>${{highlightEvidence(f.where_evidence_is)}}</div>
         <div class="k">4. Uncertain</div><div>${{esc(f.what_remains_uncertain)}}</div>
         <div class="k">5. Review question</div><div><strong>${{esc(f.what_needs_review)}}</strong></div>
       </div>
