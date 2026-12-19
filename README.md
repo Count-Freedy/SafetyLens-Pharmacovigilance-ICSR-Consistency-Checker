@@ -41,8 +41,8 @@ flowchart LR
 ## Quickstart
 
 ```bash
-git clone <your-repo-url>
-cd ICSR
+git clone https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git
+cd SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker
 pip install -r requirements.txt
 
 # Run tests
