@@ -1,0 +1,48 @@
+{
+  "case_id": "ICSR-105",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-06-05",
+  "patient": {
+    "age": 70,
+    "sex": "male",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product E",
+    "strength": "5 mg",
+    "dose_per_intake": "5 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "5 mg",
+    "indication": "atrial fibrillation",
+    "start_date": "2026-05-10",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Haematuria",
+      "onset_date": "2026-05-30",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Bleeding event during Product E therapy.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 70-year-old male was prescribed Product E 5 mg tablets: take one tablet twice daily. Patient noticed blood in urine on 30 May 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-105",
+      "doc_type": "prescription label photo and call note",
+      "date": "2026-06-02",
+      "page": 1,
+      "text": "Product E 5 mg tablets: take one tablet twice daily. Call note: Patient noticed blood in urine on 30 May."
+    }
+  ],
+  "follow_ups": []
+}

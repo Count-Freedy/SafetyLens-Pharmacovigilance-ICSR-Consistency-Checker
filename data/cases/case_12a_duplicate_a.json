@@ -1,0 +1,49 @@
+{
+  "case_id": "DUP-001A",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-07-05",
+  "patient": {
+    "age": 60,
+    "sex": "male",
+    "medical_history": ["hypertension"],
+    "age_is_estimate": true
+  },
+  "suspect_product": {
+    "name": "Product Q",
+    "strength": "50 mg",
+    "dose_per_intake": "50 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "50 mg",
+    "indication": "hypertension",
+    "start_date": "2026-06-20",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Diarrhoea",
+      "onset_date": "2026-07-01",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Diarrhoea began 11 days after Product Q start.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "Estimated 60-year-old male with history of hypertension started Product Q 50 mg once daily on 20 Jun 2026. Developed diarrhoea on 01 Jul 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-DUP-A",
+      "doc_type": "initial call note",
+      "date": "2026-07-03",
+      "page": 1,
+      "text": "History of hypertension. Started Product Q 50 mg daily on 20 Jun 2026. Diarrhoea onset 01 Jul 2026."
+    }
+  ],
+  "follow_ups": []
+}

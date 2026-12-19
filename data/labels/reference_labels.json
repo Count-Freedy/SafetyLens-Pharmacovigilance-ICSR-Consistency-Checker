@@ -1,0 +1,54 @@
+{
+  "labels": [
+    {
+      "product": "Product A",
+      "version": "v1.0",
+      "jurisdiction": "EU",
+      "effective_from": "2025-01-01",
+      "effective_to": null,
+      "indications": ["generalised anxiety disorder"],
+      "max_daily_dose_mg": 20,
+      "listed_events": ["agitation", "insomnia"]
+    },
+    {
+      "product": "Product J",
+      "version": "v2.0",
+      "jurisdiction": "EU",
+      "effective_from": "2025-01-01",
+      "effective_to": "2025-06-30",
+      "indications": ["hypertension"],
+      "max_daily_dose_mg": 80,
+      "listed_events": ["dizziness"]
+    },
+    {
+      "product": "Product J",
+      "version": "v3.0",
+      "jurisdiction": "EU",
+      "effective_from": "2025-07-01",
+      "effective_to": null,
+      "indications": ["hypertension"],
+      "max_daily_dose_mg": 80,
+      "listed_events": ["dizziness", "hyponatraemia"]
+    },
+    {
+      "product": "Product J",
+      "version": "v3.0-US",
+      "jurisdiction": "US",
+      "effective_from": "2025-05-01",
+      "effective_to": null,
+      "indications": ["hypertension"],
+      "max_daily_dose_mg": 80,
+      "listed_events": ["dizziness", "hyponatraemia"]
+    },
+    {
+      "product": "Product K",
+      "version": "v1.0",
+      "jurisdiction": "EU",
+      "effective_from": "2025-01-01",
+      "effective_to": null,
+      "indications": ["type 2 diabetes mellitus"],
+      "max_daily_dose_mg": 3000,
+      "listed_events": ["diarrhoea"]
+    }
+  ]
+}

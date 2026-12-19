@@ -1,0 +1,48 @@
+{
+  "case_id": "EDGE-LEGIT-VAR",
+  "version": 1,
+  "jurisdiction": "US",
+  "assessment_date": "2025-06-24",
+  "patient": {
+    "age": 49,
+    "sex": "female",
+    "medical_history": ["hypertension"]
+  },
+  "suspect_product": {
+    "name": "Product J",
+    "strength": "20 mg",
+    "dose_per_intake": "20 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "20 mg",
+    "indication": "hypertension",
+    "start_date": "2025-05-15",
+    "end_date": null
+  },
+  "concomitant_products": ["Product G"],
+  "events": [
+    {
+      "coded_term": "Hyponatraemia",
+      "onset_date": "2025-06-15",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Serum sodium decreased on Product J with concomitant Product G.",
+      "listedness": "listed",
+      "label_version": "v3.0-US",
+      "listedness_basis": "Product J US label v3.0-US (effective 01 May 2025)"
+    }
+  ],
+  "narrative": "A 49-year-old US female with hypertension taking concomitant Product G started Product J 20 mg once daily on 15 May 2025. Hyponatraemia was reported on 15 Jun 2025.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-EDGE-04",
+      "doc_type": "US physician note",
+      "date": "2025-06-18",
+      "page": 1,
+      "text": "History of hypertension. Concomitant Product G continued unchanged. Product J 20 mg daily since 15 May 2025. Hyponatraemia on 15 Jun 2025."
+    }
+  ],
+  "follow_ups": []
+}

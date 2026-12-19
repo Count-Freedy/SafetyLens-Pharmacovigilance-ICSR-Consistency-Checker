@@ -1,0 +1,179 @@
+{
+  "cases": [
+    {
+      "case_id": "CLN-001",
+      "file": "clean_01.json",
+      "bucket": "clean",
+      "expected_checks": [],
+      "notes": "Fully consistent baseline case with explicit negation of hospitalisation."
+    },
+    {
+      "case_id": "CLN-002",
+      "file": "clean_02.json",
+      "bucket": "clean",
+      "expected_checks": [],
+      "notes": "Consistent case with legitimate concomitant drug and valid label regimen."
+    },
+    {
+      "case_id": "CLN-003",
+      "file": "clean_03.json",
+      "bucket": "clean",
+      "expected_checks": [],
+      "notes": "Consistent serious hospitalised ongoing case (true flag matches text)."
+    },
+    {
+      "case_id": "ICSR-101",
+      "file": "case_01_strength_mismatch.json",
+      "bucket": "consistency",
+      "expected_checks": ["C1", "C11"],
+      "notes": "Case 101: Product A strength 50 mg vs DOC-101 5 mg tablet (10x OCR/zero hypothesis), cascading to C11 (50 mg > 20 mg max daily label dose)."
+    },
+    {
+      "case_id": "ICSR-102",
+      "file": "case_02_uncoded_symptom.json",
+      "bucket": "consistency",
+      "expected_checks": ["C8"],
+      "notes": "Case 102: Itching omitted from coded events (only Rash); negated symptoms ignored."
+    },
+    {
+      "case_id": "ICSR-103",
+      "file": "case_03_seriousness_outcome.json",
+      "bucket": "consistency",
+      "expected_checks": ["C5", "C6"],
+      "notes": "Case 103: Hospitalisation flag false despite admission; outcome recovered despite not fully resolved."
+    },
+    {
+      "case_id": "ICSR-104",
+      "file": "case_04_onset_date_conflict.json",
+      "bucket": "consistency",
+      "expected_checks": ["C2"],
+      "notes": "Case 104: Onset 12 May vs DOC-104 21 May (2 vs 11 days time-to-onset)."
+    },
+    {
+      "case_id": "ICSR-105",
+      "file": "case_05_frequency_mismatch.json",
+      "bucket": "consistency",
+      "expected_checks": ["C3"],
+      "notes": "Case 105: Structured once daily vs source twice daily (daily dose halved)."
+    },
+    {
+      "case_id": "ICSR-106",
+      "file": "case_06_stale_product.json",
+      "bucket": "consistency",
+      "expected_checks": ["C7"],
+      "notes": "Case 106: Product G persists in narrative, causality rationale, and listedness basis after correction to F."
+    },
+    {
+      "case_id": "ICSR-107A",
+      "file": "case_07a_comparable_a.json",
+      "bucket": "clean",
+      "expected_checks": [],
+      "notes": "Comparable reference case A (probable causality, positive dechallenge)."
+    },
+    {
+      "case_id": "ICSR-107B",
+      "file": "case_07b_causality_mismatch.json",
+      "bucket": "consistency",
+      "expected_checks": ["C9"],
+      "notes": "Case 107B: Dechallenge unknown vs improved after stop; unrecorded hypothyroidism & Product I; diverges from Case A."
+    },
+    {
+      "case_id": "ICSR-108A",
+      "file": "case_08a_label_ref.json",
+      "bucket": "clean",
+      "expected_checks": [],
+      "notes": "Reference label case 1 (valid v2.0 label for 16 Jun 2025 EU)."
+    },
+    {
+      "case_id": "ICSR-108B",
+      "file": "case_08b_label_mismatch.json",
+      "bucket": "consistency",
+      "expected_checks": ["C10"],
+      "notes": "Case 108B: Cites v3.0 (eff. 01 Jul 2025) on 24 Jun 2025; conflicts with Case 1 in EU."
+    },
+    {
+      "case_id": "ICSR-109",
+      "file": "case_09_label_regimen.json",
+      "bucket": "consistency",
+      "expected_checks": ["C11"],
+      "notes": "Case 109: 3,500 mg/day exceeds 3,000 mg max; weight loss off-label vs T2DM."
+    },
+    {
+      "case_id": "ICSR-110",
+      "file": "case_10_partial_followup.json",
+      "bucket": "consistency",
+      "expected_checks": ["C12"],
+      "notes": "Case 110: Only 1 of 4 follow-up facts applied; stop date, dose change, Product M, narrative update missing."
+    },
+    {
+      "case_id": "ICSR-111",
+      "file": "case_11_age_mismatch.json",
+      "bucket": "consistency",
+      "expected_checks": ["C13"],
+      "notes": "Case 111: Age 54 retained vs follow-up 45 (digit transposition uncertainty)."
+    },
+    {
+      "case_id": "DUP-001A",
+      "file": "case_12a_duplicate_a.json",
+      "bucket": "consistency",
+      "expected_checks": ["C14"],
+      "notes": "Duplicate check: Potential duplicate pair A (estimated age 60, Diarrhoea)."
+    },
+    {
+      "case_id": "DUP-001B",
+      "file": "case_12b_duplicate_b.json",
+      "bucket": "consistency",
+      "expected_checks": ["C14"],
+      "notes": "Duplicate check: Potential duplicate pair B (age 62, Diarrhea, trailing space in product)."
+    },
+    {
+      "case_id": "ICSR-113",
+      "file": "case_13_traceability_gap.json",
+      "bucket": "consistency",
+      "expected_checks": ["C15"],
+      "notes": "Case 113: Narrative claims no relevant medical history while source notes CKD."
+    },
+    {
+      "case_id": "EDGE-HOSP-NEG",
+      "file": "edge_negated_hospitalisation.json",
+      "bucket": "hard_negative",
+      "expected_checks": [],
+      "notes": "Negated & 2019 historical hospitalisation must produce zero C5 findings."
+    },
+    {
+      "case_id": "EDGE-UNITS",
+      "file": "edge_ranges_and_units.json",
+      "bucket": "hard_negative",
+      "expected_checks": [],
+      "notes": "500 µg / 500 mcg equals 0.5 mg and 1000 mcg equals 1 mg; zero C1/C4 findings."
+    },
+    {
+      "case_id": "EDGE-DATES-CLEAN",
+      "file": "edge_date_formats_clean.json",
+      "bucket": "hard_negative",
+      "expected_checks": [],
+      "notes": "DMY 12/05/2026 and partial 12 May match 2026-05-12; zero C2 findings."
+    },
+    {
+      "case_id": "EDGE-LEGIT-VAR",
+      "file": "edge_legit_comed_and_label.json",
+      "bucket": "hard_negative",
+      "expected_checks": [],
+      "notes": "Legitimate US v3.0-US label (eff. 01 May 2025) and concomitant Product G; zero C7/C10 findings."
+    },
+    {
+      "case_id": "EDGE-END-BEFORE-START",
+      "file": "edge_date_end_before_start.json",
+      "bucket": "edge_case",
+      "expected_checks": ["C2"],
+      "notes": "Treatment end date precedes start date."
+    },
+    {
+      "case_id": "EDGE-DOSE-MATH",
+      "file": "edge_daily_dose_math_error.json",
+      "bucket": "edge_case",
+      "expected_checks": ["C4"],
+      "notes": "10 mg x twice daily = 20 mg, but stated daily_dose is 10 mg."
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "case_id": "ICSR-101",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-03-16",
+  "patient": {
+    "age": 48,
+    "sex": "female",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product A",
+    "strength": "50 mg",
+    "dose_per_intake": "50 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "50 mg",
+    "indication": "generalised anxiety disorder",
+    "start_date": "2026-03-02",
+    "end_date": "2026-03-12"
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Agitation",
+      "onset_date": "2026-03-09",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Agitation occurred one week after starting Product A.",
+      "listedness": "listed",
+      "label_version": "v1.0",
+      "listedness_basis": "Product A label v1.0"
+    },
+    {
+      "coded_term": "Insomnia",
+      "onset_date": "2026-03-09",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Poor sleep reported alongside agitation.",
+      "listedness": "listed",
+      "label_version": "v1.0",
+      "listedness_basis": "Product A label v1.0"
+    }
+  ],
+  "narrative": "A 48-year-old female started Product A 5 mg each morning on 02 Mar 2026. From 09 Mar 2026 she reported agitation and poor sleep. Tablets were stopped on 12 Mar 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-101",
+      "doc_type": "reporter follow-up letter",
+      "date": "2026-03-14",
+      "page": 2,
+      "text": "She takes one 5 mg Product A tablet each morning, started 02 Mar 2026. From 09 Mar she reported agitation and poor sleep. I stopped the tablets on 12 Mar."
+    }
+  ],
+  "follow_ups": []
+}

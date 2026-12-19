@@ -1,0 +1,48 @@
+{
+  "case_id": "ICSR-108A",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2025-06-16",
+  "patient": {
+    "age": 59,
+    "sex": "female",
+    "medical_history": ["hypertension"]
+  },
+  "suspect_product": {
+    "name": "Product J",
+    "strength": "20 mg",
+    "dose_per_intake": "20 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "20 mg",
+    "indication": "hypertension",
+    "start_date": "2025-05-20",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Hyponatraemia",
+      "onset_date": "2025-06-10",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Serum sodium fell after Product J initiation.",
+      "listedness": "unlisted",
+      "label_version": "v2.0",
+      "listedness_basis": "Product J label v2.0 (effective 01 Jan 2025)"
+    }
+  ],
+  "narrative": "A 59-year-old female with hypertension started Product J 20 mg once daily on 20 May 2025. Hyponatraemia was detected on 10 Jun 2025.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-108A",
+      "doc_type": "lab report",
+      "date": "2025-06-12",
+      "page": 1,
+      "text": "History of hypertension. Product J 20 mg daily since 20 May 2025. Hyponatraemia identified 10 Jun 2025."
+    }
+  ],
+  "follow_ups": []
+}

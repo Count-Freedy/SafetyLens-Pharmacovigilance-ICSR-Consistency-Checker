@@ -1,0 +1,40 @@
+{
+  "case_id": "EDGE-DOSE-MATH",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-07-10",
+  "patient": {
+    "age": 40,
+    "sex": "female",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product W",
+    "strength": "10 mg",
+    "dose_per_intake": "10 mg",
+    "frequency_text": "twice daily",
+    "daily_dose": "10 mg",
+    "indication": "pain",
+    "start_date": "2026-07-01",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Agitation",
+      "onset_date": "2026-07-05",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Agitation started 4 days after Product W.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 40-year-old female took Product W 10 mg twice daily starting 01 Jul 2026. Agitation started on 05 Jul 2026.",
+  "source_documents": [],
+  "follow_ups": []
+}

@@ -1,0 +1,48 @@
+{
+  "case_id": "EDGE-HOSP-NEG",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-05-12",
+  "patient": {
+    "age": 38,
+    "sex": "male",
+    "medical_history": ["appendicitis"]
+  },
+  "suspect_product": {
+    "name": "Product S",
+    "strength": "25 mg",
+    "dose_per_intake": "25 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "25 mg",
+    "indication": "migraine",
+    "start_date": "2026-05-01",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Rash",
+      "onset_date": "2026-05-06",
+      "end_date": "2026-05-10",
+      "seriousness_hospitalisation": false,
+      "outcome": "recovered",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Mild rash resolved spontaneously.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 38-year-old male with history of hospitalisation in 2019 for appendicitis started Product S 25 mg daily on 01 May 2026. He developed mild rash on 06 May 2026. No hospitalisation was required; hospitalisation was ruled out after clinic review. Symptoms resolved on 10 May 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-EDGE-01",
+      "doc_type": "clinic note",
+      "date": "2026-05-11",
+      "page": 1,
+      "text": "Started Product S 25 mg once daily 01 May 2026. Rash 06 May 2026. Prior hospitalisation in 2019 for appendicitis. Patient did not require hospitalisation for this event."
+    }
+  ],
+  "follow_ups": []
+}

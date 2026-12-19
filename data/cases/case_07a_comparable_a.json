@@ -1,0 +1,48 @@
+{
+  "case_id": "ICSR-107A",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-06-01",
+  "patient": {
+    "age": 41,
+    "sex": "male",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product H",
+    "strength": "40 mg",
+    "dose_per_intake": "40 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "40 mg",
+    "indication": "hypercholesterolaemia",
+    "start_date": "2026-04-20",
+    "end_date": "2026-05-15"
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Myalgia",
+      "onset_date": "2026-05-11",
+      "end_date": "2026-05-25",
+      "seriousness_hospitalisation": false,
+      "outcome": "recovered",
+      "dechallenge": "positive",
+      "causality": "probable",
+      "causality_rationale": "Myalgia started 3 weeks after Product H and improved after stopping.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 41-year-old male started Product H 40 mg once daily on 20 Apr 2026. Muscle pain began 11 May 2026 (3 weeks after start). Product H was stopped on 15 May 2026 and muscle pain improved after stopping.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-107A",
+      "doc_type": "physician report",
+      "date": "2026-05-26",
+      "page": 1,
+      "text": "Started Product H 40 mg daily 20 Apr 2026. Myalgia onset 11 May 2026. Stopped 15 May 2026; improved after stop."
+    }
+  ],
+  "follow_ups": []
+}

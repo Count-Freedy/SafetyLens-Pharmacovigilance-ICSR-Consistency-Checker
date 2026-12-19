@@ -1,0 +1,40 @@
+{
+  "case_id": "EDGE-END-BEFORE-START",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-06-10",
+  "patient": {
+    "age": 55,
+    "sex": "male",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product V",
+    "strength": "50 mg",
+    "dose_per_intake": "50 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "50 mg",
+    "indication": "neuropathy",
+    "start_date": "2026-06-05",
+    "end_date": "2026-06-01"
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Rash",
+      "onset_date": "2026-06-06",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Rash noted after starting Product V.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 55-year-old male started Product V 50 mg once daily on 05 Jun 2026. Rash appeared on 06 Jun 2026.",
+  "source_documents": [],
+  "follow_ups": []
+}

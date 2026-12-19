@@ -1,0 +1,48 @@
+{
+  "case_id": "ICSR-103",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-04-08",
+  "patient": {
+    "age": 52,
+    "sex": "female",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product C",
+    "strength": "10 mg",
+    "dose_per_intake": "10 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "10 mg",
+    "indication": "hypertension",
+    "start_date": "2026-03-13",
+    "end_date": "2026-04-05"
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Angioedema",
+      "onset_date": "2026-04-03",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "recovered",
+      "dechallenge": "positive",
+      "causality": "probable",
+      "causality_rationale": "Angioedema developed 3 weeks after Product C start.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 52-year-old female started Product C 10 mg daily on 13 Mar 2026. She was hospitalised for 2 days with angioedema (lip swelling and tongue swelling). On discharge 05 Apr 2026 swelling was reduced but not fully resolved. Product C was stopped.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-103",
+      "doc_type": "hospital discharge summary",
+      "date": "2026-04-05",
+      "page": 1,
+      "text": "Admitted via emergency department with lip swelling and tongue swelling, 3 weeks after starting Product C. Discharge 05 Apr 2026: swelling reduced but not fully resolved. Product C stopped."
+    }
+  ],
+  "follow_ups": []
+}

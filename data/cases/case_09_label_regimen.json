@@ -1,0 +1,48 @@
+{
+  "case_id": "ICSR-109",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-08-14",
+  "patient": {
+    "age": 44,
+    "sex": "female",
+    "medical_history": ["weight loss"]
+  },
+  "suspect_product": {
+    "name": "Product K",
+    "strength": "1000 mg",
+    "dose_per_intake": "1000 mg",
+    "frequency_text": "three times daily",
+    "daily_dose": "3500 mg",
+    "indication": "type 2 diabetes mellitus",
+    "start_date": "2026-08-01",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Diarrhoea",
+      "onset_date": "2026-08-09",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Severe diarrhoea during Product K therapy.",
+      "listedness": "listed",
+      "label_version": "v1.0",
+      "listedness_basis": "Product K label v1.0"
+    }
+  ],
+  "narrative": "A 44-year-old female took Product K 1,000 mg three times daily plus 500 mg at night, for weight loss. Severe diarrhoea started on 09 Aug 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-109",
+      "doc_type": "GP note",
+      "date": "2026-08-12",
+      "page": 1,
+      "text": "Product K 1,000 mg three times daily plus 500 mg at night, for weight loss. Severe diarrhoea onset 09 Aug 2026."
+    }
+  ],
+  "follow_ups": []
+}

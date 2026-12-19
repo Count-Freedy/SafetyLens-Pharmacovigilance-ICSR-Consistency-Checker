@@ -1,0 +1,48 @@
+{
+  "case_id": "EDGE-UNITS",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-06-15",
+  "patient": {
+    "age": 46,
+    "sex": "female",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product T",
+    "strength": "0.5 mg",
+    "dose_per_intake": "0.5 mg",
+    "frequency_text": "twice daily",
+    "daily_dose": "1 mg",
+    "indication": "thyroid replacement",
+    "start_date": "2026-06-01",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Agitation",
+      "onset_date": "2026-06-10",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Agitation after starting Product T.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 46-year-old female started Product T 500 µg tablet twice daily (total 1000 mcg daily) on 01 Jun 2026. Agitation started on 10 Jun 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-EDGE-02",
+      "doc_type": "clinic note",
+      "date": "2026-06-12",
+      "page": 1,
+      "text": "Taking Product T 500 mcg tablet BID since 01/06/2026. Agitation reported 10/06/2026."
+    }
+  ],
+  "follow_ups": []
+}

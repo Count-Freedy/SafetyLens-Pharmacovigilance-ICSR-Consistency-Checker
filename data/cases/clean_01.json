@@ -1,0 +1,48 @@
+{
+  "case_id": "CLN-001",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-04-20",
+  "patient": {
+    "age": 42,
+    "sex": "female",
+    "medical_history": ["hypertension"]
+  },
+  "suspect_product": {
+    "name": "Product A",
+    "strength": "10 mg",
+    "dose_per_intake": "10 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "10 mg",
+    "indication": "generalised anxiety disorder",
+    "start_date": "2026-04-01",
+    "end_date": "2026-04-14"
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Agitation",
+      "onset_date": "2026-04-08",
+      "end_date": "2026-04-16",
+      "seriousness_hospitalisation": false,
+      "outcome": "recovered",
+      "dechallenge": "positive",
+      "causality": "probable",
+      "causality_rationale": "Agitation started 7 days after Product A initiation and improved after stopping.",
+      "listedness": "listed",
+      "label_version": "v1.0",
+      "listedness_basis": "Product A label v1.0"
+    }
+  ],
+  "narrative": "A 42-year-old female with a history of hypertension started Product A 10 mg tablet once daily on 01/04/2026 for generalised anxiety disorder. On 08 Apr 2026 she developed agitation. No hospitalisation was required. Product A was stopped on 14/04/2026 and agitation improved after stopping, resolving on 16 Apr 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-CLN-01",
+      "doc_type": "clinic note",
+      "date": "2026-04-18",
+      "page": 1,
+      "text": "42-year-old female with history of hypertension. Started Product A 10 mg once daily on 01 Apr 2026. Reported agitation on 08/04/2026. Managed outpatient; stopped on 14 Apr 2026 and improved after stop."
+    }
+  ],
+  "follow_ups": []
+}

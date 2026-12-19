@@ -1,0 +1,48 @@
+{
+  "case_id": "CLN-002",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-05-25",
+  "patient": {
+    "age": 61,
+    "sex": "male",
+    "medical_history": ["type 2 diabetes mellitus"]
+  },
+  "suspect_product": {
+    "name": "Product K",
+    "strength": "500 mg",
+    "dose_per_intake": "1000 mg",
+    "frequency_text": "twice daily",
+    "daily_dose": "2000 mg",
+    "indication": "type 2 diabetes mellitus",
+    "start_date": "2026-05-01",
+    "end_date": "2026-05-15"
+  },
+  "concomitant_products": ["Product Z"],
+  "events": [
+    {
+      "coded_term": "Diarrhoea",
+      "onset_date": "2026-05-10",
+      "end_date": "2026-05-18",
+      "seriousness_hospitalisation": false,
+      "outcome": "recovered",
+      "dechallenge": "positive",
+      "causality": "possible",
+      "causality_rationale": "Diarrhoea began 9 days after starting Product K and improved after withdrawal.",
+      "listedness": "listed",
+      "label_version": "v1.0",
+      "listedness_basis": "Product K label v1.0"
+    }
+  ],
+  "narrative": "A 61-year-old male with type 2 diabetes mellitus taking concomitant Product Z began Product K 1000 mg twice daily on 01/05/2026. On 10 May 2026 he experienced diarrhoea. He was managed at home without hospitalisation. Product K was stopped on 15 May 2026 and symptoms improved after stopping.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-CLN-02",
+      "doc_type": "follow-up note",
+      "date": "2026-05-20",
+      "page": 1,
+      "text": "61yo male, history of type 2 diabetes mellitus. Taking Product K 1,000 mg twice daily since 01 May 2026 alongside Product Z. Diarrhoea onset 10/05/2026; resolved after stopping Product K on 15 May 2026."
+    }
+  ],
+  "follow_ups": []
+}

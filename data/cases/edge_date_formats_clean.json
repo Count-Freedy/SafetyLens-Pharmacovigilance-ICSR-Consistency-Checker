@@ -1,0 +1,48 @@
+{
+  "case_id": "EDGE-DATES-CLEAN",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-05-20",
+  "patient": {
+    "age": 31,
+    "sex": "female",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product U",
+    "strength": "10 mg",
+    "dose_per_intake": "10 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "10 mg",
+    "indication": "allergy",
+    "start_date": "2026-05-01",
+    "end_date": "2026-05-15"
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Pruritus",
+      "onset_date": "2026-05-12",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Pruritus began on 12 May 2026.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 31-year-old female started Product U 10 mg tablet once daily on 01/05/2026. Itching started on 12 May.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-EDGE-03",
+      "doc_type": "email",
+      "date": "2026-05-16",
+      "page": 1,
+      "text": "Started Product U 10 mg on 01/05/2026. Onset of itching was 12/05/2026."
+    }
+  ],
+  "follow_ups": []
+}

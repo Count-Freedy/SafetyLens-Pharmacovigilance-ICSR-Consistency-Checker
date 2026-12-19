@@ -1,0 +1,231 @@
+# SafetyLens — Central Configuration
+# All file paths, lexicons, tolerances, thresholds, and risk weights live here.
+
+[paths]
+cases_dir = "data/cases"
+manifest_file = "data/cases/manifest.json"
+labels_file = "data/labels/reference_labels.json"
+feedback_file = "data/feedback/reviewer_feedback.jsonl"
+reports_dir = "reports"
+evaluation_doc = "docs/EVALUATION.md"
+
+[parsing]
+date_order = "DMY"                    # "DMY" (12/05/2026 -> 12 May 2026) or "MDY"
+default_year = 2026                   # Reference year only when a partial date lacks year
+unit_aliases = { "µg" = "mcg", "μg" = "mcg", "ug" = "mcg", "microgram" = "mcg", "micrograms" = "mcg", "milligram" = "mg", "milligrams" = "mg", "gram" = "g", "grams" = "g", "mg." = "mg", "mcg." = "mcg", "g." = "g" }
+unit_to_mg = { "mcg" = "0.001", "mg" = "1", "g" = "1000" }
+number_words = { "half" = "0.5", "a" = "1", "an" = "1", "one" = "1", "two" = "2", "three" = "3", "four" = "4", "five" = "5", "six" = "6", "seven" = "7", "eight" = "8", "nine" = "9", "ten" = "10", "twelve" = "12", "once" = "1", "twice" = "2", "thrice" = "3" }
+
+[thresholds]
+dose_relative_tolerance = 0.01        # 1% relative tolerance for Decimal comparisons
+dose_absolute_tolerance_mg = 0.01     # 0.01 mg absolute rounding tolerance
+ocr_ratio_candidates = [10.0, 0.1, 100.0, 0.01]
+ocr_ratio_tolerance = 0.02            # 2% tolerance when tagging possible OCR zero-drop/addition
+duplicate_similarity_threshold = 0.72
+duplicate_onset_window_days = 14
+duplicate_age_tolerance_years = 15
+comparable_case_onset_window_days = 60
+min_feedback_for_health_alert = 3
+noisy_rule_precision_threshold = 0.60
+hospitalisation_historical_year_cutoff = 2024
+
+[risk_weights]
+patient_safety = 0.50
+regulatory_compliance = 0.30
+case_quality = 0.20
+
+[severity_bands]
+critical = 80
+high = 60
+medium = 35
+# Below medium => LOW
+
+[check_risk_profiles]
+# Each profile: [patient_safety, regulatory_compliance, case_quality] on 0-100 scale
+C1 = [90, 65, 75]
+C2 = [65, 75, 80]
+C3 = [85, 60, 75]
+C4 = [85, 60, 75]
+C5 = [95, 95, 80]
+C6 = [70, 80, 75]
+C7 = [95, 90, 85]
+C8 = [50, 55, 70]
+C9 = [75, 65, 80]
+C10 = [55, 90, 80]
+C11 = [80, 75, 75]
+C12 = [75, 85, 85]
+C13 = [45, 50, 65]
+C14 = [40, 75, 70]
+C15 = [45, 55, 80]
+
+[filters]
+enabled_checks = ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "C10", "C11", "C12", "C13", "C14", "C15"]
+min_severity = "LOW"                  # "LOW", "MEDIUM", "HIGH", "CRITICAL"
+
+[lexicons]
+# Frequency phrase -> doses per day (longest phrase matched first in parser)
+[lexicons.frequency_per_day]
+"four times daily" = 4
+"four times a day" = 4
+"4 times daily" = 4
+"4 times a day" = 4
+"three times daily" = 3
+"three times a day" = 3
+"3 times daily" = 3
+"3 times a day" = 3
+"twice daily" = 2
+"twice a day" = 2
+"two times daily" = 2
+"two times a day" = 2
+"2 times daily" = 2
+"2 times a day" = 2
+"once daily" = 1
+"once a day" = 1
+"one time daily" = 1
+"each morning" = 1
+"every morning" = 1
+"each evening" = 1
+"every evening" = 1
+"each night" = 1
+"at night" = 1
+"at bedtime" = 1
+"every day" = 1
+"daily" = 1
+"qid" = 4
+"q.i.d." = 4
+"tid" = 3
+"t.i.d." = 3
+"bid" = 2
+"b.i.d." = 2
+"qd" = 1
+"q.d." = 1
+"od" = 1
+"o.d." = 1
+"nocte" = 1
+"qhs" = 1
+
+[lexicons.context]
+negation_triggers = [
+    "no ", "not ", "without ", "denies ", "denied ", "declined ", "refused ", "negative for ",
+    "no evidence of ", "no history of ", "free of ", "never ", "absent ",
+    "ruled out", "rule out", "was not ", "were not ", "not required",
+    "did not require", "no need for"
+]
+pseudo_negation_triggers = [
+    "not only", "not fully", "not completely", "not yet", "no change",
+    "no improvement", "no resolution"
+]
+historical_triggers = [
+    "history of", "previous ", "prior ", "past medical history", "years ago"
+]
+clause_terminators = [".", ";", "!", "?", " but ", " however ", " although ", " yet ", " while "]
+negation_window_chars = 55
+
+[lexicons.hospitalisation]
+keywords = [
+    "hospitalised", "hospitalized", "hospitalisation", "hospitalization",
+    "admitted to hospital", "admitted via emergency", "admitted via ed",
+    "inpatient admission", "admitted for", "hospital stay", "discharged on",
+    "discharge summary", "inpatient stay"
+]
+# Mentioning ER/ED without admission introduces uncertainty rather than certain inpatient stay
+ambiguous_keywords = [
+    "emergency department", "ed visit", "er visit", "a&e"
+]
+
+[lexicons.outcome]
+recovered_values = ["recovered", "resolved", "recovered/resolved"]
+conflict_phrases = [
+    "not fully resolved", "not completely resolved", "not resolved",
+    "not yet resolved", "not recovered", "ongoing", "still present",
+    "persisted", "persisting", "with sequelae", "unrecovered",
+    "only partially resolved", "partially recovered", "outcome unknown",
+    "unknown outcome", "remains elevated", "still swollen"
+]
+
+[lexicons.dechallenge]
+positive_phrases = [
+    "improved after stop", "improved after stopping", "much improved",
+    "resolved after stop", "resolved after withdrawal", "improved on withdrawal",
+    "subsided after discontinu", "back to normal", "abated after"
+]
+stop_phrases = [
+    "stopped", "discontinued", "withdrawn", "halted", "ceased", "held"
+]
+unknown_values = ["unknown", "not known", "not reported", "", "none"]
+
+[lexicons.symptom_concepts]
+# Canonical concept -> surface synonyms matched in narrative/source
+"pruritus" = ["itching", "itchy", "pruritus", "pruritic"]
+"rash" = ["rash", "raised rash", "maculopapular rash", "eruption"]
+"dyspnoea" = ["difficulty breathing", "shortness of breath", "dyspnoea", "dyspnea"]
+"facial swelling" = ["facial swelling", "face swelling", "swelling of face"]
+"lip swelling" = ["lip swelling", "swollen lips"]
+"tongue swelling" = ["tongue swelling", "swollen tongue"]
+"agitation" = ["agitation", "agitated"]
+"insomnia" = ["poor sleep", "insomnia", "sleeplessness"]
+"heel pain" = ["heel pain", "pain in heel"]
+"achilles tendon rupture" = ["achilles tendon rupture", "tendon rupture"]
+"haematuria" = ["blood in urine", "haematuria", "hematuria"]
+"abdominal pain" = ["stomach pain", "abdominal pain", "gastric pain"]
+"melaena" = ["black stools", "melaena", "melena", "tarry stools"]
+"myalgia" = ["muscle pain", "myalgia"]
+"diarrhoea" = ["severe diarrhoea", "diarrhoea", "diarrhea"]
+"hyponatraemia" = ["hyponatraemia", "hyponatremia"]
+"angioedema" = ["angioedema"]
+
+[lexicons.medical_conditions]
+"hypothyroidism" = ["hypothyroidism", "hypothyroid"]
+"chronic kidney disease" = ["chronic kidney disease", "ckd", "renal impairment"]
+"hypertension" = ["hypertension", "high blood pressure"]
+"type 2 diabetes mellitus" = ["type 2 diabetes", "type 2 diabetes mellitus", "t2dm"]
+"weight loss" = ["weight loss", "obesity management"]
+"sinusitis" = ["sinusitis"]
+"chest infection" = ["chest infection", "lower respiratory tract infection"]
+"asthma" = ["asthma"]
+
+[lexicons.unsupported_assertions]
+no_history_phrases = [
+    "no relevant medical history", "no significant medical history",
+    "no pertinent medical history", "no past medical history",
+    "unremarkable medical history", "no known comorbidities"
+]
+
+[lexicons.dose_change_keywords]
+phrases = ["halved", "doubled", "reduced dose", "dose reduced", "dose increased", "titrated", "adjusted dose"]
+
+[lexicons.formulation]
+words = ["tablet", "tablets", "tab", "tabs", "capsule", "capsules", "cap", "caps", "mg/ml", "solution", "injection", "patch", "cream"]
+
+[lexicons.date_roles]
+onset = ["onset", "noticed", "developed", "appeared", "began", "started", "identified", "detected", "experienced", "reported", "pain", "swelling", "rash", "blood in urine"]
+drug_start = ["started product", "initiated", "since ", "from ", "starting "]
+confirmation = ["confirmed", "diagnosed"]
+discharge = ["discharged", "discharge"]
+stop = ["stopped", "discontinued", "withdrawn", "back to normal", "resolved", "resolving", "improved", "much improved", "improvement"]
+
+[lexicons.correction]
+markers = ["correction", "corrected", "not ", "instead of", "rather than", "clarification"]
+
+[lexicons.generic_product_tokens]
+# Boilerplate tokens stripped before fuzzy drug-name similarity so "Product A" != "Product B"
+tokens = ["product", "tablet", "tablets", "capsule", "capsules", "solution", "injection", "hydrochloride", "sodium"]
+
+[lexicons.composite_event_coverage]
+# Clinically subsumed symptoms when a parent syndrome term is already coded
+"angioedema" = ["lip swelling", "tongue swelling", "facial swelling"]
+
+[duplicate_weights]
+product = 0.25
+event = 0.20
+onset_date = 0.20
+jurisdiction = 0.15
+sex = 0.10
+age = 0.10
+
+[llm_explainer]
+# Optional extension hook — disabled by default so the engine runs 100% offline.
+enabled = false
+provider = "none"
+model = ""
+api_key_env_var = "SAFETYLENS_LLM_API_KEY"

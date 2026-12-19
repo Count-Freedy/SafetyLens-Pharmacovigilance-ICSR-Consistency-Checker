@@ -1,0 +1,48 @@
+{
+  "case_id": "ICSR-113",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-09-05",
+  "patient": {
+    "age": 68,
+    "sex": "female",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product R",
+    "strength": "100 mg",
+    "dose_per_intake": "100 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "100 mg",
+    "indication": "neuropathic pain",
+    "start_date": "2026-08-25",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Myalgia",
+      "onset_date": "2026-09-01",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Myalgia developed on Product R.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 68-year-old female with no relevant medical history started Product R 100 mg once daily on 25 Aug 2026. Muscle pain began on 01 Sep 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-113",
+      "doc_type": "clinic letter",
+      "date": "2026-09-03",
+      "page": 1,
+      "text": "Patient started Product R 100 mg daily on 25 Aug 2026. Reported myalgia on 01 Sep 2026. Notes chronic kidney disease on baseline labs."
+    }
+  ],
+  "follow_ups": []
+}

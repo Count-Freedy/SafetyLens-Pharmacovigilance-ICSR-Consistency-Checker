@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Runtime / generated artifacts
+data/feedback/*.jsonl
+reports/
+*.tmp
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env

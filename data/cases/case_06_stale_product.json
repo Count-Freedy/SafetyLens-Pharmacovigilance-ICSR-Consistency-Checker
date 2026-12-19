@@ -1,0 +1,69 @@
+{
+  "case_id": "ICSR-106",
+  "version": 2,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-07-18",
+  "patient": {
+    "age": 57,
+    "sex": "female",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product F",
+    "previous_names": ["Product G"],
+    "strength": "250 mg",
+    "dose_per_intake": "250 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "250 mg",
+    "indication": "arthritis",
+    "start_date": "2026-07-01",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Abdominal pain",
+      "onset_date": "2026-07-10",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Possible, Product G.",
+      "listedness": "listed",
+      "label_version": null,
+      "listedness_basis": "Product G label"
+    },
+    {
+      "coded_term": "Melaena",
+      "onset_date": "2026-07-10",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Possible, Product G.",
+      "listedness": "listed",
+      "label_version": null,
+      "listedness_basis": "Product G label"
+    }
+  ],
+  "narrative": "A 57-year-old female was taking Product G when stomach pain and black stools began on 10 Jul 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-106",
+      "doc_type": "pharmacist follow-up e-mail",
+      "date": "2026-07-15",
+      "page": 1,
+      "text": "Correction to my earlier report: the patient took Product F 250 mg, not Product G 200 mg. Stomach pain and black stools began 10 Jul."
+    }
+  ],
+  "follow_ups": [
+    {
+      "followup_id": "FU-S06-01",
+      "date": "2026-07-15",
+      "text": "Correction: the patient took Product F 250 mg, not Product G 200 mg.",
+      "applied_in_version": 2
+    }
+  ]
+}

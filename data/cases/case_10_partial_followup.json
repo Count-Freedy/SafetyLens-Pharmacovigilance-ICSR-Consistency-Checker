@@ -1,0 +1,56 @@
+{
+  "case_id": "ICSR-110",
+  "version": 2,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-02-22",
+  "patient": {
+    "age": 72,
+    "sex": "female",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product L",
+    "strength": "5 mg",
+    "dose_per_intake": "5 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "5 mg",
+    "indication": "venous thromboembolism",
+    "start_date": "2026-01-10",
+    "end_date": null,
+    "dose_change_recorded": false
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "INR increased",
+      "onset_date": "2026-01-29",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "recovered",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Elevated INR during Product L therapy.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 72-year-old female started Product L 5 mg once daily on 10 Jan 2026. INR increased on 29 Jan 2026. At initial report, outcome unknown.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-110",
+      "doc_type": "reporter follow-up e-mail",
+      "date": "2026-02-20",
+      "page": 1,
+      "text": "INR back to normal on 03 Feb 2026 after I halved the Product L dose. She also took a course of Product M from 22 to 28 Jan 2026."
+    }
+  ],
+  "follow_ups": [
+    {
+      "followup_id": "FU-S10-01",
+      "date": "2026-02-20",
+      "text": "INR back to normal on 03 Feb 2026 after I halved the Product L dose. She also took a course of Product M from 22 to 28 Jan 2026.",
+      "applied_in_version": 2
+    }
+  ]
+}

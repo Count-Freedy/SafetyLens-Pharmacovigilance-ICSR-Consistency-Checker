@@ -1,0 +1,48 @@
+{
+  "case_id": "CLN-003",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-06-12",
+  "patient": {
+    "age": 35,
+    "sex": "female",
+    "medical_history": ["asthma"]
+  },
+  "suspect_product": {
+    "name": "Product N",
+    "strength": "20 mg",
+    "dose_per_intake": "20 mg",
+    "frequency_text": "twice daily",
+    "daily_dose": "40 mg",
+    "indication": "allergic rhinitis",
+    "start_date": "2026-06-01",
+    "end_date": "2026-06-06"
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Rash",
+      "onset_date": "2026-06-04",
+      "end_date": null,
+      "seriousness_hospitalisation": true,
+      "outcome": "not recovered",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Rash occurred 3 days after Product N initiation.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 35-year-old female with asthma started Product N 20 mg BID on 01 Jun 2026. On 04/06/2026 she developed rash and was hospitalised for 2 days. At discharge the rash was ongoing.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-CLN-03",
+      "doc_type": "discharge note",
+      "date": "2026-06-08",
+      "page": 1,
+      "text": "Patient age 35, history of asthma. Product N 20 mg twice daily started 01 Jun 2026. Rash onset 04 Jun 2026. Admitted for observation; ongoing at discharge."
+    }
+  ],
+  "follow_ups": []
+}

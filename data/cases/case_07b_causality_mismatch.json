@@ -1,0 +1,48 @@
+{
+  "case_id": "ICSR-107B",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-06-11",
+  "patient": {
+    "age": 66,
+    "sex": "female",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product H",
+    "strength": "40 mg",
+    "dose_per_intake": "40 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "40 mg",
+    "indication": "hypercholesterolaemia",
+    "start_date": "2026-05-01",
+    "end_date": "2026-06-02"
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Myalgia",
+      "onset_date": "2026-05-29",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Temporal relationship noted; causality assessed as possible.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 66-year-old female started Product H 40 mg once daily on 01 May 2026. Muscle pain began 29 May 2026 (4 weeks after start). Product H was stopped on 02 Jun 2026; muscle pain improved after stop by 09 Jun 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-107B",
+      "doc_type": "GP letter",
+      "date": "2026-06-09",
+      "page": 1,
+      "text": "Product H stopped 02 Jun 2026; muscle pain much improved by 09 Jun 2026. Background: hypothyroidism, taking Product I."
+    }
+  ],
+  "follow_ups": []
+}

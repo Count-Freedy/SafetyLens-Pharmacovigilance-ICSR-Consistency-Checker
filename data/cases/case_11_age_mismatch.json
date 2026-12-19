@@ -1,0 +1,47 @@
+{
+  "case_id": "ICSR-111",
+  "version": 2,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-04-12",
+  "patient": {
+    "age": 54,
+    "sex": "male",
+    "medical_history": []
+  },
+  "suspect_product": {
+    "name": "Product P",
+    "strength": "10 mg",
+    "dose_per_intake": "10 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "10 mg",
+    "indication": "pain",
+    "start_date": "2026-04-01",
+    "end_date": null
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Rash",
+      "onset_date": "2026-04-05",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Rash 4 days after Product P start.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 54-year-old male started Product P 10 mg once daily on 01 Apr 2026. Rash appeared on 05 Apr 2026.",
+  "source_documents": [],
+  "follow_ups": [
+    {
+      "followup_id": "FU-111-01",
+      "date": "2026-04-10",
+      "text": "Clarification: patient age is 45 years old, not 54 years.",
+      "applied_in_version": 2
+    }
+  ]
+}

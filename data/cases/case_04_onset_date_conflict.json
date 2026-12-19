@@ -1,0 +1,61 @@
+{
+  "case_id": "ICSR-104",
+  "version": 1,
+  "jurisdiction": "EU",
+  "assessment_date": "2026-05-30",
+  "patient": {
+    "age": 63,
+    "sex": "male",
+    "medical_history": ["sinusitis"]
+  },
+  "suspect_product": {
+    "name": "Product D",
+    "strength": "500 mg",
+    "dose_per_intake": "500 mg",
+    "frequency_text": "once daily",
+    "daily_dose": "500 mg",
+    "indication": "sinusitis",
+    "start_date": "2026-05-10",
+    "end_date": "2026-05-24"
+  },
+  "concomitant_products": [],
+  "events": [
+    {
+      "coded_term": "Achilles tendon rupture",
+      "onset_date": "2026-05-12",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Onset 2 days after starting Product D.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    },
+    {
+      "coded_term": "Heel pain",
+      "onset_date": "2026-05-12",
+      "end_date": null,
+      "seriousness_hospitalisation": false,
+      "outcome": "unknown",
+      "dechallenge": "unknown",
+      "causality": "possible",
+      "causality_rationale": "Heel pain preceded rupture.",
+      "listedness": "unlisted",
+      "label_version": null,
+      "listedness_basis": ""
+    }
+  ],
+  "narrative": "A 63-year-old male started Product D 500 mg daily on 10 May 2026 for sinusitis. Onset of heel pain was 21 May 2026; left Achilles tendon rupture confirmed 24 May 2026.",
+  "source_documents": [
+    {
+      "doc_id": "DOC-104",
+      "doc_type": "medical record extract",
+      "date": "2026-05-28",
+      "page": 1,
+      "text": "Started Product D 500 mg daily on 10 May for sinusitis. Heel pain first noticed 21 May; left Achilles tendon rupture confirmed 24 May."
+    }
+  ],
+  "follow_ups": []
+}
