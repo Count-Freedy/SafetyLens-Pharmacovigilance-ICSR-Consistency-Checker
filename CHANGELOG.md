@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-19
+
+- Added full-stack **SafetyLens Studio** web app: **FastAPI REST backend** (`api/server.py`) + **React 19 / TypeScript / Vite / Tailwind CSS / Three.js** frontend (`frontend/`).
+- Added interactive **3D Case Risk Universe** (`RiskUniverse3D.tsx`) mapping `Completeness × Consistency × Risk Depth` with WebGL `OrbitControls`, glowing `HOLD_BEFORE_LOCK` rings, translucent *"Complete but Inconsistent"* danger slab, and curved cross-case links (`C9`, `C10`, `C14`).
+- Added **Slide-Over Side-by-Side Evidence Inspector**, **Live Drag-and-Drop JSON / ICH E2B(R3) XML Analyzer**, server-persisted **Human-in-the-Loop Feedback & Rule-Health Dashboard**, and **Live Adversarial Stress Test Runner**.
+- Added FastAPI integration tests (`tests/test_api.py`), bringing total automated tests to **`65` passing**.
+
 ## 0.2.0 — 2026-12-19
 
 - Added read-only **ICH E2B(R3)-style XML ingestion** (`safetylens/e2b_loader.py`) with UCUM dosing-interval conversion (`0.5 d` → `twice daily`, `8 h` → `three times daily`) and sample XML (`data/e2b_samples/sample_e2b_r3_icsr.xml`).

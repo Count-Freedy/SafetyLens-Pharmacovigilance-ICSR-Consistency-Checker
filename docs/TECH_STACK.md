@@ -11,7 +11,8 @@ SafetyLens intentionally favors a **minimal, auditable, zero-API-key Python stac
 | **Tabular Analytics & Export** | `pandas` | Batch summary tables, CSV export, and per-check evaluation matrices |
 | **Testing** | `pytest` | Clean-baseline zero-finding assertions, parser unit tests, edge-case coverage, and regression checks |
 | **Interactive Reports** | Self-contained HTML/CSS/JS report (zero CDN/server) | Opens locally in any browser; works with side-by-side filtering, severity badges, and feedback export |
-| **Optional UI** | `streamlit` | Optional live local workbench (`app.py`) for interactive Confirm/Dismiss review |
+| **Full-Stack Studio** | FastAPI + Uvicorn + React 19 + TypeScript + Vite + Tailwind CSS + Three.js | REST API over the deterministic engine plus an interactive 3D WebGL risk universe, side-by-side evidence drawer, live E2B(R3) XML analyzer, and server-persisted HITL feedback |
+| **Optional UI** | `streamlit` | Optional standalone Python workbench (`app.py`) |
 | **CI Automation** | GitHub Actions | Runs `pytest` and the evaluation regression check on every push and pull request |
 
 ## Deliberate Non-Dependencies

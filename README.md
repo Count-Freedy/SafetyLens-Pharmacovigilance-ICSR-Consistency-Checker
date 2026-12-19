@@ -3,7 +3,8 @@
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Offline Core](https://img.shields.io/badge/API%20Key-Not%20Required-0ea5e9)
-![Tests](https://img.shields.io/badge/Tests-61%20passed-22c55e)
+![Tests](https://img.shields.io/badge/Tests-65%20passed-22c55e)
+![Full-Stack](https://img.shields.io/badge/Studio-FastAPI%20%2B%20React%20%2B%20Three.js-38bdf8)
 
 **SafetyLens** is a read-only, pre-lock **Individual Case Safety Report (ICSR) quality review engine** for pharmacovigilance. It inspects structured fields, clinical narratives, follow-up correspondence, supporting source documents, reference labels, and comparable cases *before* a case is locked — surfacing explainable, evidence-linked review questions without auto-modifying case data.
 
@@ -20,7 +21,8 @@
 - **Orthogonal Completeness × Consistency Readiness Gate:** Pairs a vigiGrade-inspired completeness score (`0.0–1.0`) with a consistency score (`0–100`) to classify each case as `READY_TO_LOCK`, `REVIEW_RECOMMENDED`, or `HOLD_BEFORE_LOCK` — with a `--strict` CLI exit code (`2`) for automated pre-lock gates.
 - **Adversarial stress testing & low-prevalence simulation:** Built-in noise-channel suite (`python main.py stress`) testing UK↔US spelling, frequency paraphrasing, ALL-CAPS/double-space PDF noise, OCR corruption (`0→O`, `g→q`, `l→1`), and a 100-case 10%-error-rate batch.
 - **Configuration-driven:** All paths, lexicons, tolerances, risk weights, readiness penalties, and feedback thresholds live in [`config.toml`](config.toml).
-- **Interactive pre-lock reviewer workbench:** Self-contained HTML report (`--html-out`) with an inline SVG **Completeness vs. Consistency Quadrant**, per-case SVG timelines, highlighted evidence quotes, live filters, and Confirm / Dismiss / Needs Follow-Up dispositions exportable to JSONL — plus an optional Streamlit UI (`app.py`).
+- **Full-stack SafetyLens Studio (React + TypeScript + Three.js + FastAPI):** Interactive command center featuring a **3D WebGL Case Risk Universe** (`Completeness × Consistency × Risk Depth` with cross-case relationship arcs and a *"Complete but Inconsistent"* danger slab), **Side-by-Side Evidence Inspector**, **Live JSON / E2B(R3) XML Analyzer**, **server-persisted HITL Rule-Health Dashboard**, and **Live Adversarial Stress Test Runner**.
+- **Interactive pre-lock HTML report (offline fallback):** Self-contained HTML report (`--html-out`) with an inline SVG **Completeness vs. Consistency Quadrant**, per-case SVG timelines, and JSONL feedback export — plus an optional Streamlit UI (`app.py`).
 - **Closed-loop continuous improvement:** Logs reviewer dispositions to JSONL and flags noisy rules whose observed precision drops below threshold (`python main.py health`).
 - **Optional LLM extension boundary:** Disabled by default (`safetylens/llm_hook.py`); core detection, math, and evidence quotes remain strictly deterministic.
 
@@ -64,6 +66,14 @@ python main.py batch --html-out reports/review.html --json-out reports/findings.
 # Run evaluation benchmark + adversarial stress tests & regenerate docs/EVALUATION.md
 python main.py eval --write-doc
 python main.py stress
+```
+
+**Full-Stack SafetyLens Studio (FastAPI + React + Three.js 3D UI):**
+
+```bash
+cd frontend && npm install && npm run build && cd ..
+python -m uvicorn api.server:app --host 127.0.0.1 --port 8000
+# Open http://127.0.0.1:8000
 ```
 
 **Optional live Streamlit workbench:**
@@ -113,7 +123,7 @@ Measured via `python main.py eval --write-doc` on the 25-case synthetic benchmar
 | Stress: OCR corruption (`0→O`, `g→q`, `l→1`) | **`0.971` F1** (`0.944` recall — honest drop on `5 mq`) |
 | Low-prevalence (`100` cases, `10%` defects) | `TP=10, FP=0, FN=0` (`0.0%` FPR) |
 | Mean / p95 latency | **`3.346 ms/case`** / **`6.132 ms/case`** |
-| Test suite (`pytest`) | **`61 passed`** (parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, E2B XML, readiness gate, stress tests, HTML export) |
+| Test suite (`pytest`) | **`65 passed`** (parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, E2B XML, readiness gate, stress tests, HTML export, FastAPI integration) |
 
 > **Scope note:** Benchmark figures reflect deterministic rule verification on synthetic data — see [docs/LIMITATIONS_AND_GOVERNANCE.md](docs/LIMITATIONS_AND_GOVERNANCE.md) for template-leakage caveats and production requirements.
 

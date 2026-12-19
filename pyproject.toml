@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "safetylens-icsr"
-version = "0.2.0"
+version = "0.3.0"
 description = "Pre-lock, explainable, human-in-the-loop quality review engine for Individual Case Safety Reports (ICSRs)."
 readme = "README.md"
 requires-python = ">=3.11"

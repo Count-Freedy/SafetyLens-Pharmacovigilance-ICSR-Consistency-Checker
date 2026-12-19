@@ -1,0 +1,1 @@
+"""SafetyLens FastAPI backend package."""
