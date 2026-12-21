@@ -1,6 +1,6 @@
 import { Database, Download, FileJson2, FileSpreadsheet, Printer, UploadCloud, X } from "lucide-react";
 import type { CaseDetailData, FeedbackRecord } from "../types";
-import { api } from "../api";
+import { api, getExportUrl } from "../api";
 import { useState } from "react";
 
 interface Props {
@@ -66,9 +66,10 @@ export function ExportImportModal({ open, onClose, findingsCount, feedbackItems,
           <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Export Reports</div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <a
-              href="/api/export/csv"
+              href={getExportUrl("csv")}
+              download="safetylens_findings.csv"
               className="group rounded-2xl p-4 bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-emerald-400/50 transition flex items-start gap-3"
-            >
+              >
               <FileSpreadsheet className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
               <div>
                 <div className="font-bold text-xs text-[var(--text-primary)] flex items-center gap-1.5">
@@ -80,10 +81,11 @@ export function ExportImportModal({ open, onClose, findingsCount, feedbackItems,
               </div>
             </a>
 
-            <a
-              href="/api/export/json"
-              className="group rounded-2xl p-4 bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-cyan-400/50 transition flex items-start gap-3"
-            >
+           <a
+             href={getExportUrl("json")}
+             download="safetylens_findings.json"
+             className="group rounded-2xl p-4 bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-cyan-400/50 transition flex items-start gap-3"
+             >
               <FileJson2 className="w-5 h-5 text-cyan-400 shrink-0 mt-0.5" />
               <div>
                 <div className="font-bold text-xs text-[var(--text-primary)] flex items-center gap-1.5">
