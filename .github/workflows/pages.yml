@@ -1,4 +1,4 @@
-name: Deploy Interactive Workbench to GitHub Pages
+name: Deploy SafetyLens 3D Studio to GitHub Pages
 
 on:
   push:
@@ -27,14 +27,20 @@ jobs:
           python-version: "3.13"
       - name: Install Python dependencies
         run: pip install -r requirements.txt
-      - name: Generate standalone interactive HTML workbench
+      - name: Export static engine snapshots
+        run: python scripts/export_static_data.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build React + Three.js 3D Studio
+        working-directory: frontend
         run: |
-          mkdir -p _pages
-          python main.py batch --html-out _pages/index.html
+          npm ci
+          npm run build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: _pages
+          path: frontend/dist
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
