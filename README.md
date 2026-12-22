@@ -26,7 +26,7 @@
 
 ---
 
-> **Live Workbench Tip:** Enable **Settings → Pages → Source: GitHub Actions** once in your repo to activate the **Interactive Workbench** button above via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (serves the standalone HTML review workbench with filters, timelines, Quadrant chart, and feedback export — zero backend required).
+> **Live 3D Studio on GitHub Pages:** Click **Interactive Workbench** above to explore the live **SafetyLens 3D Studio** static deployment — built automatically with static data snapshots (`scripts/`) via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (zero backend required). *(Forking this repo? Enable **Settings → Pages → Source: GitHub Actions** once to publish your own copy.)*
 
 ## Why SafetyLens?
 
@@ -125,7 +125,7 @@ Measured via `python main.py eval --write-doc` (`50` repeated batch runs) and `p
 ### 1. Clone & Install Backend
 
 ```bash
-git clone https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git
+git clone [https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git](https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git)
 cd SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker
 pip install -r requirements.txt
 ```
@@ -135,7 +135,7 @@ pip install -r requirements.txt
 ```bash
 cd frontend && npm install && npm run build && cd ..
 python -m uvicorn api.server:app --host 127.0.0.1 --port 8000
-# Open http://127.0.0.1:8000
+# Open [http://127.0.0.1:8000](http://127.0.0.1:8000)
 ```
 
 ### 3. CLI Workflows (Pre-Lock Gate, Exports, Eval & Feedback)
@@ -176,13 +176,14 @@ python main.py health
 ├── api/server.py                 # FastAPI REST backend + SPA static host
 ├── frontend/                     # React 19 + TypeScript + Vite + Tailwind v4 + Three.js 3D Studio
 ├── safetylens/                   # Deterministic parsers, C1–C15 checks, readiness, stress tests, reporting
+├── scripts/                      # Static data snapshot export script for GitHub Pages deployment
 ├── data/
 │   ├── cases/                    # 25 synthetic benchmark cases + ground-truth manifest.json
 │   ├── labels/                   # Illustrative versioned reference labels (EU/US)
 │   └── e2b_samples/              # Sample ICH E2B(R3)-tagged XML case
 ├── tests/                        # 65 pytest unit, clean-baseline, hold-out, stress, and API tests
 ├── docs/                         # SHOWCASE.md, assets/, ARCHITECTURE, TECH_STACK, CHECKS, EVALUATION, GOVERNANCE
-└── .github/workflows/            # ci.yml (Python + Frontend build) & pages.yml (GitHub Pages workbench)
+└── .github/workflows/            # ci.yml (Python + Frontend build) & pages.yml (GitHub Pages 3D Studio deployment)
 ```
 
 ---
