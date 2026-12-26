@@ -24,6 +24,8 @@
 
 </div>
 
+> **New to pharmacovigilance or unfamiliar with ICSR terms?** Start with the **[60-Second Plain-English Guide](docs/PLAIN_ENGLISH_GUIDE.md)** — zero jargon.
+
 ---
 
 > **Live 3D Studio on GitHub Pages:** Click **Interactive Workbench** above to explore the live **SafetyLens 3D Studio** static deployment — built automatically with static data snapshots (`scripts/`) via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (zero backend required). *(Forking this repo? Enable **Settings → Pages → Source: GitHub Actions** once to publish your own copy.)*
@@ -125,7 +127,7 @@ Measured via `python main.py eval --write-doc` (`50` repeated batch runs) and `p
 ### 1. Clone & Install Backend
 
 ```bash
-git clone [https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git](https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git)
+git clone https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git
 cd SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker
 pip install -r requirements.txt
 ```
@@ -135,7 +137,7 @@ pip install -r requirements.txt
 ```bash
 cd frontend && npm install && npm run build && cd ..
 python -m uvicorn api.server:app --host 127.0.0.1 --port 8000
-# Open [http://127.0.0.1:8000](http://127.0.0.1:8000)
+# Open http://127.0.0.1:8000
 ```
 
 ### 3. CLI Workflows (Pre-Lock Gate, Exports, Eval & Feedback)
@@ -165,6 +167,10 @@ python main.py health
 
 *(Optional standalone Streamlit UI: `pip install streamlit && streamlit run app.py`.)*
 
+### 4. Production Self-Hosting (Docker & CLI — Preview)
+
+For `v1.0.0`, SafetyLens will ship with a `safetylens` CLI package entry point (`pip install .`) plus a multi-stage `Dockerfile` and `docker-compose.yml` bundling the compiled React/Three.js UI and hardened FastAPI server in one non-root container (`docker compose up --build`).
+
 ---
 
 ## Repository Structure
@@ -192,6 +198,9 @@ python main.py health
 
 | Document | Purpose |
 | :--- | :--- |
+| [docs/PLAIN_ENGLISH_GUIDE.md](docs/PLAIN_ENGLISH_GUIDE.md) | 60-second zero-jargon introduction (*Checklist Form vs. Doctor's Note*) |
+| [docs/PROBLEM_AND_SOLUTION.md](docs/PROBLEM_AND_SOLUTION.md) | Problem statement, engineering trade-offs, deployment modes & boundaries |
+| [docs/TEST_CASES_CATALOG.md](docs/TEST_CASES_CATALOG.md) | Verifiable catalog of all 25 benchmark cases, E2B XML, and 65 tests |
 | [docs/SHOWCASE.md](docs/SHOWCASE.md) | 3D isometric previews, interactive `<details>` tour, live sample outputs |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System flow, module boundaries, data contracts, design invariants |
 | [docs/TECH_STACK.md](docs/TECH_STACK.md) | Tech stack, non-dependencies, and production upgrade mapping |
