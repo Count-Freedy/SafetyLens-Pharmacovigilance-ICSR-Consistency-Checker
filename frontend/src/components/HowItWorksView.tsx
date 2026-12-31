@@ -37,7 +37,7 @@ export function HowItWorksView({ theme, onNavigate }: Props) {
     <div className="relative w-full overflow-x-clip">
       <InteractiveDotGrid theme={theme} />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-8 animate-fade-in">
+      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-10 space-y-8 animate-fade-in">
         {/* Header + Audience Toggle */}
         <div className="glass-panel rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-2xl min-w-0">

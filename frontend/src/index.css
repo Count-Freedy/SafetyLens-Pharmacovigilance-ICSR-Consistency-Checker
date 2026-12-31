@@ -23,6 +23,7 @@
   --surface-backdrop: rgba(5, 4, 4, 0.78);
   --tip-bg: #181614;
   --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-sidebar: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(249, 115, 22, 0.45);
   --text-primary: #fafafa;
   --text-secondary: #a1a1aa;
@@ -69,7 +70,7 @@
   --surface-panel: linear-gradient(180deg, #ffffff 0%, #fdfcfa 100%);
   --surface-card: #ffffff;
   --surface-card-elevated: #fdfcfa;
-  --surface-sidebar: rgba(248, 246, 241, 0.96);
+  --surface-sidebar: #efece4;
   --surface-header: rgba(248, 246, 241, 0.92);
   --surface-navbar: rgba(255, 255, 255, 0.85);
   --surface-inset: #f2efe8;
@@ -79,6 +80,7 @@
   --surface-backdrop: rgba(20, 18, 15, 0.48);
   --tip-bg: #ffffff;
   --border-subtle: #e6e1d8;
+  --border-sidebar: #dfd9cc;
   --border-strong: rgba(194, 65, 12, 0.45);
   --text-primary: #141311;
   --text-secondary: #44403c;
@@ -233,16 +235,18 @@
 }
 
 @keyframes marqueeScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
 }
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 32s linear infinite;
-}
-.marquee-wrap:hover .marquee-track {
-  animation-play-state: paused;
+  will-change: transform;
+  animation: marqueeScroll 30s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { ArrowRight, ArrowUpRight, CheckCircle2, FileWarning, ShieldAlert } from "lucide-react";
 import type { AppRoute } from "../lib/router";
+import { prefersReducedMotion } from "../lib/threeUtils";
 import { InteractiveDotGrid } from "./InteractiveDotGrid";
+import { MiniRiskBeacon3D } from "./MiniRiskBeacon3D";
 
 interface Props {
   theme: "dark" | "light";
@@ -17,6 +19,45 @@ const MARQUEE_ITEMS = [
   "NO LOGIN REQUIRED",
   "100% OFFLINE CORE",
   "MIT LICENSE",
+];
+
+const HERO_SIGNALS = [
+  {
+    caseId: "ICSR-103",
+    rule: "C5 · CRITICAL",
+    structured: "hospitalised: false",
+    source: "“hospitalised for 2 days”",
+    completeness: "1.00",
+    consistency: "3 / 100",
+    status: "HOLD_BEFORE_LOCK" as const,
+  },
+  {
+    caseId: "ICSR-101",
+    rule: "C1 · 10× SHIFT",
+    structured: "strength: 50 mg",
+    source: "“one 5 mg tablet”",
+    completeness: "0.70",
+    consistency: "15 / 100",
+    status: "HOLD_BEFORE_LOCK" as const,
+  },
+  {
+    caseId: "ICSR-110",
+    rule: "C12 · FOLLOW-UP",
+    structured: "v2: 1 of 4 facts applied",
+    source: "“stop date + dose + conmed”",
+    completeness: "1.00",
+    consistency: "20 / 100",
+    status: "HOLD_BEFORE_LOCK" as const,
+  },
+  {
+    caseId: "EDGE-UNITS",
+    rule: "DECIMAL · CLEAN",
+    structured: "daily_dose: 1 mg",
+    source: "“500 µg twice daily”",
+    completeness: "0.70",
+    consistency: "100 / 100",
+    status: "READY_TO_LOCK" as const,
+  },
 ];
 
 interface QuickDiffCase {
@@ -119,80 +160,202 @@ const CAPABILITIES = [
 
 export function OverviewView({ theme, onNavigate }: Props) {
   const [selectedDiff, setSelectedDiff] = useState(0);
+  const [signalIdx, setSignalIdx] = useState(0);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const current = QUICK_DIFF_CASES[selectedDiff];
+  const signal = HERO_SIGNALS[signalIdx];
+
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const id = window.setInterval(() => {
+      setSignalIdx((i) => (i + 1) % HERO_SIGNALS.length);
+    }, 3400);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const handleCardMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion()) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: -py * 7, ry: px * 9 });
+  };
+
+  const resetTilt = () => setTilt({ rx: 0, ry: 0 });
 
   return (
     <div className="relative w-full overflow-x-clip">
       <InteractiveDotGrid theme={theme} />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14 pb-8 space-y-20 sm:space-y-24">
-        {/* Chapter 1 — Editorial Hero */}
-        <section className="relative py-8 sm:py-14 editorial-grid-lines rounded-[2rem] border border-[var(--border-subtle)] px-6 sm:px-12 overflow-hidden">
+      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-8 space-y-20 sm:space-y-24">
+        {/* Chapter 1 — Balanced 12-Col Editorial Hero */}
+        <section className="relative py-8 sm:py-12 editorial-grid-lines rounded-[2rem] border border-[var(--border-subtle)] px-6 sm:px-10 lg:px-12 overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-80"
             style={{ background: "radial-gradient(circle, var(--accent-brand-glow) 0%, transparent 70%)" }}
           />
 
-          <div className="relative max-w-3xl space-y-6">
-            <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ember-soft border text-accent-ember font-bold tracking-[0.1em]">
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse-slow" />
-                Open Source · v1.0 · No Login Required
-              </span>
+          <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            {/* Left copy — 7 cols */}
+            <div className="lg:col-span-7 space-y-6 min-w-0">
+              <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ember-soft border text-accent-ember font-bold tracking-[0.1em]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse-slow" />
+                  Open Source · v1.0 · No Login Required
+                </span>
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-[3.9rem] font-extrabold text-[var(--text-primary)] leading-[1.03] tracking-[-0.035em] break-words">
+                100% complete
+                <br />
+                does <span className="text-accent-ember">not</span> mean
+                <br />
+                consistent.
+              </h1>
+
+              <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-xl leading-relaxed">
+                SafetyLens inspects every structured field alongside clinical narratives, discharge summaries, follow-ups, and reference labels — catching hidden contradictions before a case is locked.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  onClick={() => onNavigate("workbench")}
+                  className="px-6 py-3.5 rounded-full btn-contrast text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  Launch 3D Workbench <ArrowUpRight className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => onNavigate("sandbox")}
+                  className="px-6 py-3.5 rounded-full border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--text-primary)] text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition"
+                >
+                  Try Live Sandbox <ArrowRight className="w-4 h-4 text-accent-ember" />
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-[11px] font-mono text-[var(--text-muted)]">
+                <span>No Login · Free &amp; Open Source · Offline Core</span>
+                <span className="hidden sm:inline text-[var(--border-subtle)]">|</span>
+                <button
+                  onClick={() => onNavigate("how-it-works")}
+                  className="text-accent-ember hover:underline font-semibold cursor-pointer"
+                >
+                  60-Second Plain-English Tour →
+                </button>
+              </div>
             </div>
 
-            <h1 className="text-4xl sm:text-6xl lg:text-[4.25rem] font-extrabold text-[var(--text-primary)] leading-[1.03] tracking-[-0.035em] break-words">
-              100% complete
-              <br />
-              does <span className="text-accent-ember">not</span> mean
-              <br />
-              consistent.
-            </h1>
-
-            <p className="text-base sm:text-lg text-[var(--text-secondary)] max-w-xl leading-relaxed">
-              SafetyLens inspects every structured field alongside clinical narratives, discharge summaries, follow-ups, and reference labels — catching hidden contradictions before a case is locked.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
-                onClick={() => onNavigate("workbench")}
-                className="px-6 py-3.5 rounded-full btn-contrast text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+            {/* Right visual — 5 cols Live 3D/HUD Signal Preview Card */}
+            <div className="lg:col-span-5 min-w-0">
+              <div
+                onMouseMove={handleCardMove}
+                onMouseLeave={resetTilt}
+                className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4 border border-[var(--border-strong)] transition-transform duration-200 ease-out"
+                style={{
+                  transform: `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                  boxShadow: "0 20px 50px -22px var(--accent-brand-glow)",
+                }}
               >
-                Launch 3D Workbench <ArrowUpRight className="w-4 h-4" />
-              </button>
-              <button
-                onClick={() => onNavigate("sandbox")}
-                className="px-6 py-3.5 rounded-full border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface-card)] text-[var(--text-primary)] text-sm font-bold inline-flex items-center gap-2 cursor-pointer transition"
-              >
-                Try Live Sandbox <ArrowRight className="w-4 h-4 text-accent-ember" />
-              </button>
-            </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest text-accent-ember">
+                    <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                    Live Signal Ticker
+                  </span>
+                  <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-inset)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+                    {signal.caseId}
+                  </span>
+                </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 text-[11px] font-mono text-[var(--text-muted)]">
-              <span>No Login · Free &amp; Open Source · Offline Core</span>
-              <span className="hidden sm:inline text-[var(--border-subtle)]">|</span>
-              <button
-                onClick={() => onNavigate("how-it-works")}
-                className="text-accent-ember hover:underline font-semibold cursor-pointer"
-              >
-                60-Second Plain-English Tour →
-              </button>
+                {/* 3D Core + Gate Numbers */}
+                <div className="flex items-center gap-4 rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] p-3.5">
+                  <MiniRiskBeacon3D status={signal.status} theme={theme} />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
+                        signal.status === "HOLD_BEFORE_LOCK"
+                          ? "bg-rose-500/12 border-rose-500/40 text-accent-rose"
+                          : "bg-emerald-500/12 border-emerald-500/40 text-accent-emerald"
+                      }`}
+                    >
+                      {signal.rule}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 pt-0.5">
+                      <div>
+                        <div className="text-[10px] font-mono text-[var(--text-muted)]">Complete</div>
+                        <div className="text-lg font-extrabold font-mono text-[var(--text-primary)] leading-tight">
+                          {signal.completeness}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] font-mono text-[var(--text-muted)]">Consistent</div>
+                        <div
+                          className={`text-lg font-extrabold font-mono leading-tight ${
+                            signal.status === "HOLD_BEFORE_LOCK" ? "text-accent-rose" : "text-accent-emerald"
+                          }`}
+                        >
+                          {signal.consistency}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live contradiction comparison */}
+                <div className="space-y-2 text-xs font-mono">
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)]">
+                    <span className="text-[var(--text-muted)] shrink-0">DB Field</span>
+                    <span
+                      className={`font-bold truncate ${
+                        signal.status === "HOLD_BEFORE_LOCK" ? "text-accent-rose" : "text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {signal.structured}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-ember-soft border">
+                    <span className="text-accent-ember shrink-0">Source</span>
+                    <span className="text-[var(--text-primary)] font-semibold truncate">{signal.source}</span>
+                  </div>
+                </div>
+
+                {/* Ticker dots */}
+                <div className="flex items-center justify-between pt-1">
+                  <div className="flex items-center gap-1.5">
+                    {HERO_SIGNALS.map((s, i) => (
+                      <button
+                        key={s.caseId}
+                        onClick={() => setSignalIdx(i)}
+                        aria-label={`Preview ${s.caseId}`}
+                        className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                          signalIdx === i ? "w-6 bg-orange-500" : "w-1.5 bg-[var(--surface-track)] hover:bg-orange-500/50"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-[10px] font-mono text-[var(--text-muted)]">~3.35 ms/case</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Capability Marquee Strip */}
+        {/* Continuous Non-Stopping Capability Marquee */}
         <section
           aria-label="Key capabilities"
-          className="marquee-wrap overflow-hidden border-y border-[var(--border-subtle)] py-4 -mx-5 sm:-mx-8 px-5 sm:px-8"
-          style={{ background: "var(--bg-secondary)" }}
+          className="marquee-mask overflow-hidden border-y py-4 -mx-5 sm:-mx-8 px-5 sm:px-8"
+          style={{
+            background: "var(--bg-secondary)",
+            borderColor: theme === "light" ? "#dfd9cc" : "var(--border-subtle)",
+          }}
         >
-          <div className="marquee-track flex items-center gap-8 text-xs font-mono uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+          <div className="marquee-track flex items-center gap-8 text-xs font-mono font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
             {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
               <span key={`${item}-${idx}`} className="inline-flex items-center gap-8 whitespace-nowrap">
                 <span>{item}</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-orange-500/80 shrink-0" />
+                <span
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ background: theme === "light" ? "#c2410c" : "#f97316" }}
+                />
               </span>
             ))}
           </div>
@@ -218,7 +381,6 @@ export function OverviewView({ theme, onNavigate }: Props) {
           </div>
 
           <div className="glass-panel rounded-3xl p-5 sm:p-7 space-y-6 overflow-hidden">
-            {/* Case selector pills */}
             <div className="flex flex-wrap gap-2">
               {QUICK_DIFF_CASES.map((c, idx) => {
                 const active = selectedDiff === idx;
@@ -238,7 +400,6 @@ export function OverviewView({ theme, onNavigate }: Props) {
               })}
             </div>
 
-            {/* Side-by-side comparison */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
               <div className="rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] p-5 space-y-3 min-w-0">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -305,7 +466,10 @@ export function OverviewView({ theme, onNavigate }: Props) {
                       <FileWarning className="w-3.5 h-3.5 text-accent-ember" /> {current.ruleTag}
                     </span>
                     <span className="text-[var(--text-secondary)]">
-                      Consistency: <strong className={current.status === "HOLD_BEFORE_LOCK" ? "text-accent-rose" : "text-accent-emerald"}>{current.consistency}</strong>
+                      Consistency:{" "}
+                      <strong className={current.status === "HOLD_BEFORE_LOCK" ? "text-accent-rose" : "text-accent-emerald"}>
+                        {current.consistency}
+                      </strong>
                     </span>
                   </div>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{current.verdict}</p>
@@ -380,7 +544,7 @@ export function OverviewView({ theme, onNavigate }: Props) {
           </div>
         </section>
 
-        {/* Bottom CTA Card — Overflow-Safe Layout */}
+        {/* Bottom CTA Card */}
         <section className="glass-panel rounded-3xl p-7 sm:p-12 text-center space-y-5 overflow-hidden relative">
           <div
             aria-hidden="true"

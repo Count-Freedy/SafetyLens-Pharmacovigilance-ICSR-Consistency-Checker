@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Code2, Play, Radio, SlidersHorizontal, WifiOff } from "lucide-react";
 import { api, getApiMode } from "../api";
 import { CHECK_META, FORM_PRESETS } from "../data/glossary";
@@ -15,6 +15,13 @@ export function SandboxView() {
   const [ranMode, setRanMode] = useState<"api" | "static" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToResults = () => {
+    window.setTimeout(() => {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }, 80);
+  };
 
   useEffect(() => {
     void getApiMode().then(setMode);
@@ -27,6 +34,7 @@ export function SandboxView() {
       const resp = await api.analyzePreviewForm(data);
       setResult(resp.result);
       setRanMode(resp.mode);
+      scrollToResults();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not run check.");
       setResult(null);
@@ -46,6 +54,7 @@ export function SandboxView() {
       const res = await api.analyzeText(xmlName, xmlContent);
       setResult(res);
       setRanMode(mode === "api" ? "api" : "static");
+      scrollToResults();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not parse input.");
       setResult(null);
@@ -55,7 +64,7 @@ export function SandboxView() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-5 sm:px-8 py-10 space-y-6 animate-fade-in overflow-x-clip">
+    <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-10 space-y-6 animate-fade-in overflow-x-clip">
       {/* Header + Honest Mode Badge */}
       <div className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1.5 min-w-0">
@@ -210,7 +219,7 @@ export function SandboxView() {
               }}
               className="px-3.5 py-1.5 rounded-full bg-ember-soft border text-xs font-bold text-accent-ember cursor-pointer"
             >
-              Load Sample E2B(R3) XML
+              Load Sample ICH E2B(R3) XML
             </button>
             <button
               onClick={async () => {
@@ -248,7 +257,7 @@ export function SandboxView() {
       )}
 
       {result && (
-        <div className="glass-panel rounded-3xl p-6 space-y-4 animate-fade-in">
+        <div ref={resultsRef} className="glass-panel rounded-3xl p-6 space-y-4 animate-fade-in scroll-mt-24">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-mono font-extrabold text-lg text-[var(--text-primary)]">{result.case.case_id}</span>

@@ -6,8 +6,10 @@ import {
   Database,
   FileCode2,
   FolderKanban,
+  Keyboard,
   ListChecks,
   Sparkles,
+  X,
 } from "lucide-react";
 import { api } from "../api";
 import { AnalyzerView } from "./AnalyzerView";
@@ -50,11 +52,14 @@ export function WorkbenchView({ theme }: Props) {
   const [tourStep, setTourStep] = useState(0);
   const [showWelcome, setShowWelcome] = useState(() => !localStorage.getItem("safetylens_welcome_hidden"));
   const [dataHubOpen, setDataHubOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const [drawerDetail, setDrawerDetail] = useState<CaseDetailData | null>(null);
   const [drawerLoading, setDrawerLoading] = useState(false);
 
   const loadAll = useCallback(async () => {
+    setLoading(true);
     try {
       const [ov, fd, cs, fb] = await Promise.all([api.overview(), api.findings(), api.cases(), api.feedback()]);
       setOverview(ov);
@@ -65,7 +70,21 @@ export function WorkbenchView({ theme }: Props) {
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to connect to SafetyLens API");
+    } finally {
+      setLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShortcutsOpen(false);
+        setDrawerDetail(null);
+        setDrawerLoading(false);
+      }
+    };
+    window.addEventListener("keydown", onEsc);
+    return () => window.removeEventListener("keydown", onEsc);
   }, []);
 
   useEffect(() => {
@@ -152,8 +171,12 @@ export function WorkbenchView({ theme }: Props) {
     <div className="min-h-[calc(100vh-4.5rem)] flex overflow-x-clip">
       {/* Workbench Sidebar */}
       <aside
-        className="hidden lg:flex flex-col w-64 shrink-0 border-r border-[var(--border-subtle)] p-4 sticky top-[4.5rem] h-[calc(100vh-4.5rem)]"
-        style={{ background: "var(--surface-sidebar)", backdropFilter: "blur(16px)" }}
+        className="hidden lg:flex flex-col w-64 shrink-0 border-r p-4 sticky top-[4.5rem] h-[calc(100vh-4.5rem)]"
+        style={{
+          background: "var(--surface-sidebar)",
+          borderColor: "var(--border-sidebar)",
+          backdropFilter: "blur(16px)",
+        }}
       >
         <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-accent-ember px-2 mb-3">
           Studio Workspace
@@ -240,6 +263,53 @@ export function WorkbenchView({ theme }: Props) {
               </div>
             )}
 
+            <div className="relative">
+              <button
+                onClick={() => setShortcutsOpen((v) => !v)}
+                className="px-3 py-1.5 rounded-full bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+                title="Keyboard shortcuts"
+              >
+                <Keyboard className="w-3.5 h-3.5 text-accent-ember" />
+                <span className="hidden sm:inline">? Shortcuts</span>
+              </button>
+
+              {shortcutsOpen && (
+                <div
+                  className="absolute right-0 mt-2 z-50 w-64 rounded-2xl border border-[var(--border-strong)] p-4 shadow-2xl space-y-2.5 animate-fade-in"
+                  style={{ background: "var(--tip-bg)" }}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-accent-ember">
+                      Keyboard Shortcuts
+                    </span>
+                    <button
+                      onClick={() => setShortcutsOpen(false)}
+                      className="text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                      aria-label="Close shortcuts"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <div className="space-y-1.5 text-xs">
+                    {[
+                      { k: "J / K", d: "Next / prev finding" },
+                      { k: "C", d: "Confirm finding" },
+                      { k: "D", d: "Dismiss finding" },
+                      { k: "F", d: "Needs Follow-Up" },
+                      { k: "Esc", d: "Close drawer / modal" },
+                    ].map((row) => (
+                      <div key={row.k} className="flex items-center justify-between gap-2">
+                        <span className="text-[var(--text-secondary)]">{row.d}</span>
+                        <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-inset)] border border-[var(--border-subtle)] font-mono text-[10px] font-bold text-[var(--text-primary)]">
+                          {row.k}
+                        </kbd>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <button
               onClick={() => setDataHubOpen(true)}
               className="px-3 py-1.5 rounded-xl bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
@@ -314,6 +384,30 @@ export function WorkbenchView({ theme }: Props) {
                 >
                   Hide
                 </button>
+              </div>
+            </div>
+          )}
+
+          {loading && !overview && tab === "overview" && (
+            <div className="space-y-6 animate-pulse" aria-label="Loading workspace">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+                {Array.from({ length: 6 }).map((_, idx) => (
+                  <div key={idx} className="glass-panel rounded-2xl p-4 space-y-2">
+                    <div className="h-3 w-20 rounded bg-track" />
+                    <div className="h-7 w-14 rounded bg-track" />
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+                <div className="xl:col-span-2 glass-panel rounded-3xl p-5 h-[520px] flex items-center justify-center">
+                  <div className="text-xs font-mono text-[var(--text-muted)]">Initializing 3D Case Risk Universe…</div>
+                </div>
+                <div className="glass-panel rounded-3xl p-5 space-y-3 h-[520px]">
+                  <div className="h-4 w-32 rounded bg-track" />
+                  {Array.from({ length: 7 }).map((_, idx) => (
+                    <div key={idx} className="h-11 rounded-xl bg-track" />
+                  ))}
+                </div>
               </div>
             </div>
           )}

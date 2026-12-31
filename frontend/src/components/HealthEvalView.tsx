@@ -26,7 +26,7 @@ export function HealthEvalView({ ruleHealth, evalChecks, theme }: Props) {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       {/* Beginner-friendly Smoke Detector Explainer */}
       <div className="glass-panel rounded-3xl p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">

@@ -133,11 +133,11 @@ export function SiteNavbar({ route, theme, apiMode, onNavigate, onToggleTheme }:
           </a>
 
           <button
-            onClick={() => select("workbench")}
+            onClick={() => select(route === "workbench" ? "sandbox" : "workbench")}
             className="hidden sm:inline-flex items-center gap-1 px-4 h-9 rounded-full btn-ember text-xs font-extrabold cursor-pointer whitespace-nowrap"
           >
-            Launch Studio
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            {route === "workbench" ? "Try Sandbox →" : "Launch Studio"}
+            {route !== "workbench" && <ArrowUpRight className="w-3.5 h-3.5" />}
           </button>
 
           <button
@@ -180,10 +180,11 @@ export function SiteNavbar({ route, theme, apiMode, onNavigate, onToggleTheme }:
           })}
           <div className="pt-2 mt-1 border-t border-[var(--border-subtle)] flex items-center gap-2">
             <button
-              onClick={() => select("workbench")}
+              onClick={() => select(route === "workbench" ? "sandbox" : "workbench")}
               className="flex-1 py-2.5 px-4 rounded-full btn-ember text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer"
             >
-              Launch Studio <ArrowUpRight className="w-3.5 h-3.5" />
+              {route === "workbench" ? "Try Sandbox →" : "Launch Studio"}
+              {route !== "workbench" && <ArrowUpRight className="w-3.5 h-3.5" />}
             </button>
             <a
               href={REPO_URL}

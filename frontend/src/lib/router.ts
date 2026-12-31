@@ -28,7 +28,7 @@ export function navigateTo(route: AppRoute): void {
   if (window.location.hash !== target) {
     window.location.hash = target;
   } else {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }
 }
 
@@ -41,7 +41,7 @@ export function useHashRoute(): [AppRoute, (route: AppRoute) => void] {
     const sync = () => {
       const next = parseHashRoute(window.location.hash);
       setRoute(next);
-      window.scrollTo({ top: 0 });
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
