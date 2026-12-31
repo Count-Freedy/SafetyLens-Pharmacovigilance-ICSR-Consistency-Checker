@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+"/>
   <img src="https://img.shields.io/badge/Frontend-React_19_%2B_TS_%2B_Three.js-06b6d4?logo=react&logoColor=white" alt="React + Three.js"/>
   <img src="https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
-  <img src="https://img.shields.io/badge/Tests-65%20passed-22c55e" alt="65 Tests Passed"/>
+  <img src="https://img.shields.io/badge/Tests-88%20passed-22c55e" alt="88 Tests Passed"/>
   <img src="https://img.shields.io/badge/API%20Key-Not%20Required-0ea5e9" alt="Offline Core"/>
   <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"/>
 </p>
@@ -24,6 +24,8 @@
 
 </div>
 
+> **New to pharmacovigilance or unfamiliar with ICSR terms?** Start with the **[60-Second Plain-English Guide](docs/PLAIN_ENGLISH_GUIDE.md)** — zero jargon.
+
 ---
 
 > **Live 3D Studio on GitHub Pages:** Click **Interactive Workbench** above to explore the live **SafetyLens 3D Studio** static deployment — built automatically with static data snapshots (`scripts/`) via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) (zero backend required). *(Forking this repo? Enable **Settings → Pages → Source: GitHub Actions** once to publish your own copy.)*
@@ -32,7 +34,7 @@
 
 Standard safety-database validation checks only answer *"Is every required field filled in and formatted properly?"* — so **`50 mg`**, **`Once daily`**, **`Not hospitalised`**, and **`Recovered`** all pass individually even when the attached doctor's letter says **`5 mg tablet`**, **`twice daily`**, **`hospitalised 2 days`**, and **`not fully resolved`**.
 
-SafetyLens checks **100% of cases** deterministically in **~3.35 ms/case** (no sampling delay, no LLM hallucinations, no database slowdown, zero autonomous edits) and emits calm, traceable **five-part review briefings** that keep qualified human reviewers in control.
+SafetyLens checks **100% of cases** deterministically in **~2.73 ms/case** (no sampling delay, no LLM hallucinations, no database slowdown, zero autonomous edits) and emits calm, traceable **five-part review briefings** that keep qualified human reviewers in control.
 
 <details>
 <summary><strong>New to ICSRs / Pharmacovigilance? Click for a 30-second plain-English overview</strong></summary>
@@ -68,7 +70,7 @@ SafetyLens checks **100% of cases** deterministically in **~3.35 ms/case** (no s
 | **Uncertainty & OCR Heuristics** | Automatically tags `10×`/`100×` zero-drop ratios (`50 mg` vs `5 mg`), adjacent-digit transpositions (`54` ↔ `45`, `12` ↔ `21`), partial dates (`"12 May"`), and DMY/MDY numeric ambiguity. |
 | **Native ICH E2B(R3) XML** | Parses E2B(R3)-tagged XML directly (`safetylens/e2b_loader.py`) with UCUM dosing-interval conversion (`0.5 d` → `twice daily`, `8 h` → `three times daily`). |
 | **Pre-Lock Readiness Gate** | Orthogonal vigiGrade-inspired **Completeness (`0.0–1.0`)** × **Consistency (`0–100`)** score classifies every case into `READY_TO_LOCK`, `REVIEW_RECOMMENDED`, or `HOLD_BEFORE_LOCK` (`--strict` returns exit code `2`). |
-| **Full-Stack 3D Studio (`v0.4.0`)** | FastAPI + React 19 + TypeScript + Tailwind v4 + **Three.js** (`Midnight Pro` ↔ `Clinical Daylight` theme toggle, 6-step Guided Tour, `(i)` InfoTips everywhere, **3D Risk Universe** w/ animated arcs & camera presets, **3D Benchmark Prism City**, **Live 3D Risk Beacon**, Split Triage Inbox w/ `J/K/C/D/F` shortcuts & notes, Visual Guided Form Builder, Portfolio Cases Directory, 100-dot Low-Prevalence Waffle Matrix, and Import/Export Data Hub). |
+| **Full-Stack 3D Studio** | FastAPI + React 19 + TypeScript + Vite 6 + Tailwind v4 + **Three.js** (`Obsidian Pro` ↔ `Editorial Ivory` theme toggle, Aperture Shield logo, `Ctrl+K` Command Palette, physics dot field, **3D Risk Universe** w/ distinct status geometry & Spread/Flow controls, **3D Benchmark Prism City** w/ TP/Stress/F2 toggle, **Live 3D Risk Beacon**, Split Triage Inbox w/ `J/K/C/D/F` shortcuts, Unified Guided Form & E2B XML Sandbox, Portfolio Cases Directory, 100-dot Waffle Matrix, and Import/Export Data Hub). |
 | **Closed-Loop Feedback & CI** | Append-only JSONL disposition store (`feedback` / `health` CLI) flagging noisy rules below threshold; optional disabled-by-default LLM phrasing hook (`safetylens/llm_hook.py`); dual Python + Frontend GitHub Actions CI. |
 
 ---
@@ -96,12 +98,12 @@ Measured via `python main.py eval --write-doc` (`50` repeated batch runs) and `p
 
 | Metric | Measured Result | What It Means |
 | :--- | :--- | :--- |
-| Automated test suite (`pytest`) | **`65 passed`** | Parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, E2B XML, readiness gate, stress tests, HTML export, and FastAPI integration |
+| Automated test suite (`pytest`) | **`88 passed`** | Parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, E2B XML & XXE security, FastAPI hardening, readiness gate, stress tests, HTML export, and CLI smoke tests |
 | Frontend build (`tsc -b && vite build`) | **0 errors · 0 vulnerabilities** | Strict TypeScript + production Vite bundle (`React 19`, `Tailwind v4`, `Three.js`) |
 | Benchmark cases / planted pairs | `25` cases / `18` `(case × check)` pairs | Covers clean baselines, consistency defects, hard negatives, and edge cases |
 | Clean & hard-negative FPR | **`0.0%`** (`0 / 9` cases) | Zero false alarms on clean baselines, negated/historical hospitalisations, `500 µg = 0.5 mg`, DMY/partial dates, and valid US vs EU label versions |
 | Micro / Macro P / R / F1 / F2 | **`1.000 / 1.000 / 1.000 / 1.000`** | Exact functional verification across all 15 rules *(see template-leakage note below)* |
-| Mean / p95 processing latency | **`3.346 ms/case`** / **`6.132 ms/case`** | **~299 cases/sec** (>3× faster than initial `11.07 ms/case` after regex caching & precomputed fast-rejects) |
+| Mean / p95 processing latency | **`2.733 ms/case`** / **`2.830 ms/case`** | **~366 cases/sec** (>4× faster than initial `11.07 ms/case` after regex caching & precomputed fast-rejects) |
 
 ### Adversarial Stress Test & Low-Prevalence Simulation
 
@@ -125,7 +127,7 @@ Measured via `python main.py eval --write-doc` (`50` repeated batch runs) and `p
 ### 1. Clone & Install Backend
 
 ```bash
-git clone [https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git](https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git)
+git clone https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker.git
 cd SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker
 pip install -r requirements.txt
 ```
@@ -135,13 +137,13 @@ pip install -r requirements.txt
 ```bash
 cd frontend && npm install && npm run build && cd ..
 python -m uvicorn api.server:app --host 127.0.0.1 --port 8000
-# Open [http://127.0.0.1:8000](http://127.0.0.1:8000)
+# Open http://127.0.0.1:8000
 ```
 
 ### 3. CLI Workflows (Pre-Lock Gate, Exports, Eval & Feedback)
 
 ```bash
-# Run full test suite (65 tests)
+# Run full test suite (88 tests)
 python -m pytest -v
 
 # Check a single JSON or ICH E2B(R3) XML (--strict exits 2 on HOLD_BEFORE_LOCK)
@@ -165,6 +167,18 @@ python main.py health
 
 *(Optional standalone Streamlit UI: `pip install streamlit && streamlit run app.py`.)*
 
+### 4. Production Self-Hosting (`pip install .` & Docker)
+
+```bash
+# Option A: Install CLI entry point (`safetylens`) locally
+pip install .
+safetylens check data/e2b_samples/sample_e2b_r3_icsr.xml --strict
+
+# Option B: One-command non-root Docker self-hosting (UI + hardened FastAPI)
+docker compose up --build
+# Open http://127.0.0.1:8000 (health probe: /api/health, readiness: /api/ready)
+```
+
 ---
 
 ## Repository Structure
@@ -181,7 +195,7 @@ python main.py health
 │   ├── cases/                    # 25 synthetic benchmark cases + ground-truth manifest.json
 │   ├── labels/                   # Illustrative versioned reference labels (EU/US)
 │   └── e2b_samples/              # Sample ICH E2B(R3)-tagged XML case
-├── tests/                        # 65 pytest unit, clean-baseline, hold-out, stress, and API tests
+├── tests/                        # 88 pytest unit, clean-baseline, hold-out, stress, security, and API tests
 ├── docs/                         # SHOWCASE.md, assets/, ARCHITECTURE, TECH_STACK, CHECKS, EVALUATION, GOVERNANCE
 └── .github/workflows/            # ci.yml (Python + Frontend build) & pages.yml (GitHub Pages 3D Studio deployment)
 ```
@@ -192,6 +206,9 @@ python main.py health
 
 | Document | Purpose |
 | :--- | :--- |
+| [docs/PLAIN_ENGLISH_GUIDE.md](docs/PLAIN_ENGLISH_GUIDE.md) | 60-second zero-jargon introduction (*Checklist Form vs. Doctor's Note*) |
+| [docs/PROBLEM_AND_SOLUTION.md](docs/PROBLEM_AND_SOLUTION.md) | Problem statement, engineering trade-offs, deployment modes & boundaries |
+| [docs/TEST_CASES_CATALOG.md](docs/TEST_CASES_CATALOG.md) | Verifiable catalog of all 25 benchmark cases, E2B XML, and 88 tests |
 | [docs/SHOWCASE.md](docs/SHOWCASE.md) | 3D isometric previews, interactive `<details>` tour, live sample outputs |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System flow, module boundaries, data contracts, design invariants |
 | [docs/TECH_STACK.md](docs/TECH_STACK.md) | Tech stack, non-dependencies, and production upgrade mapping |

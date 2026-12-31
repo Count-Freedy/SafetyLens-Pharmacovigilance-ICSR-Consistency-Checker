@@ -1,164 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 390" width="1100" height="390" role="img" aria-label="SafetyLens C1-C15 3D Benchmark Prism City and Stress Test Results">
+<svg width="1080" height="360" viewBox="0 0 1080 360" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="bgP" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#050914"/>
-      <stop offset="100%" stop-color="#0c152b"/>
-    </linearGradient>
-    <linearGradient id="tFront" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#10b981"/>
-      <stop offset="100%" stop-color="#047857"/>
-    </linearGradient>
-    <linearGradient id="tSide" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#059669"/>
-      <stop offset="100%" stop-color="#064e3b"/>
-    </linearGradient>
-    <linearGradient id="tTop" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6ee7b7"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
-    </linearGradient>
+    <radialGradient id="pGlow" cx="50%" cy="68%" r="55%">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+    </radialGradient>
   </defs>
+  <rect width="1080" height="360" rx="22" fill="#09090B"/>
+  <rect width="1080" height="360" rx="22" fill="url(#pGlow)"/>
+  <rect x="1" y="1" width="1078" height="358" rx="21" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1.5"/>
 
-  <rect width="1100" height="390" rx="18" fill="url(#bgP)" stroke="#273449"/>
-  <text x="36" y="40" fill="#f8fafc" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="800">
-    3D Benchmark Prism City (C1–C15) &amp; Adversarial Stress Test
-  </text>
-  <text x="36" y="62" fill="#94a3b8" font-family="Inter, Segoe UI, sans-serif" font-size="12">
-    Tower height = F2 safety-weighted score (all 15 rules = 1.000 on 25-case benchmark) · Honest OCR noise drop shown on right
-  </text>
+  <text x="42" y="48" fill="#FB923C" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" letter-spacing="1.5">3D BENCHMARK PRISM CITY · RULES C1–C15 &amp; STRESS CHANNELS</text>
+  <text x="42" y="76" fill="#FAFAFA" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.5">1.000 F2 on clean synthetic baselines · 0.971 F1 on OCR noise</text>
 
-  <!-- 15 Isometric 3D Towers in 3 rows of 5 -->
-  <g transform="translate(50, 95)" font-family="JetBrains Mono, Consolas, monospace" font-size="10.5" font-weight="700">
-    <!-- Floor plate -->
-    <polygon points="10,235 615,235 680,175 75,175" fill="#0d172c" stroke="#1e3a5f"/>
-
-    <!-- Helper rows rendered explicitly for crisp SVG compatibility -->
-    <!-- Back row: C11-C15 -->
-    <g transform="translate(90, 62)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C11</text>
-    </g>
-    <g transform="translate(198, 62)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C12</text>
-    </g>
-    <g transform="translate(306, 62)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C13</text>
-    </g>
-    <g transform="translate(414, 62)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C14</text>
-    </g>
-    <g transform="translate(522, 62)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#a7f3d0">C15</text>
-    </g>
-
-    <!-- Middle row: C6-C10 -->
-    <g transform="translate(62, 88)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C6</text>
-    </g>
-    <g transform="translate(170, 88)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C7</text>
-    </g>
-    <g transform="translate(278, 88)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C8</text>
-    </g>
-    <g transform="translate(386, 88)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C9</text>
-    </g>
-    <g transform="translate(494, 88)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#6ee7b7">C10</text>
-    </g>
-
-    <!-- Front row: C1-C5 -->
-    <g transform="translate(34, 114)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C1</text>
-    </g>
-    <g transform="translate(142, 114)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C2</text>
-    </g>
-    <g transform="translate(250, 114)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C3</text>
-    </g>
-    <g transform="translate(358, 114)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C4</text>
-    </g>
-    <g transform="translate(466, 114)">
-      <polygon points="0,120 34,120 34,30 0,30" fill="url(#tFront)"/>
-      <polygon points="34,120 50,108 50,18 34,30" fill="url(#tSide)"/>
-      <polygon points="0,30 16,18 50,18 34,30" fill="url(#tTop)"/>
-      <text x="20" y="12" text-anchor="middle" fill="#e0f2fe">C5</text>
+  <!-- 15 Obsidian-Glass Hex Columns with Ember Cores -->
+  <g transform="translate(52, 286)" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700">
+    <line x1="0" y1="0" x2="640" y2="0" stroke="#574C42" stroke-opacity="0.7"/>
+    <line x1="0" y1="-150" x2="640" y2="-150" stroke="#F97316" stroke-opacity="0.22" stroke-dasharray="4 4"/>
+    <!-- 15 towers -->
+    <g>
+      <rect x="6" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="14" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="20" y="20" text-anchor="middle" fill="#A1A1AA">C1</text>
+      <rect x="48" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="56" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="62" y="20" text-anchor="middle" fill="#A1A1AA">C2</text>
+      <rect x="90" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="98" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="104" y="20" text-anchor="middle" fill="#A1A1AA">C3</text>
+      <rect x="132" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="140" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="146" y="20" text-anchor="middle" fill="#A1A1AA">C4</text>
+      <rect x="174" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="182" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="188" y="20" text-anchor="middle" fill="#A1A1AA">C5</text>
+      <rect x="216" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="224" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="230" y="20" text-anchor="middle" fill="#A1A1AA">C6</text>
+      <rect x="258" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="266" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="272" y="20" text-anchor="middle" fill="#A1A1AA">C7</text>
+      <rect x="300" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="308" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="314" y="20" text-anchor="middle" fill="#A1A1AA">C8</text>
+      <rect x="342" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="350" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="356" y="20" text-anchor="middle" fill="#A1A1AA">C9</text>
+      <rect x="384" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="392" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="398" y="20" text-anchor="middle" fill="#A1A1AA">C10</text>
+      <rect x="426" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="434" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="440" y="20" text-anchor="middle" fill="#A1A1AA">C11</text>
+      <rect x="468" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="476" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="482" y="20" text-anchor="middle" fill="#A1A1AA">C12</text>
+      <rect x="510" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="518" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="524" y="20" text-anchor="middle" fill="#A1A1AA">C13</text>
+      <rect x="552" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="560" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="566" y="20" text-anchor="middle" fill="#A1A1AA">C14</text>
+      <rect x="594" y="-142" width="28" height="142" rx="4" fill="#181614" stroke="#F97316" stroke-opacity="0.55"/><rect x="602" y="-134" width="12" height="126" rx="2" fill="#F97316" fill-opacity="0.65"/><text x="608" y="20" text-anchor="middle" fill="#A1A1AA">C15</text>
     </g>
   </g>
 
-  <!-- Right Stress Test Panel -->
-  <g transform="translate(730, 96)" font-family="Inter, Segoe UI, sans-serif">
-    <rect width="334" height="252" rx="14" fill="#0d172c" stroke="#273449"/>
-    <text x="18" y="28" fill="#f8fafc" font-size="13" font-weight="700">Adversarial Stress-Test F1</text>
+  <!-- Right Stress Channels Panel -->
+  <g transform="translate(736, 114)" font-family="ui-monospace, monospace" font-size="11">
+    <rect width="302" height="202" rx="16" fill="#131211" stroke="#FFFFFF" stroke-opacity="0.1"/>
+    <text x="20" y="28" fill="#FB923C" font-weight="700" font-size="10.5" letter-spacing="1.1">STRESS TEST CHANNELS</text>
 
-    <g font-size="11" fill="#cbd5e1">
-      <text x="18" y="58">baseline</text>
-      <text x="316" y="58" text-anchor="end" fill="#6ee7b7" font-family="monospace" font-weight="700">100.0%</text>
-      <rect x="18" y="66" width="298" height="9" rx="4.5" fill="#1e293b"/>
-      <rect x="18" y="66" width="298" height="9" rx="4.5" fill="#10b981"/>
+    <text x="20" y="58" fill="#E4E4E7">baseline</text><text x="282" y="58" text-anchor="end" fill="#34D399" font-weight="700">1.000</text>
+    <rect x="20" y="65" width="262" height="6" rx="3" fill="#262421"/><rect x="20" y="65" width="262" height="6" rx="3" fill="#10B981"/>
 
-      <text x="18" y="98">uk_us_spelling</text>
-      <text x="316" y="98" text-anchor="end" fill="#6ee7b7" font-family="monospace" font-weight="700">100.0%</text>
-      <rect x="18" y="106" width="298" height="9" rx="4.5" fill="#1e293b"/>
-      <rect x="18" y="106" width="298" height="9" rx="4.5" fill="#10b981"/>
+    <text x="20" y="92" fill="#E4E4E7">uk_us_spelling</text><text x="282" y="92" text-anchor="end" fill="#34D399" font-weight="700">1.000</text>
+    <rect x="20" y="99" width="262" height="6" rx="3" fill="#262421"/><rect x="20" y="99" width="262" height="6" rx="3" fill="#10B981"/>
 
-      <text x="18" y="138">frequency_paraphrase</text>
-      <text x="316" y="138" text-anchor="end" fill="#6ee7b7" font-family="monospace" font-weight="700">100.0%</text>
-      <rect x="18" y="146" width="298" height="9" rx="4.5" fill="#1e293b"/>
-      <rect x="18" y="146" width="298" height="9" rx="4.5" fill="#10b981"/>
+    <text x="20" y="126" fill="#E4E4E7">frequency_paraphrase</text><text x="282" y="126" text-anchor="end" fill="#34D399" font-weight="700">1.000</text>
+    <rect x="20" y="133" width="262" height="6" rx="3" fill="#262421"/><rect x="20" y="133" width="262" height="6" rx="3" fill="#10B981"/>
 
-      <text x="18" y="178">casing_whitespace (fixed!)</text>
-      <text x="316" y="178" text-anchor="end" fill="#7dd3fc" font-family="monospace" font-weight="700">100.0%</text>
-      <rect x="18" y="186" width="298" height="9" rx="4.5" fill="#1e293b"/>
-      <rect x="18" y="186" width="298" height="9" rx="4.5" fill="#38bdf8"/>
-
-      <text x="18" y="218">ocr_corruption (0→O, g→q)</text>
-      <text x="316" y="218" text-anchor="end" fill="#fde68a" font-family="monospace" font-weight="700">97.1%</text>
-      <rect x="18" y="226" width="298" height="9" rx="4.5" fill="#1e293b"/>
-      <rect x="18" y="226" width="289" height="9" rx="4.5" fill="#f59e0b"/>
-    </g>
+    <text x="20" y="160" fill="#E4E4E7">ocr_corruption</text><text x="282" y="160" text-anchor="end" fill="#FBBF24" font-weight="700">0.971</text>
+    <rect x="20" y="167" width="262" height="6" rx="3" fill="#262421"/><rect x="20" y="167" width="252" height="6" rx="3" fill="#F59E0B"/>
   </g>
 </svg>

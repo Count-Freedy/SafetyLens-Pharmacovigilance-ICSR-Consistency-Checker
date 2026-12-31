@@ -1,15 +1,18 @@
 """Read-only ICH E2B(R3)-style XML adapter mapping standard element codes into CaseRecord.
 
-Supports a clean, namespace-agnostic XML representation keyed by ICH E2B(R3) element tags
-(e.g., <C.1.1>, <D.2.2a>, <E.i.3.2c>, <G.k.4.r.1a>, <H.1>) so E2B-structured exports can
-flow straight into SafetyLens without converting to custom JSON first.
+Hardened against XXE, DTD declarations, and entity-expansion (Billion Laughs) attacks via
+an explicit raw pre-check plus defusedxml.ElementTree.
 """
 
 from __future__ import annotations
 
-import xml.etree.ElementTree as ET
+import re
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
+
+from defusedxml import ElementTree as DET
+from defusedxml.common import DefusedXmlException
 
 from safetylens.models import (
     CaseRecord,
@@ -19,6 +22,8 @@ from safetylens.models import (
     ProductInfo,
     SourceDoc,
 )
+
+_FORBIDDEN_XML_DECL_RE = re.compile(r"<!\s*(?:DOCTYPE|ENTITY)\b", re.IGNORECASE)
 
 _OUTCOME_CODE_MAP = {
     "1": "recovered",
@@ -40,11 +45,22 @@ def _strip_ns(tag: str) -> str:
     return tag.split("}", 1)[-1] if "}" in tag else tag
 
 
-def _find_text(elem: ET.Element, tag: str, default: str = "") -> str:
+def _find_text(elem: Any, tag: str, default: str = "") -> str:
     for child in elem.iter():
         if _strip_ns(child.tag) == tag and child.text is not None:
             return child.text.strip()
     return default
+
+
+def _parse_int_field(raw: str, field_name: str, default: int | None = None, *, allow_float: bool = False) -> int | None:
+    cleaned = raw.strip()
+    if not cleaned:
+        return default
+    try:
+        value = int(float(cleaned)) if allow_float else int(cleaned)
+    except ValueError as exc:
+        raise ValueError(f"Invalid numeric value for E2B field '{field_name}': {cleaned!r}") from exc
+    return value
 
 
 def _normalize_e2b_date(raw: str) -> str | None:
@@ -85,18 +101,42 @@ def ucum_interval_to_frequency(interval_num: str, interval_unit: str) -> str | N
     return mapping.get(rounded, f"{format(rounded, 'f')} times daily")
 
 
+def _safe_parse_xml_bytes(raw_bytes: bytes, source_label: str) -> Any:
+    """Validate and safely parse XML bytes, rejecting DTD/ENTITY declarations and XXE."""
+    try:
+        text_preview = raw_bytes.decode("utf-8", errors="strict")
+    except UnicodeDecodeError:
+        text_preview = raw_bytes.decode("latin-1", errors="ignore")
+
+    if _FORBIDDEN_XML_DECL_RE.search(text_preview):
+        raise ValueError(
+            f"Unsafe XML declaration (DOCTYPE/ENTITY) rejected in {source_label}."
+        )
+
+    try:
+        return DET.fromstring(raw_bytes, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+    except DefusedXmlException as exc:
+        raise ValueError(f"Unsafe XML construct rejected in {source_label}: {type(exc).__name__}") from exc
+    except Exception as exc:
+        raise ValueError(f"Malformed XML in {source_label}: {exc}") from exc
+
+
 def load_e2b_xml(path: str | Path) -> CaseRecord:
-    """Parse an ICH E2B(R3)-tagged XML file into a SafetyLens CaseRecord."""
+    """Parse an ICH E2B(R3)-tagged XML file safely into a SafetyLens CaseRecord."""
     file_path = Path(path)
-    root = ET.parse(file_path).getroot()
+    raw_bytes = file_path.read_bytes()
+    root = _safe_parse_xml_bytes(raw_bytes, file_path.name)
 
     case_id = _find_text(root, "C.1.1", file_path.stem)
-    version = int(_find_text(root, "C.1.version", "1") or "1")
+    version = _parse_int_field(_find_text(root, "C.1.version", "1"), "C.1.version", default=1)
+    if version is None or version < 1:
+        raise ValueError(f"Invalid E2B version 'C.1.version': {version!r}")
     jurisdiction = _find_text(root, "C.1.jurisdiction", "EU")
     assessment_date = _normalize_e2b_date(_find_text(root, "C.1.5") or _find_text(root, "C.1.4")) or ""
 
-    age_raw = _find_text(root, "D.2.2a")
-    age = int(float(age_raw)) if age_raw else None
+    age = _parse_int_field(_find_text(root, "D.2.2a"), "D.2.2a", default=None, allow_float=True)
+    if age is not None and (age < 0 or age > 130):
+        raise ValueError(f"Out-of-range patient age in E2B field 'D.2.2a': {age}")
     sex_raw = _find_text(root, "D.5", "0")
     sex = _SEX_CODE_MAP.get(sex_raw, sex_raw.lower() or "unknown")
     med_hist = tuple(
@@ -106,8 +146,7 @@ def load_e2b_xml(path: str | Path) -> CaseRecord:
     )
     patient = PatientInfo(age=age, sex=sex, medical_history=med_hist)
 
-    # First suspect drug (G.k.1 == 1) and concomitant drugs (G.k.1 == 2)
-    suspect_el: ET.Element | None = None
+    suspect_el: Any | None = None
     conmeds: list[str] = []
     for el in root.iter():
         if _strip_ns(el.tag) != "drug":
@@ -121,15 +160,19 @@ def load_e2b_xml(path: str | Path) -> CaseRecord:
                 conmeds.append(cname)
 
     if suspect_el is None:
-        raise ValueError(f"No suspect <drug> (G.k.1=1) element found in {file_path}")
+        raise ValueError(f"No suspect <drug> (G.k.1=1) element found in {file_path.name}")
 
     dose_num = _find_text(suspect_el, "G.k.4.r.1a")
     dose_unit = _find_text(suspect_el, "G.k.4.r.1b")
     dose_str = f"{dose_num} {dose_unit}".strip() if dose_num and dose_unit else None
-    freq_text = ucum_interval_to_frequency(
-        _find_text(suspect_el, "G.k.4.r.2"),
-        _find_text(suspect_el, "G.k.4.r.3"),
-    ) or _find_text(suspect_el, "G.k.4.r.8") or None
+    freq_text = (
+        ucum_interval_to_frequency(
+            _find_text(suspect_el, "G.k.4.r.2"),
+            _find_text(suspect_el, "G.k.4.r.3"),
+        )
+        or _find_text(suspect_el, "G.k.4.r.8")
+        or None
+    )
 
     suspect = ProductInfo(
         name=_find_text(suspect_el, "G.k.2.2", "Unknown Product"),
@@ -174,7 +217,7 @@ def load_e2b_xml(path: str | Path) -> CaseRecord:
             doc_id=_find_text(el, "doc_id", f"XML-DOC-{idx}"),
             doc_type=_find_text(el, "doc_type", "source"),
             date=_normalize_e2b_date(_find_text(el, "doc_date")) or "",
-            page=int(_find_text(el, "page", "1") or "1"),
+            page=_parse_int_field(_find_text(el, "page", "1"), "page", default=1) or 1,
             text=_find_text(el, "text"),
         )
         for idx, el in enumerate(

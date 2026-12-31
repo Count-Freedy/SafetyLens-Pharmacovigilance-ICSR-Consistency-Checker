@@ -12,8 +12,8 @@
 - **X-axis (`Completeness`, `0.0 → 1.0`):** Are mandatory fields filled in? *(Standard database checks stop here.)*
 - **Y-axis (`Consistency`, `0 → 100`):** Do structured fields, written narrative, source letters, follow-ups, labels, and peer cases agree with each other?
 - **Z-axis (`Risk Depth`, `0 → 100`):** Potential patient-safety and regulatory impact of the worst finding.
-- **Red Translucent Slab:** Cases that look **100% complete** on paper yet contain a **critical hidden contradiction** (`ICSR-103`, `ICSR-110`).
-- **Curved Arcs:** Link related cases automatically — purple for fuzzy duplicates (`C14`), cyan for label-version conflicts (`C10`), amber for peer causality comparison (`C9`).
+- **Crimson Danger Slab & Octahedron Nodes:** Cases that look **100% complete** on paper yet contain a **critical hidden contradiction** (`ICSR-103`, `ICSR-110`).
+- **Curved Arcs:** Link related cases automatically — ember orange for fuzzy duplicates (`C14`), graphite/stone for label-version conflicts (`C10`), amber for peer causality comparison (`C9`).
 
 *Locally in SafetyLens Studio (`http://127.0.0.1:8000`), this renders in live **Three.js WebGL** with drag-to-orbit, scroll-to-zoom, camera fly-to presets, animated energy pulses traveling along cross-case arcs, filter dimming, and click-to-inspect dossiers.*
 
@@ -84,14 +84,14 @@ Normal validation checks confirm each box is filled in and properly formatted. *
 | **F1 Score** | Balanced single score combining Precision & Recall equally | Overall detector quality |
 | **F2 Score** | Weights Recall **2× higher** than Precision | Prioritizes catching serious safety issues first |
 | **FPR (`0.0%`)** | Clean cases falsely flagged by mistake | Zero false alarms on quiet days |
-| **`ms/case` (`3.35 ms`)** | Time to run all 15 checks on one complete report | Scans ~300 cases per second with zero slowdown |
+| **`ms/case` (`2.73 ms`)** | Time to run all 15 checks on one complete report | Scans ~366 cases per second with zero slowdown |
 
 </details>
 
 <details>
 <summary><strong>Step 5 — Real ICH E2B(R3) XML Ingestion Example</strong></summary>
 
-SafetyLens reads `data/e2b_samples/sample_e2b_r3_icsr.xml` directly using Python's stdlib XML parser — converting UCUM interval `<G.k.4.r.2>0.5</G.k.4.r.2><G.k.4.r.3>d</G.k.4.r.3>` into `"twice daily"` and mapping `<E.i.3.2c>false</E.i.3.2c>` and `<E.i.7>1</E.i.7>`:
+SafetyLens reads `data/e2b_samples/sample_e2b_r3_icsr.xml` directly using `defusedxml` (with explicit `<!DOCTYPE` / `<!ENTITY` rejection) — converting UCUM interval `<G.k.4.r.2>0.5</G.k.4.r.2><G.k.4.r.3>d</G.k.4.r.3>` into `"twice daily"` and mapping `<E.i.3.2c>false</E.i.3.2c>` and `<E.i.7>1</E.i.7>`:
 
 ```bash
 python main.py check data/e2b_samples/sample_e2b_r3_icsr.xml --strict
@@ -109,7 +109,7 @@ python main.py check data/e2b_samples/sample_e2b_r3_icsr.xml --strict
 ```mermaid
 flowchart LR
     U["Safety Reviewer / QA"] --> IN["Case Input\nJSON · ICH E2B(R3) XML · Guided Form"]
-    IN --> ENG["SafetyLens Engine\n~3.35 ms/case · Offline & Read-Only"]
+    IN --> ENG["SafetyLens Engine\n~2.73 ms/case · Offline & Read-Only"]
     ENG --> GATE{"Pre-Lock Gate"}
     GATE -- "Risk ≥ 80" --> H["HOLD_BEFORE_LOCK\n(Exit code 2 under --strict)"]
     GATE -- "Risk 35–79" --> R["REVIEW_RECOMMENDED"]

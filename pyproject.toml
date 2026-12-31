@@ -3,19 +3,42 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "safetylens-icsr"
-version = "0.3.0"
-description = "Pre-lock, explainable, human-in-the-loop quality review engine for Individual Case Safety Reports (ICSRs)."
+name = "safetylens"
+version = "1.0.0"
+description = "Read-only, offline-first, deterministic pre-lock quality review engine for Individual Case Safety Reports (ICSRs)."
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
+authors = [
+    { name = "Count Freedy" },
+]
 dependencies = [
     "pandas>=2.0",
+    "defusedxml>=0.7.1",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0"]
-ui = ["streamlit>=1.35"]
+api = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "python-multipart>=0.0.9",
+]
+dev = [
+    "pytest>=7.0",
+    "httpx>=0.27",
+]
+ui = [
+    "streamlit>=1.35",
+]
+
+[project.scripts]
+safetylens = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["safetylens*", "api*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.0.0] — 2026-12-31
+
+Production-grade `v1.0.0` release unifying the hardened offline Python engine, self-hosting packaging, full documentation suite, and the redesigned Obsidian Pro & Editorial Ivory 3D Studio:
+
+### Brand, Design System & 3D Studio
+- **Obsidian Pro & Editorial Ivory Theme:** Replaced legacy cool-blue styling with matte obsidian (`#09090B` + ember orange `#F97316`) and warm alabaster (`#F8F6F1` + burnt orange `#C2410C`), synced `color-scheme` and `localStorage`, and introduced the bespoke **Aperture Shield** SVG logo (`SafetyLensLogo.tsx` + `favicon.svg`) and social OpenGraph/Twitter meta tags.
+- **5-Route Hash-Safe Architecture:** Added floating glass pill navigation (`Overview`, `Workbench`, `How It Works`, `Sandbox`, `About`) with `manualChunks` code splitting (`0` Vite warnings), global physics-based interactive dot matrix (`InteractiveDotGrid.tsx`), non-stop capability marquee, and zero-login open-source maintainer hub (`Count Freedy` / `@Count-Freedy`).
+- **3D Scroll Story & Upgraded WebGL Scenes:** Added scroll-driven `OverviewStoryCanvas` (`gsap` + `@gsap/react` + `lenis` + `three`, capped DPR `<= 1.5`, hidden/reduced-motion guards, full disposal), distinct status geometry + Spread/Flow/Auto-Orbit/Click-to-Focus controls in `RiskUniverse3D`, and `TP` / `Stress Impact` / `F2 Score` tower height toggles in `EvalMetrics3D`.
+- **Workflow UX & Accessibility:** Replaced the blurred modal tour with a 5-step unblurred SVG-mask **Spotlight Coachmark Tour** (`WalkthroughModal.tsx`), added global **`Ctrl+K` / `⌘K` Command Palette**, shareable case deep links (`#/workbench?case=ICSR-103`), viewport-clamped portal `InfoTip` and `? Shortcuts` popovers, unified `SandboxView` (`Daily Dose (C4)` sync + sample ICH E2B(R3) XML loader), and `ChannelBadge` disambiguation (`vs. Source Doc` / `vs. Narrative`).
+
+### Documentation Suite
+- Added **[docs/PLAIN_ENGLISH_GUIDE.md](docs/PLAIN_ENGLISH_GUIDE.md)** (60-second jargon-free guide), **[docs/PROBLEM_AND_SOLUTION.md](docs/PROBLEM_AND_SOLUTION.md)** (problem analysis, trade-offs, deployment modes), and **[docs/TEST_CASES_CATALOG.md](docs/TEST_CASES_CATALOG.md)** (verifiable 25-case & 88-test catalog).
+- Rewrote [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), redesigned Obsidian/Ember SVG visuals (`docs/assets/*.svg`), and synced [README.md](README.md), [docs/TECH_STACK.md](docs/TECH_STACK.md), [docs/SHOWCASE.md](docs/SHOWCASE.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### Security Hardening, Packaging & Verification
+- **Hardened ICH E2B(R3) XML Parsing:** Switched `safetylens/e2b_loader.py` to `defusedxml` (`>=0.7.1`) with explicit `<!DOCTYPE` / `<!ENTITY` pre-check rejecting XXE and Billion-Laughs payloads, plus strict integer/range guards (`C.1.version`, `D.2.2a`, `page`).
+- **Hardened FastAPI Backend (`api/server.py`):** Added env-driven `SAFETYLENS_ALLOWED_ORIGINS` CORS allowlist (no wildcard+credentials), `2 MB` request body cap (`413 payload_too_large`), security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`), structured JSON request logging (no raw payload leakage), uniform JSON error schemas, and `GET /api/health` + `GET /api/ready` probes.
+- **Unified `1.0.0` Packaging & Docker Self-Hosting:** Unified versions across `safetylens/__init__.py`, `pyproject.toml`, `api/server.py`, and `frontend/package.json`; added `[project.scripts]` CLI entry point (`safetylens`), `.dockerignore`, multi-stage non-root `Dockerfile` (Node 22 Alpine → Python 3.12-slim), and `docker-compose.yml`.
+- **Expanded Verification & Synced Metrics:** Expanded test suite to **`88` passing tests** across `7` modules (`tests/test_security_and_hardening.py` adds 23 XML security, FastAPI hardening, edge-case, and CLI tests) while preserving **`0.0%` clean FPR** and reconciled `10/10` low-prevalence reporting. Latest 50-run benchmark latency: **`2.733 ms/case`** (`p95 2.830 ms/case`, `~366 cases/sec`).
+
 ## 0.4.0 — 2026-12-19
 
 Frontend-only enterprise UX & 3D studio overhaul (backend API unchanged):

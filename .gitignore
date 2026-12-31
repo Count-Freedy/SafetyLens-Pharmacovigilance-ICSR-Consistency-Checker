@@ -24,3 +24,5 @@ Thumbs.db
 # Frontend
 frontend/node_modules/
 frontend/dist/
+frontend/public/data/
+*.tsbuildinfo
