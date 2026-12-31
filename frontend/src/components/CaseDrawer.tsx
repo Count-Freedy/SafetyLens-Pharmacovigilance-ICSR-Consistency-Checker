@@ -16,7 +16,7 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 bg-black/65 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 modal-backdrop" onClick={onClose} />
       <aside
         className="relative w-full max-w-4xl h-full overflow-y-auto border-l border-[var(--border-subtle)] shadow-2xl p-6 animate-fade-in"
         style={{ background: "var(--bg-canvas)" }}
@@ -33,8 +33,8 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
                   </span>
                 </div>
                 <p className="text-xs text-[var(--text-muted)] mt-1">
-                  Completeness <strong className="text-cyan-400 font-mono">{(detail.readiness.completeness_score * 100).toFixed(0)}%</strong>
-                  {" · "}Consistency <strong className="text-emerald-400 font-mono">{detail.readiness.consistency_score}/100</strong>
+                  Completeness <strong className="text-accent-ember font-mono">{(detail.readiness.completeness_score * 100).toFixed(0)}%</strong>
+                  {" · "}Consistency <strong className="text-accent-emerald font-mono">{detail.readiness.consistency_score}/100</strong>
                   {" · "}Assessed <span className="font-mono">{detail.case.assessment_date || "—"}</span>
                 </p>
               </>
@@ -80,7 +80,7 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
 
             <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="glass-panel rounded-2xl p-4">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-400 mb-3">
+                <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-accent-ember mb-3">
                   <Layers className="w-3.5 h-3.5" /> Structured Database Fields
                 </div>
                 <dl className="grid grid-cols-[120px_1fr] gap-y-2 gap-x-2 text-xs">
@@ -125,7 +125,7 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
 
               <div className="space-y-4">
                 <div className="glass-panel rounded-2xl p-4">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-400 mb-2">
+                  <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-primary)] mb-2">
                     <FileText className="w-3.5 h-3.5" /> Written Case Narrative (v{detail.case.version})
                   </div>
                   <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -135,7 +135,7 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
 
                 {detail.case.source_documents.map((doc) => (
                   <div key={doc.doc_id} className="glass-panel rounded-2xl p-4">
-                    <div className="flex items-center justify-between text-[11px] text-amber-400 font-bold mb-1.5">
+                    <div className="flex items-center justify-between text-[11px] text-accent-amber font-bold mb-1.5">
                       <span>{doc.doc_id} · {doc.doc_type}</span>
                       <span className="font-mono text-[var(--text-muted)]">{doc.date} · p.{doc.page}</span>
                     </div>
@@ -144,8 +144,8 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
                 ))}
 
                 {detail.case.follow_ups.map((fu) => (
-                  <div key={fu.followup_id} className="glass-panel rounded-2xl p-4 border-purple-500/30">
-                    <div className="flex items-center justify-between text-[11px] text-purple-400 font-bold mb-1.5">
+                  <div key={fu.followup_id} className="glass-panel rounded-2xl p-4 border-orange-500/30">
+                    <div className="flex items-center justify-between text-[11px] text-accent-ember font-bold mb-1.5">
                       <span className="flex items-center gap-1.5">
                         <MessageSquare className="w-3.5 h-3.5" /> Follow-up {fu.followup_id}
                       </span>
@@ -162,7 +162,7 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
                 <ShieldAlert className="w-3.5 h-3.5" /> Findings for {detail.case.case_id} ({detail.findings.length})
               </div>
               {detail.findings.length === 0 ? (
-                <div className="glass-panel rounded-2xl p-6 text-center text-sm text-emerald-400 font-semibold">
+                <div className="glass-panel rounded-2xl p-6 text-center text-sm text-accent-emerald font-semibold">
                   Zero discrepancies detected — consistent across all 15 checks.
                 </div>
               ) : (
@@ -184,7 +184,7 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
                         <p><strong className="text-[var(--text-muted)]">2. Why:</strong> {f.why_flagged}</p>
                         <p><strong className="text-[var(--text-muted)]">3. Evidence:</strong> <HighlightedEvidence text={f.where_evidence_is} /></p>
                         <p><strong className="text-[var(--text-muted)]">4. Uncertain:</strong> {f.what_remains_uncertain}</p>
-                        <p className="text-cyan-400 font-semibold"><strong>5. Review:</strong> {f.what_needs_review}</p>
+                        <p className="text-accent-ember font-semibold"><strong>5. Review:</strong> {f.what_needs_review}</p>
                         <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-subtle)]">
                           {(["confirmed", "dismissed", "needs_followup"] as FeedbackDecision[]).map((dec) => (
                             <button
@@ -197,7 +197,7 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
                                     : dec === "dismissed"
                                       ? "bg-rose-600 border-rose-400 text-white"
                                       : "bg-amber-500 border-amber-300 text-slate-950"
-                                  : "bg-[var(--surface-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-cyan-400/50"
+                                  : "bg-[var(--surface-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
                               }`}
                             >
                               {dec === "confirmed" ? "Confirm" : dec === "dismissed" ? "Dismiss" : "Needs Follow-Up"}

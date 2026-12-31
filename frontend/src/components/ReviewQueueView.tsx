@@ -149,11 +149,11 @@ export function ReviewQueueView({
     const cur = f.feedback?.decision;
     const draft = notesDraft[f.finding_hash] ?? f.feedback?.reviewer_note ?? "";
     const steps = [
-      { n: 1, label: "What was found", hint: "The exact field or statement that needs attention.", text: f.what_was_found, accent: "border-cyan-500/40" },
-      { n: 2, label: "Why it was flagged", hint: "Why standard format checks missed this issue.", text: f.why_flagged, accent: "border-indigo-500/40" },
-      { n: 3, label: "Where the evidence is", hint: "Exact document, version, page, and quoted line.", text: f.where_evidence_is, accent: "border-amber-500/40", evidence: true },
-      { n: 4, label: "What remains uncertain", hint: "Alternative explanations — source text is evidence, not automatic truth.", text: f.what_remains_uncertain, accent: "border-purple-500/40" },
-      { n: 5, label: "Question for the reviewer", hint: "Decision prompt — SafetyLens never auto-edits case data.", text: f.what_needs_review, accent: "border-emerald-500/50", highlight: true },
+      { n: 1, label: "What was found", hint: "The exact field or statement that needs attention.", text: f.what_was_found, accent: "border-l-orange-500" },
+      { n: 2, label: "Why it was flagged", hint: "Why standard format checks missed this issue.", text: f.why_flagged, accent: "border-l-zinc-500" },
+      { n: 3, label: "Where the evidence is", hint: "Exact document, version, page, and quoted line.", text: f.where_evidence_is, accent: "border-l-amber-500", evidence: true },
+      { n: 4, label: "What remains uncertain", hint: "Alternative explanations — source text is evidence, not automatic truth.", text: f.what_remains_uncertain, accent: "border-l-rose-500" },
+      { n: 5, label: "Question for the reviewer", hint: "Decision prompt — SafetyLens never auto-edits case data.", text: f.what_needs_review, accent: "border-l-emerald-500", highlight: true },
     ];
 
     return (
@@ -166,7 +166,7 @@ export function ReviewQueueView({
               <div className="flex flex-wrap items-center gap-2">
                 <SeverityBadge severity={f.severity} />
                 <StatusBadge status={f.readiness_status} showTip />
-                <span className="font-mono text-xs font-bold text-cyan-400">{f.check_id}</span>
+                <span className="font-mono text-xs font-bold text-accent-ember">{f.check_id}</span>
                 {meta && <InfoTip title={`${meta.id} · ${meta.title}`} body={`${meta.plainEnglish} (E2B: ${meta.e2b})`} />}
               </div>
               <h3 className="text-base font-extrabold text-[var(--text-primary)] mt-1">
@@ -183,7 +183,7 @@ export function ReviewQueueView({
           </div>
           <button
             onClick={() => onOpenCase(f.case_id)}
-            className="px-3.5 py-2 rounded-xl bg-cyan-500/12 hover:bg-cyan-500/22 border border-cyan-500/35 text-xs font-bold text-cyan-400 flex items-center gap-1.5 cursor-pointer transition"
+            className="px-3.5 py-2 rounded-full bg-ember-soft hover:opacity-90 border text-xs font-bold text-accent-ember flex items-center gap-1.5 cursor-pointer transition"
           >
             <Eye className="w-3.5 h-3.5" /> Inspect Full Case
           </button>
@@ -197,7 +197,7 @@ export function ReviewQueueView({
               className={`rounded-xl border-l-[3px] ${st.accent} bg-[var(--surface-inset)] border border-[var(--border-subtle)] px-4 py-2.5 text-xs leading-relaxed`}
             >
               <div className="flex items-center gap-1.5 font-bold text-[11px] uppercase tracking-wider text-[var(--text-muted)] mb-1">
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-cyan-500/15 text-cyan-400 font-mono text-[10px]">
+                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-ember-soft text-accent-ember font-mono text-[10px]">
                   {st.n}
                 </span>
                 <span>{st.label}</span>
@@ -221,8 +221,8 @@ export function ReviewQueueView({
                     onClick={() => setTagFilter((prev) => (prev === t ? "" : t))}
                     className={`px-2.5 py-1 rounded-full border text-[11px] font-semibold transition cursor-pointer ${
                       tagFilter === t
-                        ? "bg-sky-500 text-slate-950 border-sky-400"
-                        : "bg-[var(--surface-inset)] border-[var(--border-subtle)] text-sky-400 hover:border-sky-400/50"
+                        ? "btn-ember border-transparent"
+                        : "bg-[var(--surface-inset)] border-[var(--border-subtle)] text-accent-ember hover:border-[var(--border-strong)]"
                     }`}
                   >
                     {tm?.label || t}
@@ -235,7 +235,7 @@ export function ReviewQueueView({
               <button
                 key={rid}
                 onClick={() => onOpenCase(rid)}
-                className="px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/35 text-[11px] font-mono font-semibold text-purple-400 hover:bg-purple-500/25 cursor-pointer"
+                className="px-2.5 py-1 rounded-full bg-amber-500/12 border border-amber-500/35 text-[11px] font-mono font-semibold text-accent-amber hover:bg-amber-500/22 cursor-pointer"
               >
                 ↗ Related: {rid}
               </button>
@@ -252,7 +252,7 @@ export function ReviewQueueView({
             value={draft}
             onChange={(e) => setNotesDraft((prev) => ({ ...prev, [f.finding_hash]: e.target.value }))}
             placeholder="Optional reviewer note (e.g., 'Confirmed typo on page 2 letter' or 'Valid titration')…"
-            className="w-full px-3.5 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-cyan-500/50 outline-none text-xs text-[var(--text-primary)]"
+            className="w-full px-3.5 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none text-xs text-[var(--text-primary)]"
           />
           <div className="flex flex-wrap items-center gap-2">
             {(
@@ -271,7 +271,7 @@ export function ReviewQueueView({
                   className={`px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
                     isSelected
                       ? btn.active
-                      : "bg-[var(--surface-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-cyan-400/50"
+                      : "bg-[var(--surface-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -283,7 +283,7 @@ export function ReviewQueueView({
               );
             })}
             {cur && (
-              <span className="ml-auto text-[11px] font-medium text-emerald-400">
+              <span className="ml-auto text-[11px] font-medium text-accent-emerald">
                 ✓ Saved to server ({cur.replaceAll("_", " ")})
               </span>
             )}
@@ -307,12 +307,12 @@ export function ReviewQueueView({
               />
             </span>
             <span className="font-mono text-[var(--text-muted)]">
-              <strong className="text-cyan-400">{counts.reviewed}</strong> / {counts.total} reviewed
+              <strong className="text-accent-ember">{counts.reviewed}</strong> / {counts.total} reviewed
             </span>
           </div>
           <div className="h-2.5 rounded-full bg-[var(--surface-inset)] overflow-hidden border border-[var(--border-subtle)]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-400 via-sky-500 to-emerald-400 transition-all duration-300"
+              className="h-full rounded-full bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-500 transition-all duration-300"
               style={{ width: `${counts.total ? (counts.reviewed / counts.total) * 100 : 0}%` }}
             />
           </div>
@@ -323,7 +323,7 @@ export function ReviewQueueView({
           <button
             onClick={() => setViewMode("split")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition ${
-              viewMode === "split" ? "bg-cyan-500 text-slate-950" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              viewMode === "split" ? "btn-ember" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Columns2 className="w-3.5 h-3.5" /> Split Inbox
@@ -331,7 +331,7 @@ export function ReviewQueueView({
           <button
             onClick={() => setViewMode("cards")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition ${
-              viewMode === "cards" ? "bg-cyan-500 text-slate-950" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              viewMode === "cards" ? "btn-ember" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             <LayoutList className="w-3.5 h-3.5" /> Cards
@@ -356,8 +356,8 @@ export function ReviewQueueView({
               onClick={() => setStateTab(t.id)}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer transition ${
                 stateTab === t.id
-                  ? "bg-indigo-500 text-white border-indigo-400"
-                  : "bg-[var(--surface-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-indigo-400/50"
+                  ? "btn-contrast border-transparent"
+                  : "bg-[var(--surface-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
               }`}
             >
               {t.label}
@@ -375,7 +375,7 @@ export function ReviewQueueView({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search case ID, drug name, symptom, quote, or rule…"
-              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-cyan-500/50 outline-none text-xs text-[var(--text-primary)]"
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none text-xs text-[var(--text-primary)]"
             />
           </div>
           <select
@@ -425,7 +425,7 @@ export function ReviewQueueView({
           {(search || sevFilter || chkFilter || tagFilter || stateTab !== "all") && (
             <button
               onClick={resetFilters}
-              className="px-3 py-2 rounded-xl border border-rose-500/35 bg-rose-500/10 text-rose-400 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+              className="px-3 py-2 rounded-xl border border-rose-500/35 bg-rose-500/10 text-accent-rose text-xs font-semibold flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" /> Reset
             </button>
@@ -451,7 +451,7 @@ export function ReviewQueueView({
                   onClick={() => setSelectedHash(f.finding_hash)}
                   className={`w-full text-left rounded-xl p-3 border transition cursor-pointer ${
                     selected
-                      ? "bg-cyan-500/12 border-cyan-500/45 shadow-md"
+                      ? "bg-ember-soft border shadow-md"
                       : "bg-transparent border-transparent hover:bg-[var(--surface-hover)]"
                   }`}
                 >
@@ -467,7 +467,7 @@ export function ReviewQueueView({
                   </div>
                   <div className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">{f.what_was_found}</div>
                   {dec && (
-                    <span className="inline-block mt-1.5 text-[10px] font-bold uppercase tracking-wide text-emerald-400">
+                    <span className="inline-block mt-1.5 text-[10px] font-bold uppercase tracking-wide text-accent-emerald">
                       ✓ {dec.replaceAll("_", " ")}
                     </span>
                   )}

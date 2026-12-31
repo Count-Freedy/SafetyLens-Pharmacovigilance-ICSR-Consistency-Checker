@@ -4,10 +4,10 @@ import { InfoTip } from "./InfoTip";
 
 export function SeverityBadge({ severity }: { severity: Severity }) {
   const styles: Record<Severity, string> = {
-    CRITICAL: "bg-rose-500/15 text-rose-400 border-rose-500/40",
-    HIGH: "bg-orange-500/15 text-orange-400 border-orange-500/40",
-    MEDIUM: "bg-amber-500/15 text-amber-400 border-amber-500/35",
-    LOW: "bg-emerald-500/15 text-emerald-400 border-emerald-500/35",
+    CRITICAL: "bg-rose-500/12 text-accent-rose border-rose-500/40",
+    HIGH: "bg-orange-500/12 text-accent-ember border-orange-500/40",
+    MEDIUM: "bg-amber-500/12 text-accent-amber border-amber-500/35",
+    LOW: "bg-emerald-500/12 text-accent-emerald border-emerald-500/35",
   };
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[10px] font-bold tracking-wider ${styles[severity]}`}>
@@ -20,9 +20,9 @@ export function StatusBadge({ status, showTip = false }: { status?: ReadinessSta
   if (!status) return null;
   const meta = STATUS_META[status];
   const styles: Record<ReadinessStatus, string> = {
-    HOLD_BEFORE_LOCK: "bg-rose-500/12 text-rose-400 border-rose-500/35",
-    REVIEW_RECOMMENDED: "bg-amber-500/12 text-amber-400 border-amber-500/35",
-    READY_TO_LOCK: "bg-emerald-500/12 text-emerald-400 border-emerald-500/35",
+    HOLD_BEFORE_LOCK: "bg-rose-500/12 text-accent-rose border-rose-500/35",
+    REVIEW_RECOMMENDED: "bg-amber-500/12 text-accent-amber border-amber-500/35",
+    READY_TO_LOCK: "bg-emerald-500/12 text-accent-emerald border-emerald-500/35",
   };
   return (
     <span className="inline-flex items-center gap-1">
@@ -61,7 +61,7 @@ export function RiskGauge({
   return (
     <div className={`relative ${box} flex items-center justify-center shrink-0`}>
       <svg className={`${box} -rotate-90`} viewBox="0 0 44 44">
-        <circle cx="22" cy="22" r={r} fill="none" stroke="rgba(148,163,184,0.2)" strokeWidth="3.5" />
+        <circle cx="22" cy="22" r={r} fill="none" stroke="var(--svg-track)" strokeWidth="3.5" />
         <circle
           cx="22"
           cy="22"
@@ -87,7 +87,7 @@ export function ConsistencyRing({ score, status }: { score: number; status: Read
   return (
     <div className="relative w-14 h-14 flex items-center justify-center shrink-0">
       <svg className="w-14 h-14 -rotate-90" viewBox="0 0 48 48">
-        <circle cx="24" cy="24" r={r} fill="none" stroke="rgba(148,163,184,0.18)" strokeWidth="4" />
+        <circle cx="24" cy="24" r={r} fill="none" stroke="var(--svg-track)" strokeWidth="4" />
         <circle
           cx="24"
           cy="24"
@@ -106,12 +106,12 @@ export function ConsistencyRing({ score, status }: { score: number; status: Read
 }
 
 const KIND_COLOR: Record<string, string> = {
-  start: "#0ea5e9",
-  onset: "#f97316",
-  stop: "#64748b",
+  start: "#f97316",
+  onset: "#f43f5e",
+  stop: "#71717a",
   end: "#10b981",
-  label: "#a855f7",
-  assessed: "#eab308",
+  label: "#d97706",
+  assessed: "#a1a1aa",
 };
 
 export function CaseTimeline({ points }: { points?: TimelinePoint[] }) {
@@ -129,12 +129,12 @@ export function CaseTimeline({ points }: { points?: TimelinePoint[] }) {
   return (
     <div className="rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] px-3 py-2">
       <svg viewBox={`0 0 ${w} 80`} className="w-full h-[80px]">
-        <line x1={pad} y1={40} x2={w - pad} y2={40} stroke="rgba(148,163,184,0.35)" strokeWidth="2.5" strokeLinecap="round" />
+        <line x1={pad} y1={40} x2={w - pad} y2={40} stroke="var(--svg-axis)" strokeWidth="2.5" strokeLinecap="round" />
         {points.map((pt, i) => {
           const x = pad + ((new Date(pt.date).getTime() - minT) / span) * (w - 2 * pad);
           stagger = Math.abs(x - lastX) < 84 ? (stagger + 1) % 2 : 0;
           lastX = x;
-          const col = KIND_COLOR[pt.kind] ?? "#0ea5e9";
+          const col = KIND_COLOR[pt.kind] ?? "#f97316";
           const yLbl = stagger === 0 ? 17 : 63;
           const yDt = stagger === 0 ? 28 : 74;
           return (
@@ -143,7 +143,7 @@ export function CaseTimeline({ points }: { points?: TimelinePoint[] }) {
               <text x={x} y={yLbl} textAnchor="middle" fill={col} fontSize="10" fontWeight="700">
                 {pt.label}
               </text>
-              <text x={x} y={yDt} textAnchor="middle" fill="#64748b" fontSize="9" fontFamily="monospace">
+              <text x={x} y={yDt} textAnchor="middle" fill="var(--svg-label-muted)" fontSize="9" fontFamily="monospace">
                 {pt.date}
               </text>
             </g>
@@ -162,7 +162,7 @@ export function HighlightedEvidence({ text }: { text: string }) {
         part.startsWith('"') && part.endsWith('"') ? (
           <mark
             key={idx}
-            className="bg-amber-400/20 text-amber-500 dark:text-amber-200 border border-amber-400/35 rounded-md px-1.5 py-0.5 font-mono text-[11px]"
+            className="bg-amber-400/20 text-accent-amber-soft border border-amber-500/40 rounded-md px-1.5 py-0.5 font-mono text-[11px]"
           >
             {part}
           </mark>

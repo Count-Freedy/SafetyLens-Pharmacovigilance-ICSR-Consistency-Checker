@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { Maximize2, Minimize2, Pause, Play, RotateCcw } from "lucide-react";
 import { CHECK_META, STATUS_META } from "../data/glossary";
+import { disposeScene, getCappedPixelRatio, prefersReducedMotion } from "../lib/threeUtils";
 import type { CaseReadiness, GraphLink } from "../types";
 
 interface Props {
@@ -13,7 +14,7 @@ interface Props {
 }
 
 const STATUS_COLORS: Record<string, number> = {
-  HOLD_BEFORE_LOCK: 0xef4444,
+  HOLD_BEFORE_LOCK: 0xf43f5e,
   REVIEW_RECOMMENDED: 0xf59e0b,
   READY_TO_LOCK: 0x10b981,
 };
@@ -44,7 +45,7 @@ function makeLabelSprite(text: string, color: string) {
 
 export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const [autoRotate, setAutoRotate] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(() => !prefersReducedMotion());
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [expanded, setExpanded] = useState(false);
   const [hovered, setHovered] = useState<{ item: CaseReadiness; x: number; y: number } | null>(null);
@@ -60,7 +61,7 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
   }, [statusFilter]);
 
   useEffect(() => {
-    if (controlsRef.current) controlsRef.current.autoRotate = autoRotate;
+    if (controlsRef.current) controlsRef.current.autoRotate = autoRotate && !prefersReducedMotion();
   }, [autoRotate]);
 
   useEffect(() => {
@@ -68,18 +69,19 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
     if (!container || !cases.length) return;
 
     const isDark = theme === "dark";
+    const reduced = prefersReducedMotion();
     const width = container.clientWidth || 720;
     const height = container.clientHeight || 440;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(isDark ? 0x050914 : 0xeef3fb, 0.026);
+    scene.fog = new THREE.FogExp2(isDark ? 0x09090b : 0xefece4, isDark ? 0.026 : 0.018);
 
     const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
     camera.position.set(10.6, 6.2, 12.2);
     cameraRef.current = camera;
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(getCappedPixelRatio());
     renderer.setSize(width, height);
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
@@ -87,8 +89,8 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.autoRotate = autoRotate;
-    controls.autoRotateSpeed = 0.55;
+    controls.autoRotate = autoRotate && !reduced;
+    controls.autoRotateSpeed = 0.52;
     controls.minDistance = 5;
     controls.maxDistance = 24;
     controls.addEventListener("start", () => {
@@ -97,11 +99,12 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
     });
     controlsRef.current = controls;
 
-    scene.add(new THREE.AmbientLight(isDark ? 0x94a3b8 : 0xffffff, isDark ? 0.95 : 1.35));
-    const keyLight = new THREE.DirectionalLight(0xe0f2fe, isDark ? 1.9 : 1.5);
+    // Warm tungsten + ember-orange lighting tuned for Obsidian Pro / Editorial Ivory
+    scene.add(new THREE.AmbientLight(isDark ? 0xd6d3d1 : 0xf5f2eb, isDark ? 0.95 : 1.15));
+    const keyLight = new THREE.DirectionalLight(isDark ? 0xfff7ed : 0xffffff, isDark ? 1.85 : 1.35);
     keyLight.position.set(8, 12, 10);
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0x38bdf8, isDark ? 20 : 6, 32);
+    const rimLight = new THREE.PointLight(isDark ? 0xf97316 : 0xc2410c, isDark ? 22 : 8, 34);
     rimLight.position.set(-8, 6, -6);
     scene.add(rimLight);
 
@@ -110,55 +113,53 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
     scene.add(
       new THREE.LineSegments(
         edges,
-        new THREE.LineBasicMaterial({ color: isDark ? 0x334155 : 0x94a3b8, transparent: true, opacity: isDark ? 0.5 : 0.45 })
+        new THREE.LineBasicMaterial({ color: isDark ? 0x3f3a34 : 0x78716c, transparent: true, opacity: isDark ? 0.6 : 0.35 })
       )
     );
 
-    const grid = new THREE.GridHelper(HALF * 2, 8, isDark ? 0x1e3a5f : 0x94a3b8, isDark ? 0x142033 : 0xcbd5e1);
+    const grid = new THREE.GridHelper(HALF * 2, 8, isDark ? 0x574c42 : 0x57534e, isDark ? 0x1f1d1a : 0xd6d0c4);
     grid.position.y = -HALF;
     scene.add(grid);
 
-    // Translucent danger zone: Complete (>= 0.80) yet Inconsistent (<= 60)
     const dangerSlab = new THREE.Mesh(
       new THREE.BoxGeometry(2.1, 4.9, 8.0),
-      new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: isDark ? 0.08 : 0.11, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: isDark ? 0.08 : 0.1, depthWrite: false })
     );
     dangerSlab.position.set(2.95, -1.55, 0);
     scene.add(dangerSlab);
     scene.add(
       new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(2.1, 4.9, 8.0)),
-        new THREE.LineBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.25 })
+        new THREE.LineBasicMaterial({ color: 0xe11d48, transparent: true, opacity: isDark ? 0.34 : 0.42 })
       ).translateX(2.95).translateY(-1.55)
     );
 
-    const lblX = makeLabelSprite("Completeness →", isDark ? "#38bdf8" : "#0284c7");
+    const lblX = makeLabelSprite("Completeness →", isDark ? "#fb923c" : "#c2410c");
     lblX.position.set(0, -HALF - 0.72, HALF + 0.65);
     scene.add(lblX);
-    const lblY = makeLabelSprite("Consistency ↑", isDark ? "#34d399" : "#059669");
+    const lblY = makeLabelSprite("Consistency ↑", isDark ? "#34d399" : "#047857");
     lblY.position.set(-HALF - 1.15, 0, HALF);
     scene.add(lblY);
-    const lblZ = makeLabelSprite("Risk Depth", isDark ? "#fbbf24" : "#d97706");
+    const lblZ = makeLabelSprite("Risk Depth", isDark ? "#fbbf24" : "#b45309");
     lblZ.position.set(HALF + 0.85, -HALF - 0.72, 0);
     scene.add(lblZ);
-    const lblDanger = makeLabelSprite("Complete & Inconsistent", isDark ? "#fca5a5" : "#dc2626");
+    const lblDanger = makeLabelSprite("Complete & Inconsistent", isDark ? "#fda4af" : "#be123c");
     lblDanger.scale.set(2.8, 0.5, 1);
     lblDanger.position.set(2.95, -HALF + 0.45, HALF - 0.25);
     scene.add(lblDanger);
 
-    // Subtle particle field
-    const starPos = new Float32Array(180 * 3);
-    for (let i = 0; i < 180; i++) {
-      starPos[i * 3] = (Math.random() - 0.5) * 32;
-      starPos[i * 3 + 1] = (Math.random() - 0.5) * 20;
-      starPos[i * 3 + 2] = (Math.random() - 0.5) * 32;
+    const starPos = new Float32Array(130 * 3);
+    for (let i = 0; i < 130; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 30;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 18;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 30;
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
     scene.add(
       new THREE.Points(
         starGeo,
-        new THREE.PointsMaterial({ color: isDark ? 0x64748b : 0x94a3b8, size: 0.06, transparent: true, opacity: isDark ? 0.45 : 0.3 })
+        new THREE.PointsMaterial({ color: isDark ? 0xa8a29e : 0x57534e, size: 0.06, transparent: true, opacity: isDark ? 0.34 : 0.2 })
       )
     );
 
@@ -184,19 +185,19 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
       );
       nodePos.set(c.case_id, pos);
 
-      const color = STATUS_COLORS[c.status] ?? 0x38bdf8;
+      const color = STATUS_COLORS[c.status] ?? 0xf97316;
       const radius = 0.22 + (c.findings_count > 0 ? Math.min(0.24, c.findings_count * 0.055) : 0);
 
       const mat = new THREE.MeshStandardMaterial({
         color,
         emissive: color,
-        emissiveIntensity: c.status === "HOLD_BEFORE_LOCK" ? 0.65 : isDark ? 0.35 : 0.2,
-        roughness: 0.22,
-        metalness: 0.22,
+        emissiveIntensity: c.status === "HOLD_BEFORE_LOCK" ? (isDark ? 0.62 : 0.22) : isDark ? 0.34 : 0.12,
+        roughness: isDark ? 0.22 : 0.32,
+        metalness: isDark ? 0.26 : 0.12,
         transparent: true,
         opacity: 1,
       });
-      const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 32, 32), mat);
+      const sphere = new THREE.Mesh(new THREE.SphereGeometry(radius, 28, 28), mat);
       sphere.position.copy(pos);
       sphere.userData = { caseItem: c, baseY: pos.y, phase: Math.random() * Math.PI * 2 };
       scene.add(sphere);
@@ -209,14 +210,14 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
       scene.add(
         new THREE.Line(
           dropGeo,
-          new THREE.LineBasicMaterial({ color, transparent: true, opacity: isDark ? 0.16 : 0.22 })
+          new THREE.LineBasicMaterial({ color, transparent: true, opacity: isDark ? 0.18 : 0.28 })
         )
       );
 
       if (c.status === "HOLD_BEFORE_LOCK") {
         const ring = new THREE.Mesh(
-          new THREE.RingGeometry(radius + 0.1, radius + 0.17, 36),
-          new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
+          new THREE.RingGeometry(radius + 0.1, radius + 0.17, 32),
+          new THREE.MeshBasicMaterial({ color: 0xf43f5e, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
         );
         ring.position.copy(pos);
         scene.add(ring);
@@ -224,7 +225,6 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
       }
     });
 
-    // Curved bezier links + animated traveling photon pulses!
     const pulses: { mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; speed: number; offset: number }[] = [];
     links.forEach((lnk, i) => {
       const p1 = nodePos.get(lnk.source);
@@ -233,17 +233,19 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
       const mid = p1.clone().add(p2).multiplyScalar(0.5);
       mid.y += 1.1;
       const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2);
-      const arcColor = lnk.check_id === "C14" ? 0xc084fc : lnk.check_id === "C10" ? 0x38bdf8 : 0xfbbf24;
+      const arcColor =
+        lnk.check_id === "C14"
+          ? isDark ? 0xf97316 : 0xc2410c
+          : lnk.check_id === "C10"
+            ? isDark ? 0xd4d4d8 : 0x44403c
+            : isDark ? 0xfbbf24 : 0xb45309;
       scene.add(
         new THREE.Line(
-          new THREE.BufferGeometry().setFromPoints(curve.getPoints(36)),
-          new THREE.LineBasicMaterial({ color: arcColor, transparent: true, opacity: 0.72 })
+          new THREE.BufferGeometry().setFromPoints(curve.getPoints(32)),
+          new THREE.LineBasicMaterial({ color: arcColor, transparent: true, opacity: isDark ? 0.72 : 0.82 })
         )
       );
-      const pulse = new THREE.Mesh(
-        new THREE.SphereGeometry(0.085, 16, 16),
-        new THREE.MeshBasicMaterial({ color: arcColor })
-      );
+      const pulse = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), new THREE.MeshBasicMaterial({ color: arcColor }));
       scene.add(pulse);
       pulses.push({ mesh: pulse, curve, speed: 0.24 + (i % 3) * 0.08, offset: i * 0.37 });
     });
@@ -297,11 +299,11 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
 
     const clock = new THREE.Clock();
     let rafId = 0;
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+    let isVisible = true;
+    let isInView = true;
+    let disposed = false;
 
-      // Smooth preset camera transitions
+    const renderFrame = (t: number) => {
       if (goalPosRef.current && goalTargetRef.current) {
         camera.position.lerp(goalPosRef.current, 0.08);
         controls.target.lerp(goalTargetRef.current, 0.08);
@@ -314,40 +316,76 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
       const activeFilter = filterRef.current;
       pickable.forEach((m) => {
         const item = m.userData.caseItem as CaseReadiness;
-        m.position.y = m.userData.baseY + Math.sin(t * 1.4 + m.userData.phase) * 0.055;
+        if (!reduced) {
+          m.position.y = m.userData.baseY + Math.sin(t * 1.4 + m.userData.phase) * 0.055;
+        }
         const match = activeFilter === "ALL" || item.status === activeFilter;
-        const mat = m.material as THREE.MeshStandardMaterial;
-        mat.opacity = match ? 1 : 0.14;
+        (m.material as THREE.MeshStandardMaterial).opacity = match ? 1 : 0.14;
       });
 
       glowRings.forEach(({ ring, parent }, i) => {
         ring.position.copy(parent.position);
         ring.lookAt(camera.position);
-        const match = activeFilter === "ALL" || activeFilter === "HOLD_BEFORE_LOCK";
-        ring.visible = match;
-        ring.scale.setScalar(1 + 0.25 * Math.sin(t * 2.8 + i));
-        (ring.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.8 + i));
+        ring.visible = activeFilter === "ALL" || activeFilter === "HOLD_BEFORE_LOCK";
+        if (!reduced) {
+          ring.scale.setScalar(1 + 0.25 * Math.sin(t * 2.8 + i));
+          (ring.material as THREE.MeshBasicMaterial).opacity = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.8 + i));
+        }
       });
 
       pulses.forEach(({ mesh, curve, speed, offset }) => {
-        const u = (t * speed + offset) % 1;
+        const u = reduced ? offset % 1 : (t * speed + offset) % 1;
         mesh.position.copy(curve.getPoint(u));
       });
 
       controls.update();
       renderer.render(scene, camera);
     };
-    animate();
+
+    const animate = () => {
+      if (disposed || !isVisible || !isInView) {
+        rafId = 0;
+        return;
+      }
+      rafId = requestAnimationFrame(animate);
+      renderFrame(clock.getElapsedTime());
+    };
+
+    const ensureLoop = () => {
+      if (!disposed && isVisible && isInView && !rafId) animate();
+    };
+
+    const onVisibility = () => {
+      isVisible = !document.hidden;
+      ensureLoop();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        isInView = entries[0]?.isIntersecting ?? true;
+        ensureLoop();
+      },
+      { threshold: 0.05 }
+    );
+    io.observe(container);
+
+    renderFrame(0);
+    ensureLoop();
 
     return () => {
+      disposed = true;
       cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibility);
+      io.disconnect();
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener("mousemove", handleMove);
       renderer.domElement.removeEventListener("click", handleClick);
       controls.dispose();
+      disposeScene(scene);
       renderer.dispose();
     };
-  }, [cases, links, theme, onSelectCase]);
+  }, [cases, links, theme, onSelectCase, autoRotate]);
 
   const flyTo = (presetKey: string) => {
     const p = PRESETS[presetKey];
@@ -361,16 +399,16 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
     <div
       className={`relative w-full rounded-2xl overflow-hidden border border-[var(--border-subtle)] transition-all ${
         expanded ? "h-[640px]" : "h-[450px]"
-      } ${theme === "dark" ? "bg-[#050914]" : "bg-[#eef3fb]"}`}
+      }`}
+      style={{ background: "var(--bg-canvas-3d)" }}
     >
       <div ref={mountRef} className="w-full h-full" />
 
-      {/* Interactive status filter pills */}
       <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 text-[11px]">
         {[
-          { key: "ALL", label: "All Cases", dot: "bg-sky-400" },
+          { key: "ALL", label: "All Cases", dot: "bg-orange-500" },
           { key: "HOLD_BEFORE_LOCK", label: "Hold", dot: "bg-rose-500" },
-          { key: "REVIEW_RECOMMENDED", label: "Review", dot: "bg-amber-400" },
+          { key: "REVIEW_RECOMMENDED", label: "Review", dot: "bg-amber-500" },
           { key: "READY_TO_LOCK", label: "Ready", dot: "bg-emerald-500" },
         ].map((item) => (
           <button
@@ -378,83 +416,64 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
             onClick={() => setStatusFilter(item.key)}
             className={`px-2.5 py-1 rounded-full border backdrop-blur-md flex items-center gap-1.5 font-semibold transition cursor-pointer ${
               statusFilter === item.key
-                ? "bg-cyan-500 text-slate-950 border-cyan-400 shadow-lg shadow-cyan-500/20"
-                : theme === "dark"
-                  ? "bg-slate-900/75 border-slate-700/70 text-slate-200 hover:border-cyan-400/50"
-                  : "bg-white/85 border-slate-300 text-slate-700 hover:border-cyan-500"
+                ? "btn-ember border-transparent shadow-md"
+                : "border-[var(--border-subtle)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
             }`}
+            style={statusFilter === item.key ? undefined : { background: "var(--surface-overlay)" }}
           >
-            <span className={`w-2 h-2 rounded-full ${statusFilter === item.key ? "bg-slate-950" : item.dot}`} />
+            <span className={`w-2 h-2 rounded-full ${statusFilter === item.key ? "bg-current opacity-80" : item.dot}`} />
             {item.label}
           </button>
         ))}
       </div>
 
-      {/* Camera presets & controls */}
       <div className="absolute top-3 right-3 flex flex-wrap items-center gap-1.5">
         {Object.entries(PRESETS).map(([k, p]) => (
           <button
             key={k}
             onClick={() => flyTo(k)}
-            className={`hidden sm:inline-flex px-2 py-1 rounded-lg border text-[10px] font-semibold backdrop-blur-md cursor-pointer transition ${
-              theme === "dark"
-                ? "bg-slate-900/80 border-slate-700/70 text-slate-300 hover:text-white hover:border-cyan-400/50"
-                : "bg-white/85 border-slate-300 text-slate-700 hover:border-cyan-500"
-            }`}
+            className="hidden sm:inline-flex px-2.5 py-1 rounded-full border border-[var(--border-subtle)] text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] backdrop-blur-md cursor-pointer transition"
+            style={{ background: "var(--surface-overlay)" }}
           >
             {p.label}
           </button>
         ))}
         <button
           onClick={() => setAutoRotate((v) => !v)}
-          className={`px-2 py-1 rounded-lg border text-[11px] font-semibold backdrop-blur-md flex items-center gap-1 cursor-pointer ${
-            theme === "dark"
-              ? "bg-slate-900/80 border-slate-700/70 text-slate-200 hover:bg-slate-800"
-              : "bg-white/85 border-slate-300 text-slate-700"
-          }`}
+          className="px-2 py-1 rounded-full border border-[var(--border-subtle)] text-[11px] font-semibold text-[var(--text-primary)] backdrop-blur-md flex items-center gap-1 cursor-pointer"
+          style={{ background: "var(--surface-overlay)" }}
           title="Toggle auto-orbit"
         >
           {autoRotate ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
         </button>
         <button
           onClick={() => flyTo("iso")}
-          className={`p-1.5 rounded-lg border backdrop-blur-md cursor-pointer ${
-            theme === "dark"
-              ? "bg-slate-900/80 border-slate-700/70 text-slate-200 hover:bg-slate-800"
-              : "bg-white/85 border-slate-300 text-slate-700"
-          }`}
+          className="p-1.5 rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] backdrop-blur-md cursor-pointer"
+          style={{ background: "var(--surface-overlay)" }}
           title="Reset camera"
         >
           <RotateCcw className="w-3.5 h-3.5" />
         </button>
         <button
           onClick={() => setExpanded((v) => !v)}
-          className={`p-1.5 rounded-lg border backdrop-blur-md cursor-pointer ${
-            theme === "dark"
-              ? "bg-slate-900/80 border-slate-700/70 text-slate-200 hover:bg-slate-800"
-              : "bg-white/85 border-slate-300 text-slate-700"
-          }`}
+          className="p-1.5 rounded-full border border-[var(--border-subtle)] text-[var(--text-primary)] backdrop-blur-md cursor-pointer"
+          style={{ background: "var(--surface-overlay)" }}
           title={expanded ? "Compact view" : "Expand 3D view"}
         >
           {expanded ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
         </button>
       </div>
 
-      {/* Bottom hint */}
       <div
-        className={`pointer-events-none absolute bottom-3 left-3 text-[11px] px-2.5 py-1 rounded-md border backdrop-blur-md ${
-          theme === "dark"
-            ? "bg-slate-900/75 border-slate-800 text-slate-400"
-            : "bg-white/85 border-slate-300 text-slate-600"
-        }`}
+        className="pointer-events-none absolute bottom-3 left-3 text-[11px] px-3 py-1 rounded-full border border-[var(--border-subtle)] text-[var(--text-muted)] backdrop-blur-md"
+        style={{ background: "var(--surface-overlay)" }}
       >
-        Drag to orbit · Scroll to zoom · Click any sphere to inspect evidence · Glowing pulses = cross-case links
+        Drag to orbit · Scroll to zoom · Click any sphere to inspect evidence
       </div>
 
-      {/* Hover Tooltip */}
       {hovered && (
         <div
-          className="pointer-events-none absolute z-20 px-3.5 py-2.5 rounded-xl border border-cyan-500/45 shadow-2xl text-xs min-w-[230px]"
+          className="pointer-events-none absolute z-20 px-3.5 py-2.5 rounded-xl border border-[var(--border-strong)] shadow-2xl text-xs min-w-[230px]"
           style={{
             background: "var(--tip-bg)",
             color: "var(--text-primary)",
@@ -467,10 +486,10 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
             <span
               className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
                 hovered.item.status === "HOLD_BEFORE_LOCK"
-                  ? "bg-rose-500/20 text-rose-400"
+                  ? "bg-rose-500/15 text-accent-rose"
                   : hovered.item.status === "REVIEW_RECOMMENDED"
-                    ? "bg-amber-500/20 text-amber-400"
-                    : "bg-emerald-500/20 text-emerald-400"
+                    ? "bg-amber-500/15 text-accent-amber"
+                    : "bg-emerald-500/15 text-accent-emerald"
               }`}
             >
               {STATUS_META[hovered.item.status].label}
@@ -487,7 +506,7 @@ export function RiskUniverse3D({ cases, links, theme, onSelectCase }: Props) {
           {hovered.item.triggered_checks.length > 0 && (
             <div className="mt-2 pt-1.5 border-t border-[var(--border-subtle)] space-y-0.5">
               {hovered.item.triggered_checks.map((cid) => (
-                <div key={cid} className="text-[10px] text-cyan-400 font-medium">
+                <div key={cid} className="text-[10px] text-accent-ember font-medium">
                   • {cid}: {CHECK_META[cid]?.shortTitle || cid}
                 </div>
               ))}

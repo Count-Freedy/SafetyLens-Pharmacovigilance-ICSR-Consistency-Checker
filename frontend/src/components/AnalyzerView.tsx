@@ -23,53 +23,9 @@ export function AnalyzerView({ theme }: Props) {
   const runFormCheck = async (data = form) => {
     setBusy(true);
     setError(null);
-    const payload = {
-      case_id: data.case_id,
-      version: 1,
-      jurisdiction: "EU",
-      assessment_date: "2026-06-15",
-      patient: { age: 48, sex: "female", medical_history: [] },
-      suspect_product: {
-        name: data.product,
-        strength: data.strength,
-        dose_per_intake: data.dose_per_intake,
-        frequency_text: data.frequency_text,
-        daily_dose: data.daily_dose,
-        indication: data.indication,
-        start_date: data.start_date,
-        end_date: null,
-      },
-      concomitant_products: [],
-      events: [
-        {
-          coded_term: data.event,
-          onset_date: data.onset_date,
-          end_date: null,
-          seriousness_hospitalisation: data.hosp_flag,
-          outcome: data.outcome,
-          dechallenge: "unknown",
-          causality: "possible",
-          causality_rationale: "",
-          listedness: "unknown",
-          label_version: null,
-          listedness_basis: "",
-        },
-      ],
-      narrative: data.narrative,
-      source_documents: [
-        {
-          doc_id: "LIVE-DOC-01",
-          doc_type: "source document",
-          date: "2026-06-10",
-          page: 1,
-          text: data.source_text,
-        },
-      ],
-      follow_ups: [],
-    };
     try {
-      const res = await api.analyzeText(`${data.case_id}.json`, JSON.stringify(payload, null, 2));
-      setResult(res);
+      const resp = await api.analyzePreviewForm(data);
+      setResult(resp.result);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Analysis failed");
       setResult(null);
@@ -126,7 +82,7 @@ export function AnalyzerView({ theme }: Props) {
       <div className="glass-panel rounded-3xl p-6 flex flex-col md:flex-row items-center gap-6">
         <MiniRiskBeacon3D status={result ? result.readiness.status : "IDLE"} theme={theme} />
         <div className="flex-1 text-center md:text-left">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+          <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-accent-ember">
             Real-Time Pre-Lock Sandbox
           </div>
           <h2 className="text-xl font-extrabold text-[var(--text-primary)] mt-0.5">
@@ -136,10 +92,10 @@ export function AnalyzerView({ theme }: Props) {
                 <span
                   className={
                     result.readiness.status === "HOLD_BEFORE_LOCK"
-                      ? "text-rose-400"
+                      ? "text-accent-rose"
                       : result.readiness.status === "REVIEW_RECOMMENDED"
-                        ? "text-amber-400"
-                        : "text-emerald-400"
+                        ? "text-accent-amber"
+                        : "text-accent-emerald"
                   }
                 >
                   {STATUS_META[result.readiness.status].label}
@@ -159,7 +115,7 @@ export function AnalyzerView({ theme }: Props) {
           <button
             onClick={() => setMode("builder")}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
-              mode === "builder" ? "bg-cyan-500 text-slate-950" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              mode === "builder" ? "btn-ember" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" /> Guided Form
@@ -167,7 +123,7 @@ export function AnalyzerView({ theme }: Props) {
           <button
             onClick={() => setMode("code")}
             className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition ${
-              mode === "code" ? "bg-cyan-500 text-slate-950" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              mode === "code" ? "btn-ember" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Code2 className="w-3.5 h-3.5" /> JSON / XML
@@ -194,7 +150,7 @@ export function AnalyzerView({ theme }: Props) {
                     setForm(p.data);
                     void runFormCheck(p.data);
                   }}
-                  className="text-left rounded-2xl p-3 bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-cyan-400/50 transition cursor-pointer"
+                  className="text-left rounded-2xl p-3 bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition cursor-pointer"
                 >
                   <div className="text-xs font-bold text-[var(--text-primary)]">{p.label}</div>
                   <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{p.desc}</div>
@@ -206,7 +162,7 @@ export function AnalyzerView({ theme }: Props) {
           {/* Editable Form */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-cyan-400">Structured Database Fields</div>
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-accent-ember">Structured Database Fields</div>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <label className="space-y-1">
                   <span className="text-[var(--text-muted)]">Suspect Drug</span>
@@ -289,7 +245,7 @@ export function AnalyzerView({ theme }: Props) {
                   type="checkbox"
                   checked={form.hosp_flag}
                   onChange={(e) => setForm({ ...form, hosp_flag: e.target.checked })}
-                  className="w-4 h-4 accent-cyan-500"
+                  className="w-4 h-4 accent-orange-500"
                 />
                 <span className="text-[var(--text-secondary)]">
                   Hospitalisation seriousness flag checked (<code>E.i.3.2c</code>)
@@ -298,7 +254,7 @@ export function AnalyzerView({ theme }: Props) {
             </div>
 
             <div className="space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-indigo-400">Free-Text Story &amp; Source</div>
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--text-primary)]">Free-Text Story &amp; Source</div>
               <label className="block space-y-1 text-xs">
                 <span className="text-[var(--text-muted)]">Case Narrative</span>
                 <textarea
@@ -322,7 +278,7 @@ export function AnalyzerView({ theme }: Props) {
             <button
               onClick={() => void runFormCheck()}
               disabled={busy}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-cyan-500/20 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-full btn-ember font-extrabold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Play className="w-4 h-4" /> {busy ? "Analyzing…" : "Run Pre-Lock Consistency Checks"}
             </button>
@@ -332,7 +288,7 @@ export function AnalyzerView({ theme }: Props) {
         <div className="glass-panel rounded-3xl p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5">
-              <FileCode2 className="w-4 h-4 text-cyan-400" /> Paste raw SafetyLens JSON or ICH E2B(R3) XML
+              <FileCode2 className="w-4 h-4 text-accent-ember" /> Paste raw SafetyLens JSON or ICH E2B(R3) XML
             </div>
             <div className="flex gap-2">
               <button
@@ -341,7 +297,7 @@ export function AnalyzerView({ theme }: Props) {
                   setFilename(s.filename);
                   setContent(s.content);
                 }}
-                className="px-3 py-1.5 rounded-xl bg-cyan-500/15 border border-cyan-500/35 text-xs font-semibold text-cyan-400 cursor-pointer"
+                className="px-3 py-1.5 rounded-full bg-ember-soft border text-xs font-semibold text-accent-ember cursor-pointer"
               >
                 Load Sample E2B(R3) XML
               </button>
@@ -351,7 +307,7 @@ export function AnalyzerView({ theme }: Props) {
                   setFilename(s.filename);
                   setContent(s.content);
                 }}
-                className="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs font-semibold text-emerald-400 cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-emerald-500/12 border border-emerald-500/35 text-xs font-semibold text-accent-emerald cursor-pointer"
               >
                 Load Clean JSON
               </button>
@@ -365,9 +321,9 @@ export function AnalyzerView({ theme }: Props) {
               const f = e.dataTransfer.files?.[0];
               if (f) void handleFile(f);
             }}
-            className="flex items-center justify-center gap-2 border border-dashed border-cyan-500/40 bg-cyan-500/5 hover:bg-cyan-500/10 rounded-2xl py-5 text-xs text-[var(--text-secondary)] cursor-pointer transition"
+            className="flex items-center justify-center gap-2 border border-dashed border-[var(--border-strong)] bg-ember-soft hover:opacity-95 rounded-2xl py-5 text-xs text-[var(--text-secondary)] cursor-pointer transition"
           >
-            <UploadCloud className="w-5 h-5 text-cyan-400" />
+            <UploadCloud className="w-5 h-5 text-accent-ember" />
             <span>Drop any <strong>.json</strong> or <strong>.xml</strong> ICSR file here, or click to browse</span>
             <input
               type="file"
@@ -384,7 +340,7 @@ export function AnalyzerView({ theme }: Props) {
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder='Paste ICH E2B(R3) XML or JSON case here, or click "Load Sample E2B(R3) XML".'
-            className="w-full h-56 rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-cyan-500/50 outline-none p-4 font-mono text-xs text-[var(--text-primary)] resize-y"
+            className="w-full h-56 rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none p-4 font-mono text-xs text-[var(--text-primary)] resize-y"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -396,7 +352,7 @@ export function AnalyzerView({ theme }: Props) {
             <button
               onClick={() => void runCodeCheck()}
               disabled={busy}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-white font-bold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-full btn-ember font-extrabold text-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
             >
               <Play className="w-4 h-4" /> {busy ? "Analyzing…" : "Run Pre-Lock Checks"}
             </button>
@@ -405,7 +361,7 @@ export function AnalyzerView({ theme }: Props) {
       )}
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-400">
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-accent-rose">
           {error}
         </div>
       )}
@@ -419,7 +375,7 @@ export function AnalyzerView({ theme }: Props) {
             </div>
             <button
               onClick={downloadResultJson}
-              className="px-3 py-1.5 rounded-lg bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-cyan-400/50 text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-full bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" /> Download Report JSON
             </button>
@@ -428,7 +384,7 @@ export function AnalyzerView({ theme }: Props) {
           <CaseTimeline points={result.timeline} />
 
           {result.findings.length === 0 ? (
-            <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-5 flex items-center gap-3 text-emerald-400 text-sm font-semibold">
+            <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/35 p-5 flex items-center gap-3 text-accent-emerald text-sm font-semibold">
               <CheckCircle2 className="w-5 h-5" />
               Clean pass — zero discrepancies detected across all active consistency checks.
             </div>
@@ -452,7 +408,7 @@ export function AnalyzerView({ theme }: Props) {
                   <p><strong className="text-[var(--text-muted)]">2. Why:</strong> {f.why_flagged}</p>
                   <p><strong className="text-[var(--text-muted)]">3. Evidence:</strong> <HighlightedEvidence text={f.where_evidence_is} /></p>
                   <p><strong className="text-[var(--text-muted)]">4. Uncertain:</strong> {f.what_remains_uncertain}</p>
-                  <p className="text-cyan-400 font-semibold"><strong>5. Review:</strong> {f.what_needs_review}</p>
+                  <p className="text-accent-ember font-semibold"><strong>5. Review:</strong> {f.what_needs_review}</p>
                 </div>
               ))}
             </div>

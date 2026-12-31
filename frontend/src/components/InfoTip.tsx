@@ -41,7 +41,7 @@ export function InfoTip({ title, body, size = "sm" }: Props) {
           e.stopPropagation();
           setOpen((v) => !v);
         }}
-        className={`inline-flex items-center justify-center rounded-full text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 transition cursor-pointer ${
+        className={`inline-flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-accent-ember hover:bg-orange-500/10 transition cursor-pointer ${
           size === "sm" ? "w-4 h-4" : "w-5 h-5"
         }`}
       >
@@ -51,9 +51,9 @@ export function InfoTip({ title, body, size = "sm" }: Props) {
         <span
           role="tooltip"
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[70] w-64 rounded-xl p-3 text-left text-[11px] leading-relaxed shadow-2xl border border-cyan-500/30 bg-[var(--tip-bg)] text-[var(--text-primary)] pointer-events-auto"
+          className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-[70] w-64 rounded-xl p-3 text-left text-[11px] leading-relaxed shadow-2xl border border-[var(--border-strong)] bg-[var(--tip-bg)] text-[var(--text-primary)] pointer-events-auto"
         >
-          {title && <span className="block font-bold text-cyan-400 mb-1">{title}</span>}
+          {title && <span className="block font-bold text-accent-ember mb-1">{title}</span>}
           <span className="block text-[var(--text-secondary)]">{body}</span>
         </span>
       )}

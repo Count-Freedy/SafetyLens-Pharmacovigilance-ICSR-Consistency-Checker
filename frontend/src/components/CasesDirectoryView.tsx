@@ -53,9 +53,9 @@ export function CasesDirectoryView({ cases, onOpenCase }: Props) {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           { label: "Total Cases", val: cases.length, color: "text-[var(--text-primary)]", tip: "Every ICSR loaded from data/cases/ and analyzed read-only." },
-          { label: "Well Documented (≥0.8)", val: stats.wellDoc, color: "text-cyan-400", tip: METRIC_META.completeness.tip },
-          { label: "Hold / Review", val: `${stats.hold} / ${stats.rev}`, color: "text-amber-400", tip: "Cases needing human check before locking and submitting." },
-          { label: "Ready to Lock", val: stats.ready, color: "text-emerald-400", tip: "Zero consistency issues found across all 15 checks." },
+          { label: "Well Documented (≥0.8)", val: stats.wellDoc, color: "text-accent-ember", tip: METRIC_META.completeness.tip },
+          { label: "Hold / Review", val: `${stats.hold} / ${stats.rev}`, color: "text-accent-amber", tip: "Cases needing human check before locking and submitting." },
+          { label: "Ready to Lock", val: stats.ready, color: "text-accent-emerald", tip: "Zero consistency issues found across all 15 checks." },
         ].map((s) => (
           <div key={s.label} className="glass-panel rounded-2xl p-4">
             <div className="text-[11px] text-[var(--text-muted)] font-medium flex items-center gap-1.5">
@@ -74,7 +74,7 @@ export function CasesDirectoryView({ cases, onOpenCase }: Props) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search Case ID, product, reaction, or rule…"
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-cyan-500/50 outline-none text-xs text-[var(--text-primary)]"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none text-xs text-[var(--text-primary)]"
           />
         </div>
         <select
@@ -110,14 +110,14 @@ export function CasesDirectoryView({ cases, onOpenCase }: Props) {
         <div className="flex items-center gap-1 bg-[var(--surface-inset)] p-1 rounded-xl border border-[var(--border-subtle)]">
           <button
             onClick={() => setView("grid")}
-            className={`p-1.5 rounded-lg cursor-pointer ${view === "grid" ? "bg-cyan-500 text-slate-950" : "text-[var(--text-muted)]"}`}
+            className={`p-1.5 rounded-lg cursor-pointer ${view === "grid" ? "btn-ember" : "text-[var(--text-muted)]"}`}
             title="Portfolio cards"
           >
             <LayoutGrid className="w-4 h-4" />
           </button>
           <button
             onClick={() => setView("table")}
-            className={`p-1.5 rounded-lg cursor-pointer ${view === "table" ? "bg-cyan-500 text-slate-950" : "text-[var(--text-muted)]"}`}
+            className={`p-1.5 rounded-lg cursor-pointer ${view === "table" ? "btn-ember" : "text-[var(--text-muted)]"}`}
             title="Sortable table"
           >
             <Table2 className="w-4 h-4" />
@@ -169,13 +169,13 @@ export function CasesDirectoryView({ cases, onOpenCase }: Props) {
                 <div>
                   <div className="flex justify-between text-[11px] mb-1">
                     <span className="text-[var(--text-muted)]">Completeness</span>
-                    <span className="font-mono font-bold text-cyan-400">
+                    <span className="font-mono font-bold text-accent-ember">
                       {(c.readiness.completeness_score * 100).toFixed(0)}%
                     </span>
                   </div>
                   <div className="h-1.5 rounded-full bg-[var(--surface-inset)] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-500 to-cyan-300"
+                      className="h-full rounded-full bg-gradient-to-r from-orange-500 to-amber-400"
                       style={{ width: `${c.readiness.completeness_score * 100}%` }}
                     />
                   </div>
@@ -187,17 +187,17 @@ export function CasesDirectoryView({ cases, onOpenCase }: Props) {
                       c.readiness.triggered_checks.map((cid) => (
                         <span
                           key={cid}
-                          className="px-2 py-0.5 rounded-md bg-amber-500/12 border border-amber-500/30 text-[10px] font-mono font-bold text-amber-400"
+                          className="px-2 py-0.5 rounded-md bg-amber-500/12 border border-amber-500/35 text-[10px] font-mono font-bold text-accent-amber"
                           title={CHECK_META[cid]?.title}
                         >
                           {cid}
                         </span>
                       ))
                     ) : (
-                      <span className="text-[11px] text-emerald-400 font-semibold">✓ Clean</span>
+                      <span className="text-[11px] text-accent-emerald font-semibold">✓ Clean</span>
                     )}
                   </div>
-                  <span className="text-[11px] font-bold text-cyan-400 inline-flex items-center gap-1 shrink-0">
+                  <span className="text-[11px] font-bold text-accent-ember inline-flex items-center gap-1 shrink-0">
                     <Eye className="w-3.5 h-3.5" /> Inspect
                   </span>
                 </div>
@@ -235,15 +235,15 @@ export function CasesDirectoryView({ cases, onOpenCase }: Props) {
                   <td className="py-3 px-3"><StatusBadge status={c.readiness.status} /></td>
                   <td className="py-3 px-3 text-[var(--text-secondary)]">{c.product} · {c.event}</td>
                   <td className="py-3 px-3 font-mono text-[var(--text-muted)]">{c.jurisdiction}</td>
-                  <td className="py-3 px-3 font-mono text-cyan-400">{(c.readiness.completeness_score * 100).toFixed(0)}%</td>
-                  <td className="py-3 px-3 font-mono text-emerald-400">{c.readiness.consistency_score}/100</td>
-                  <td className="py-3 px-3 font-mono text-amber-400">
+                  <td className="py-3 px-3 font-mono text-accent-ember">{(c.readiness.completeness_score * 100).toFixed(0)}%</td>
+                  <td className="py-3 px-3 font-mono text-accent-emerald">{c.readiness.consistency_score}/100</td>
+                  <td className="py-3 px-3 font-mono text-accent-amber">
                     {c.readiness.triggered_checks.map((id) => `${id} (${CHECK_META[id]?.shortTitle})`).join(", ") || "—"}
                   </td>
                   <td className="py-3 px-3 text-right">
                     <button
                       onClick={() => onOpenCase(c.case_id)}
-                      className="px-2.5 py-1 rounded-lg bg-cyan-500/12 hover:bg-cyan-500/22 text-cyan-400 border border-cyan-500/30 font-semibold cursor-pointer"
+                      className="px-2.5 py-1 rounded-full bg-ember-soft hover:opacity-90 text-accent-ember border font-semibold cursor-pointer"
                     >
                       Inspect
                     </button>
