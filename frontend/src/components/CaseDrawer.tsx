@@ -1,7 +1,7 @@
 import { FileText, Layers, MessageSquare, Printer, ShieldAlert, X } from "lucide-react";
 import { CHECK_META } from "../data/glossary";
 import type { CaseDetailData, FeedbackDecision } from "../types";
-import { CaseTimeline, HighlightedEvidence, SeverityBadge, StatusBadge } from "./Badges";
+import { CaseTimeline, ChannelBadge, HighlightedEvidence, SeverityBadge, StatusBadge } from "./Badges";
 import { InfoTip } from "./InfoTip";
 
 interface Props {
@@ -16,9 +16,13 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      <div className="absolute inset-0 modal-backdrop" onClick={onClose} />
+      <div
+        className="absolute inset-0 transition-opacity duration-150"
+        style={{ background: "var(--surface-backdrop)" }}
+        onClick={onClose}
+      />
       <aside
-        className="relative w-full max-w-4xl h-full overflow-y-auto border-l border-[var(--border-subtle)] shadow-2xl p-6 animate-fade-in"
+        className="relative w-full max-w-4xl h-full overflow-y-auto border-l border-[var(--border-subtle)] shadow-2xl p-6"
         style={{ background: "var(--bg-canvas)" }}
       >
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--border-subtle)] sticky top-0 z-10 py-2" style={{ background: "var(--bg-canvas)" }}>
@@ -172,11 +176,12 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
                     return (
                       <div key={f.finding_hash} className="glass-panel rounded-2xl p-4 space-y-2 text-xs">
                         <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <SeverityBadge severity={f.severity} />
                             <span className="font-bold text-[var(--text-primary)]">
                               {f.check_id} · {CHECK_META[f.check_id]?.title || f.check_id}
                             </span>
+                            <ChannelBadge evidence={f.where_evidence_is} />
                           </div>
                           <span className="font-mono text-[var(--text-muted)]">Score {f.risk_score}/100</span>
                         </div>

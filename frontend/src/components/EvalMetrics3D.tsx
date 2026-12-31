@@ -10,6 +10,29 @@ interface Props {
   theme: "dark" | "light";
 }
 
+type PrismMode = "f2" | "tp" | "stress";
+
+// Real stress-test resilience/exposure index grounded in docs/EVALUATION.md:
+// C1 dropped in ocr_corruption (5 mq / 5O mg -> 0.55); C5 was previously affected by whitespace (0.85 hardened->0.88);
+// C3/C14 exercise paraphrases/UK-US swaps cleanly (0.94/0.96); remaining rules held 1.00 across channels.
+const STRESS_RESILIENCE: Record<string, { score: number; note: string }> = {
+  C1: { score: 0.52, note: "Sensitive to OCR swaps (5 mq / 5O mg missed in ICSR-101 ocr_corruption)." },
+  C2: { score: 0.92, note: "Sensitive to partial dates / DMY-MDY ambiguity (flagged explicitly)." },
+  C3: { score: 0.96, note: "Passed q12h / every 24h / TID frequency paraphrase channel (1.000 F1)." },
+  C4: { score: 0.78, note: "Depends on clean numeric/unit OCR tokens for Decimal multiplication." },
+  C5: { score: 0.88, note: "Hardened against double-space negation bypass (was 0.849 F1 -> 1.000)." },
+  C6: { score: 0.95, note: "Held 1.000 F1 across ALL CAPS, whitespace, and spelling swaps." },
+  C7: { score: 0.94, note: "Handles casing/whitespace cleanly; relies on product token match." },
+  C8: { score: 0.9, note: "Passed UK/US spelling swaps; limited by lexicon breadth." },
+  C9: { score: 0.91, note: "Held 1.000 F1 across stress channels; sensitive to narrative phrasing." },
+  C10: { score: 0.99, note: "Structured label-date & jurisdiction check — immune to prose noise." },
+  C11: { score: 0.84, note: "Cascades from C1/C4 dose parsing under severe OCR noise." },
+  C12: { score: 0.89, note: "Multi-fact follow-up extraction; sensitive to unusual paraphrases." },
+  C13: { score: 0.97, note: "Numeric age extraction; flags 54↔45 digit swaps cleanly." },
+  C14: { score: 0.96, note: "Passed Diarrhoea↔Diarrhea UK/US spelling channel cleanly." },
+  C15: { score: 0.9, note: "Lexicon-driven medical history traceability assertions." },
+};
+
 function makeTextSprite(text: string, color: string) {
   const c = document.createElement("canvas");
   c.width = 160;
@@ -28,8 +51,14 @@ function makeTextSprite(text: string, color: string) {
 
 export function EvalMetrics3D({ checks, theme }: Props) {
   const mountRef = useRef<HTMLDivElement | null>(null);
+  const [mode, setMode] = useState<PrismMode>("tp");
+  const modeRef = useRef<PrismMode>("tp");
   const [hovered, setHovered] = useState<{ row: CheckEvalRow; x: number; y: number } | null>(null);
   const [selected, setSelected] = useState<CheckEvalRow | null>(() => checks[0] || null);
+
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
 
   useEffect(() => {
     if (!selected && checks.length) setSelected(checks[0]);
@@ -43,6 +72,7 @@ export function EvalMetrics3D({ checks, theme }: Props) {
     const reduced = prefersReducedMotion();
     const width = container.clientWidth || 720;
     const height = container.clientHeight || 320;
+    const maxTP = Math.max(...checks.map((c) => c.TP), 1);
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(isDark ? 0x0b0a09 : 0xefece4, isDark ? 0.03 : 0.019);
@@ -59,7 +89,7 @@ export function EvalMetrics3D({ checks, theme }: Props) {
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.autoRotate = !reduced;
-    controls.autoRotateSpeed = 0.55;
+    controls.autoRotateSpeed = 0.5;
     controls.target.set(0, 1.3, 0);
     controls.minDistance = 6;
     controls.maxDistance = 19;
@@ -72,7 +102,6 @@ export function EvalMetrics3D({ checks, theme }: Props) {
     rim.position.set(-7, 5, -5);
     scene.add(rim);
 
-    // Floor grid + crisp vertical reference backdrop lines
     const grid = new THREE.GridHelper(12, 12, isDark ? 0x574c42 : 0x78716c, isDark ? 0x201d19 : 0xd6d0c4);
     scene.add(grid);
 
@@ -90,10 +119,14 @@ export function EvalMetrics3D({ checks, theme }: Props) {
     interface ColumnItem {
       group: THREE.Group;
       hitMesh: THREE.Mesh;
+      bodyGroup: THREE.Group;
+      cap: THREE.Mesh;
+      lbl: THREE.Sprite;
       coreMat: THREE.MeshBasicMaterial;
       edgeMat: THREE.LineBasicMaterial;
       row: CheckEvalRow;
       phase: number;
+      curScaleY: number;
     }
 
     const columns: ColumnItem[] = [];
@@ -101,22 +134,24 @@ export function EvalMetrics3D({ checks, theme }: Props) {
     const cols = 5;
     const spacingX = 1.92;
     const spacingZ = 2.02;
+    const baseH = 3.1;
 
     checks.forEach((row, idx) => {
       const col = idx % cols;
       const r = Math.floor(idx / cols);
       const x = (col - (cols - 1) / 2) * spacingX;
       const z = (r - 1) * spacingZ;
-      const h = Math.max(0.42, row.f2 * 3.1);
-      const coreColor = row.f2 >= 0.9 ? 0xf97316 : row.f2 >= 0.7 ? 0xf59e0b : 0xf43f5e;
       const shellR = 0.44 + Math.min(0.14, row.TP * 0.04);
 
       const group = new THREE.Group();
       group.position.set(x, 0, z);
       scene.add(group);
 
-      // Matte obsidian-glass (or alabaster-graphite glass) hexagonal shell column
-      const shellGeo = new THREE.CylinderGeometry(shellR, shellR * 1.06, h, 6);
+      // Scalable unit-height body group anchored at y=0
+      const bodyGroup = new THREE.Group();
+      group.add(bodyGroup);
+
+      const shellGeo = new THREE.CylinderGeometry(shellR, shellR * 1.06, baseH, 6);
       const shellMat = new THREE.MeshStandardMaterial({
         color: isDark ? 0x1a1816 : 0xdfd9cc,
         roughness: isDark ? 0.28 : 0.36,
@@ -125,46 +160,57 @@ export function EvalMetrics3D({ checks, theme }: Props) {
         opacity: isDark ? 0.84 : 0.78,
       });
       const shell = new THREE.Mesh(shellGeo, shellMat);
-      shell.position.y = h / 2;
+      shell.position.y = baseH / 2;
       shell.userData = { row };
-      group.add(shell);
+      bodyGroup.add(shell);
       pickable.push(shell);
 
-      // Glowing internal energy core
-      const coreGeo = new THREE.CylinderGeometry(shellR * 0.4, shellR * 0.4, h * 0.88, 6);
+      const coreGeo = new THREE.CylinderGeometry(shellR * 0.4, shellR * 0.4, baseH * 0.9, 6);
       const coreMat = new THREE.MeshBasicMaterial({
-        color: isDark ? coreColor : row.f2 >= 0.9 ? 0xc2410c : row.f2 >= 0.7 ? 0xb45309 : 0xbe123c,
+        color: isDark ? 0xf97316 : 0xc2410c,
         transparent: true,
         opacity: isDark ? 0.65 : 0.55,
       });
       const core = new THREE.Mesh(coreGeo, coreMat);
-      core.position.y = h / 2;
-      group.add(core);
+      core.position.y = baseH / 2;
+      bodyGroup.add(core);
 
-      // Crisp hexagonal edge wireframe
       const edgeMat = new THREE.LineBasicMaterial({
         color: isDark ? 0xf97316 : 0x57534e,
         transparent: true,
         opacity: isDark ? 0.42 : 0.45,
       });
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(shellGeo), edgeMat);
-      edges.position.y = h / 2;
-      group.add(edges);
+      edges.position.y = baseH / 2;
+      bodyGroup.add(edges);
 
-      // Luminous top cap ring
       const cap = new THREE.Mesh(
         new THREE.CylinderGeometry(shellR * 0.92, shellR * 0.92, 0.06, 6),
         new THREE.MeshBasicMaterial({ color: isDark ? 0xfb923c : 0xc2410c })
       );
-      cap.position.y = h + 0.04;
+      cap.position.y = baseH + 0.04;
       group.add(cap);
 
       const lbl = makeTextSprite(row.check_id, isDark ? "#fafafa" : "#141311");
-      lbl.position.y = h + 0.42;
+      lbl.position.y = baseH + 0.42;
       group.add(lbl);
 
-      columns.push({ group, hitMesh: shell, coreMat, edgeMat, row, phase: idx * 0.42 });
+      columns.push({ group, hitMesh: shell, bodyGroup, cap, lbl, coreMat, edgeMat, row, phase: idx * 0.42, curScaleY: 0.5 });
     });
+
+    const getTargetScaleAndColor = (row: CheckEvalRow, activeMode: PrismMode): { sy: number; color: number } => {
+      if (activeMode === "tp") {
+        const ratio = Math.max(0.28, row.TP / maxTP);
+        return { sy: ratio, color: row.TP >= 2 ? (isDark ? 0xf97316 : 0xc2410c) : (isDark ? 0xfbbf24 : 0xb45309) };
+      }
+      if (activeMode === "stress") {
+        const info = STRESS_RESILIENCE[row.check_id] ?? { score: 0.9, note: "" };
+        const color = info.score < 0.7 ? 0xf43f5e : info.score < 0.88 ? 0xf59e0b : (isDark ? 0x10b981 : 0x047857);
+        return { sy: Math.max(0.22, info.score), color };
+      }
+      const color = row.f2 >= 0.9 ? (isDark ? 0xf97316 : 0xc2410c) : row.f2 >= 0.7 ? 0xf59e0b : 0xf43f5e;
+      return { sy: Math.max(0.2, row.f2), color };
+    };
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -179,9 +225,7 @@ export function EvalMetrics3D({ checks, theme }: Props) {
       if (hits.length > 0) {
         const hitMesh = hits[0].object as THREE.Mesh;
         const found = columns.find((c) => c.hitMesh === hitMesh) || null;
-        if (activeCol && activeCol !== found) {
-          activeCol.edgeMat.opacity = isDark ? 0.42 : 0.45;
-        }
+        if (activeCol && activeCol !== found) activeCol.edgeMat.opacity = isDark ? 0.42 : 0.45;
         activeCol = found;
         if (activeCol) {
           activeCol.edgeMat.opacity = 1;
@@ -221,8 +265,18 @@ export function EvalMetrics3D({ checks, theme }: Props) {
     let disposed = false;
 
     const renderFrame = (t: number) => {
+      const curMode = modeRef.current;
       columns.forEach((c) => {
-        const targetY = activeCol === c ? 0.24 : 0;
+        const { sy, color } = getTargetScaleAndColor(c.row, curMode);
+        c.curScaleY += (sy - c.curScaleY) * (reduced ? 1 : 0.1);
+        c.bodyGroup.scale.y = c.curScaleY;
+        const hActual = baseH * c.curScaleY;
+        c.cap.position.y = hActual + 0.04;
+        c.lbl.position.y = hActual + 0.42;
+        c.coreMat.color.setHex(color);
+        (c.cap.material as THREE.MeshBasicMaterial).color.setHex(color);
+
+        const targetY = activeCol === c ? 0.22 : 0;
         c.group.position.y += (targetY - c.group.position.y) * 0.14;
         if (!reduced) {
           c.coreMat.opacity = (isDark ? 0.56 : 0.48) + 0.14 * Math.sin(t * 2.1 + c.phase);
@@ -277,8 +331,39 @@ export function EvalMetrics3D({ checks, theme }: Props) {
     };
   }, [checks, theme]);
 
+  const modeCaption =
+    mode === "tp"
+      ? "Height = Defects Caught (TP) in benchmark"
+      : mode === "stress"
+        ? "Height = Adversarial Stress Resilience (OCR exposes C1)"
+        : "Height = F2 Safety Score (recall weighted 2×)";
+
   return (
     <div className="space-y-3">
+      {/* 3-pill dynamic height toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-1 bg-[var(--surface-inset)] p-1 rounded-full border border-[var(--border-subtle)]">
+          {(
+            [
+              { id: "tp", label: "Defects Caught (TP)" },
+              { id: "stress", label: "Stress Impact" },
+              { id: "f2", label: "F2 Score" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setMode(tab.id)}
+              className={`px-3 py-1.5 rounded-full text-xs font-bold cursor-pointer transition ${
+                mode === tab.id ? "btn-ember" : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <span className="text-[11px] font-mono text-[var(--text-muted)]">{modeCaption}</span>
+      </div>
+
       <div
         className="relative w-full h-[320px] rounded-2xl overflow-hidden border border-[var(--border-subtle)]"
         style={{ background: "var(--bg-canvas-3d)" }}
@@ -288,11 +373,11 @@ export function EvalMetrics3D({ checks, theme }: Props) {
           className="pointer-events-none absolute top-3 left-3 text-[11px] font-mono font-semibold px-3 py-1 rounded-full border border-[var(--border-subtle)] text-accent-ember backdrop-blur-md"
           style={{ background: "var(--surface-overlay)" }}
         >
-          Hexagonal Column Height = F2 Score · Click any tower for details
+          Click any hexagonal column for breakdown · Drag to rotate
         </div>
         {hovered && (
           <div
-            className="pointer-events-none absolute z-20 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] shadow-2xl text-xs max-w-[240px]"
+            className="pointer-events-none absolute z-20 px-3.5 py-2 rounded-xl border border-[var(--border-strong)] shadow-2xl text-xs max-w-[260px]"
             style={{
               background: "var(--tip-bg)",
               color: "var(--text-primary)",
@@ -304,13 +389,14 @@ export function EvalMetrics3D({ checks, theme }: Props) {
               {hovered.row.check_id} · {CHECK_META[hovered.row.check_id]?.shortTitle}
             </div>
             <div className="font-mono text-[10px] text-[var(--text-muted)] mt-1">
-              F2 {hovered.row.f2.toFixed(2)} · TP {hovered.row.TP} · FP {hovered.row.FP} · FN {hovered.row.FN}
+              {mode === "stress"
+                ? STRESS_RESILIENCE[hovered.row.check_id]?.note
+                : `F2 ${hovered.row.f2.toFixed(2)} · TP ${hovered.row.TP} · FP ${hovered.row.FP} · FN ${hovered.row.FN}`}
             </div>
           </div>
         )}
       </div>
 
-      {/* Selected rule exact breakdown card */}
       {selected && (
         <div className="rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] p-4 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1 max-w-xl min-w-0">
@@ -323,10 +409,12 @@ export function EvalMetrics3D({ checks, theme }: Props) {
               </span>
             </div>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              {CHECK_META[selected.check_id]?.plainEnglish}
+              {mode === "stress"
+                ? STRESS_RESILIENCE[selected.check_id]?.note
+                : CHECK_META[selected.check_id]?.plainEnglish}
             </p>
           </div>
-          <div className="grid grid-cols-5 gap-3 text-center font-mono shrink-0">
+          <div className="grid grid-cols-5 gap-2.5 text-center font-mono shrink-0">
             {[
               { lbl: "TP", val: String(selected.TP), cls: "text-accent-emerald" },
               { lbl: "FP", val: String(selected.FP), cls: "text-accent-rose" },

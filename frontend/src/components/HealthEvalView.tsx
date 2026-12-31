@@ -9,10 +9,16 @@ import { InfoTip } from "./InfoTip";
 interface Props {
   ruleHealth: RuleHealthRow[];
   evalChecks: CheckEvalRow[];
+  metrics: {
+    precision: number;
+    recall: number;
+    f2: number;
+    cleanFpr: number;
+  };
   theme: "dark" | "light";
 }
 
-export function HealthEvalView({ ruleHealth, evalChecks, theme }: Props) {
+export function HealthEvalView({ ruleHealth, evalChecks, metrics, theme }: Props) {
   const [stress, setStress] = useState<StressTestData | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -45,17 +51,18 @@ export function HealthEvalView({ ruleHealth, evalChecks, theme }: Props) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           {[
-            { key: "precision", val: "Low False Alarms", color: "border-l-orange-500", desc: METRIC_META.precision.analogy, tip: METRIC_META.precision.tip },
-            { key: "recall", val: "No Missed Fires", color: "border-l-emerald-500", desc: METRIC_META.recall.analogy, tip: METRIC_META.recall.tip },
-            { key: "f2", val: "2× Safety Focus", color: "border-l-rose-500", desc: METRIC_META.f2.analogy, tip: METRIC_META.f2.tip },
-            { key: "clean_fpr", val: "False Alarm Rate", color: "border-l-amber-500", desc: "Percentage of healthy clean cases flagged by mistake.", tip: METRIC_META.clean_fpr.tip },
+            { key: "precision", num: metrics.precision.toFixed(3), val: "Low False Alarms", color: "border-l-orange-500", numColor: "text-accent-ember", desc: METRIC_META.precision.analogy, tip: METRIC_META.precision.tip },
+            { key: "recall", num: metrics.recall.toFixed(3), val: "No Missed Fires", color: "border-l-emerald-500", numColor: "text-accent-emerald", desc: METRIC_META.recall.analogy, tip: METRIC_META.recall.tip },
+            { key: "f2", num: metrics.f2.toFixed(3), val: "2× Safety Focus", color: "border-l-rose-500", numColor: "text-accent-rose", desc: METRIC_META.f2.analogy, tip: METRIC_META.f2.tip },
+            { key: "clean_fpr", num: `${(metrics.cleanFpr * 100).toFixed(1)}%`, val: "False Alarm Rate", color: "border-l-amber-500", numColor: "text-accent-amber", desc: "Percentage of healthy clean cases flagged by mistake.", tip: METRIC_META.clean_fpr.tip },
           ].map((c) => (
             <div key={c.key} className={`rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] border-l-4 ${c.color} p-4`}>
               <div className="flex items-center justify-between gap-1 text-xs font-bold text-[var(--text-primary)]">
                 <span>{METRIC_META[c.key as keyof typeof METRIC_META].title}</span>
                 <InfoTip title={METRIC_META[c.key as keyof typeof METRIC_META].title} body={c.tip} />
               </div>
-              <div className="text-[11px] font-semibold text-accent-ember mt-1">{c.val}</div>
+              <div className={`text-3xl font-extrabold font-mono mt-1.5 leading-none ${c.numColor}`}>{c.num}</div>
+              <div className="text-[11px] font-semibold text-accent-ember mt-1.5">{c.val}</div>
               <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-relaxed">{c.desc}</p>
             </div>
           ))}

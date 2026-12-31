@@ -3,7 +3,7 @@ import { CheckCircle2, Code2, Download, FileCode2, Play, SlidersHorizontal, Uplo
 import { api } from "../api";
 import { CHECK_META, FORM_PRESETS, STATUS_META } from "../data/glossary";
 import type { CaseDetailData } from "../types";
-import { CaseTimeline, HighlightedEvidence, SeverityBadge, StatusBadge } from "./Badges";
+import { CaseTimeline, ChannelBadge, HighlightedEvidence, SeverityBadge, StatusBadge } from "./Badges";
 import { InfoTip } from "./InfoTip";
 import { MiniRiskBeacon3D } from "./MiniRiskBeacon3D";
 
@@ -299,7 +299,7 @@ export function AnalyzerView({ theme }: Props) {
                 }}
                 className="px-3 py-1.5 rounded-full bg-ember-soft border text-xs font-semibold text-accent-ember cursor-pointer"
               >
-                Load Sample E2B(R3) XML
+                Load Sample ICH E2B(R3) XML
               </button>
               <button
                 onClick={async () => {
@@ -396,11 +396,12 @@ export function AnalyzerView({ theme }: Props) {
                   className="rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] p-4 space-y-1.5 text-xs"
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <SeverityBadge severity={f.severity} />
                       <span className="font-mono font-bold text-[var(--text-primary)]">
                         {f.check_id} · {CHECK_META[f.check_id]?.title || f.check_id}
                       </span>
+                      <ChannelBadge evidence={f.where_evidence_is} />
                     </div>
                     <span className="font-mono text-[var(--text-muted)]">Risk {f.risk_score}/100</span>
                   </div>

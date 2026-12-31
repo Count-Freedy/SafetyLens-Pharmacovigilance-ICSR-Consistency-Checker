@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BookOpen, Check, Copy, ExternalLink, Github, ShieldAlert, Terminal } from "lucide-react";
 import type { AppRoute } from "../lib/router";
+import { SafetyLensLogo } from "./SafetyLensLogo";
 
 interface Props {
   onNavigate: (route: AppRoute) => void;
@@ -12,7 +13,7 @@ export function SiteFooter({ onNavigate }: Props) {
   const [copied, setCopied] = useState(false);
 
   const copyInstall = () => {
-    navigator.clipboard?.writeText("pip install .").then(() => {
+    navigator.clipboard?.writeText("python -m uvicorn api.server:app").then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     });
@@ -28,10 +29,7 @@ export function SiteFooter({ onNavigate }: Props) {
           {/* Column 1: Brand & Non-GxP Notice */}
           <div className="lg:col-span-4 space-y-3 min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <span className="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0" />
-              <span className="font-extrabold text-[var(--text-primary)] tracking-tight text-base">
-                SafetyLens
-              </span>
+              <SafetyLensLogo size={30} showWordmark />
               <span className="text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full border border-[var(--border-subtle)] text-[var(--text-muted)]">
                 MIT · Offline Core
               </span>
@@ -106,7 +104,7 @@ export function SiteFooter({ onNavigate }: Props) {
               className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-mono text-xs text-[var(--text-primary)] cursor-pointer transition"
               title="Copy CLI install command"
             >
-              <span>$ pip install .</span>
+              <span className="truncate">$ python -m uvicorn api.server:app</span>
               {copied ? <Check className="w-3.5 h-3.5 text-accent-emerald shrink-0" /> : <Copy className="w-3.5 h-3.5 text-accent-ember shrink-0" />}
             </button>
             <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">

@@ -154,6 +154,22 @@ export function CaseTimeline({ points }: { points?: TimelinePoint[] }) {
   );
 }
 
+export function ChannelBadge({ evidence }: { evidence: string }) {
+  const low = evidence.toLowerCase();
+  let label = "Field Check";
+  if (low.includes("vs source") || low.includes("doc-")) label = "vs. Source Doc";
+  else if (low.includes("vs narrative")) label = "vs. Narrative";
+  else if (low.includes("follow-up") || low.includes("follow_up") || low.includes("fu-")) label = "vs. Follow-Up";
+  else if (low.includes("label")) label = "vs. Reference Label";
+  else if (low.includes("peer") || low.includes("comparable") || low.includes("duplicate")) label = "vs. Peer Case";
+
+  return (
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] text-[10px] font-mono font-semibold text-[var(--text-secondary)]">
+      {label}
+    </span>
+  );
+}
+
 export function HighlightedEvidence({ text }: { text: string }) {
   const parts = text.split(/("[^"]{1,260}")/g);
   return (

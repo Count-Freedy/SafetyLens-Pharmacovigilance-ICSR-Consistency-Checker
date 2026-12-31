@@ -1,9 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { CheckCircle2, Code2, Play, Radio, SlidersHorizontal, WifiOff } from "lucide-react";
+import { CheckCircle2, Code2, Download, Play, Radio, SlidersHorizontal, Sparkles, WifiOff } from "lucide-react";
 import { api, getApiMode } from "../api";
 import { CHECK_META, FORM_PRESETS } from "../data/glossary";
 import type { CaseDetailData } from "../types";
-import { CaseTimeline, HighlightedEvidence, SeverityBadge, StatusBadge } from "./Badges";
+import { CaseTimeline, ChannelBadge, HighlightedEvidence, SeverityBadge, StatusBadge } from "./Badges";
+
+const FREQ_MULT: Record<string, number> = {
+  "once daily": 1,
+  "twice daily": 2,
+  "three times daily": 3,
+  "four times daily": 4,
+};
+
+function computeDailyDose(strength: string, freq: string): string | null {
+  const m = strength.match(/(\d+(?:\.\d+)?)\s*(mg|g|mcg|ug|µg|μg)\b/i);
+  const mult = FREQ_MULT[freq.toLowerCase()];
+  if (!m || !mult) return null;
+  const val = parseFloat(m[1]) * mult;
+  const pretty = Number.isInteger(val) ? String(val) : Number(val.toFixed(4)).toString();
+  return `${pretty} ${m[2]}`;
+}
 
 export function SandboxView() {
   const [mode, setMode] = useState<"api" | "static" | "checking">("checking");
@@ -62,6 +78,25 @@ export function SandboxView() {
       setBusy(false);
     }
   };
+
+  const downloadJson = () => {
+    if (!result) return;
+    const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${result.case.case_id}_report.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const autoSyncDailyDose = () => {
+    const computed = computeDailyDose(form.strength, form.frequency_text);
+    if (computed) {
+      setForm({ ...form, dose_per_intake: form.strength, daily_dose: computed });
+    }
+  };
+
+  const expectedDaily = computeDailyDose(form.strength, form.frequency_text);
 
   return (
     <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-10 space-y-6 animate-fade-in overflow-x-clip">
@@ -134,13 +169,49 @@ export function SandboxView() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="space-y-3 text-xs min-w-0">
-              <div className="font-mono font-bold uppercase tracking-wider text-accent-ember">Structured Fields</div>
+              <div className="font-mono font-bold uppercase tracking-wider text-accent-ember">Structured Database Fields</div>
               <div className="grid grid-cols-2 gap-3">
+                <label className="space-y-1">
+                  <span className="text-[var(--text-muted)]">Suspect Drug</span>
+                  <input
+                    value={form.product}
+                    onChange={(e) => setForm({ ...form, product: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none text-[var(--text-primary)]"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-[var(--text-muted)]">Adverse Event</span>
+                  <input
+                    value={form.event}
+                    onChange={(e) => setForm({ ...form, event: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none text-[var(--text-primary)]"
+                  />
+                </label>
                 <label className="space-y-1">
                   <span className="text-[var(--text-muted)]">Strength</span>
                   <input
                     value={form.strength}
-                    onChange={(e) => setForm({ ...form, strength: e.target.value })}
+                    onChange={(e) => setForm({ ...form, strength: e.target.value, dose_per_intake: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none font-mono text-[var(--text-primary)]"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="flex items-center justify-between gap-1 text-[var(--text-muted)]">
+                    <span>Daily Dose (C4)</span>
+                    {expectedDaily && expectedDaily.toLowerCase() !== form.daily_dose.trim().toLowerCase() && (
+                      <button
+                        type="button"
+                        onClick={autoSyncDailyDose}
+                        className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-accent-ember hover:underline cursor-pointer"
+                        title={`Auto-sync daily dose to ${expectedDaily}`}
+                      >
+                        <Sparkles className="w-2.5 h-2.5" /> Sync ({expectedDaily})
+                      </button>
+                    )}
+                  </span>
+                  <input
+                    value={form.daily_dose}
+                    onChange={(e) => setForm({ ...form, daily_dose: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none font-mono text-[var(--text-primary)]"
                   />
                 </label>
@@ -169,36 +240,65 @@ export function SandboxView() {
                     <option value="not recovered">not recovered</option>
                   </select>
                 </label>
-                <label className="flex items-center gap-2 pt-5 cursor-pointer">
+                <label className="space-y-1">
+                  <span className="text-[var(--text-muted)]">Therapy Start</span>
                   <input
-                    type="checkbox"
-                    checked={form.hosp_flag}
-                    onChange={(e) => setForm({ ...form, hosp_flag: e.target.checked })}
-                    className="w-4 h-4 accent-orange-500"
+                    type="date"
+                    value={form.start_date}
+                    onChange={(e) => setForm({ ...form, start_date: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none font-mono text-[var(--text-primary)]"
                   />
-                  <span className="text-[var(--text-secondary)]">Hospitalised flag</span>
+                </label>
+                <label className="space-y-1">
+                  <span className="text-[var(--text-muted)]">Event Onset</span>
+                  <input
+                    type="date"
+                    value={form.onset_date}
+                    onChange={(e) => setForm({ ...form, onset_date: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none font-mono text-[var(--text-primary)]"
+                  />
                 </label>
               </div>
+              <label className="flex items-center gap-2 pt-1 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={form.hosp_flag}
+                  onChange={(e) => setForm({ ...form, hosp_flag: e.target.checked })}
+                  className="w-4 h-4 accent-orange-500"
+                />
+                <span className="text-[var(--text-secondary)]">
+                  Hospitalisation seriousness flag (<code>E.i.3.2c</code>)
+                </span>
+              </label>
             </div>
 
             <div className="space-y-3 text-xs min-w-0">
               <div className="font-mono font-bold uppercase tracking-wider text-[var(--text-primary)]">
                 Clinical Narrative &amp; Source
               </div>
-              <textarea
-                value={form.narrative}
-                onChange={(e) => setForm({ ...form, narrative: e.target.value })}
-                className="w-full h-20 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none p-3 text-[var(--text-primary)]"
-              />
-              <textarea
-                value={form.source_text}
-                onChange={(e) => setForm({ ...form, source_text: e.target.value })}
-                className="w-full h-20 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none p-3 text-[var(--text-primary)]"
-              />
+              <label className="block space-y-1">
+                <span className="text-[var(--text-muted)]">Case Narrative</span>
+                <textarea
+                  value={form.narrative}
+                  onChange={(e) => setForm({ ...form, narrative: e.target.value })}
+                  className="w-full h-28 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none p-3 text-[var(--text-primary)]"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-[var(--text-muted)]">Attached Source Document</span>
+                <textarea
+                  value={form.source_text}
+                  onChange={(e) => setForm({ ...form, source_text: e.target.value })}
+                  className="w-full h-24 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] focus:border-[var(--border-strong)] outline-none p-3 text-[var(--text-primary)]"
+                />
+              </label>
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[11px] font-mono text-[var(--text-muted)]">
+              Tip: Changing Frequency without syncing Daily Dose intentionally triggers <strong>C4</strong> math verification.
+            </span>
             <button
               onClick={() => void runForm()}
               disabled={busy}
@@ -258,7 +358,7 @@ export function SandboxView() {
 
       {result && (
         <div ref={resultsRef} className="glass-panel rounded-3xl p-6 space-y-4 animate-fade-in scroll-mt-24">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="font-mono font-extrabold text-lg text-[var(--text-primary)]">{result.case.case_id}</span>
               <StatusBadge status={result.readiness.status} showTip />
@@ -268,9 +368,17 @@ export function SandboxView() {
                 </span>
               )}
             </div>
-            <span className="font-mono text-xs text-[var(--text-muted)]">
-              {result.elapsed_ms?.toFixed(2) ?? "?"} ms · {result.findings.length} finding(s)
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-xs text-[var(--text-muted)]">
+                {result.elapsed_ms?.toFixed(2) ?? "?"} ms · {result.findings.length} finding(s)
+              </span>
+              <button
+                onClick={downloadJson}
+                className="px-3 py-1.5 rounded-full bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition"
+              >
+                <Download className="w-3.5 h-3.5 text-accent-ember" /> Download JSON
+              </button>
+            </div>
           </div>
 
           <CaseTimeline points={result.timeline} />
@@ -287,11 +395,12 @@ export function SandboxView() {
                   className="rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] p-4 text-xs space-y-1.5"
                 >
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <span className="flex items-center gap-2">
+                    <span className="flex flex-wrap items-center gap-2">
                       <SeverityBadge severity={f.severity} />
                       <strong className="font-mono text-[var(--text-primary)]">
                         {f.check_id} · {CHECK_META[f.check_id]?.title || f.check_id}
                       </strong>
+                      <ChannelBadge evidence={f.where_evidence_is} />
                     </span>
                     <span className="font-mono text-[var(--text-muted)]">Risk {f.risk_score}/100</span>
                   </div>

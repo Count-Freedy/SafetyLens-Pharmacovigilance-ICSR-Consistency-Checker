@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Github, Menu, Moon, Sun, X } from "lucide-react";
+import { ArrowUpRight, Github, Menu, Moon, Search, Sun, X } from "lucide-react";
 import type { AppRoute } from "../lib/router";
+import { SafetyLensLogo } from "./SafetyLensLogo";
 
 interface Props {
   route: AppRoute;
@@ -8,6 +9,7 @@ interface Props {
   apiMode: "api" | "static" | "checking";
   onNavigate: (route: AppRoute) => void;
   onToggleTheme: () => void;
+  onOpenPalette: () => void;
 }
 
 const REPO_URL = "https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker";
@@ -20,7 +22,7 @@ const NAV_LINKS: { id: AppRoute; label: string }[] = [
   { id: "about", label: "About" },
 ];
 
-export function SiteNavbar({ route, theme, apiMode, onNavigate, onToggleTheme }: Props) {
+export function SiteNavbar({ route, theme, apiMode, onNavigate, onToggleTheme, onOpenPalette }: Props) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [elevated, setElevated] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -65,19 +67,13 @@ export function SiteNavbar({ route, theme, apiMode, onNavigate, onToggleTheme }:
         }`}
         style={{ background: "var(--surface-navbar)", backdropFilter: "blur(16px)" }}
       >
-        {/* Brand lockup with pulsing ember dot */}
+        {/* Brand lockup — Aperture Shield */}
         <button
           onClick={() => select("overview")}
-          className="flex items-center gap-2.5 pl-1.5 pr-2 py-1 rounded-full cursor-pointer group shrink-0"
+          className="flex items-center pl-0.5 pr-2 py-1 rounded-full cursor-pointer shrink-0"
           aria-label="SafetyLens Home"
         >
-          <span className="relative flex h-2.5 w-2.5 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-500 opacity-55" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange-500" />
-          </span>
-          <span className="font-extrabold text-[var(--text-primary)] text-sm tracking-tight leading-none">
-            SafetyLens
-          </span>
+          <SafetyLensLogo size={32} showWordmark />
         </button>
 
         {/* Center pill links */}
@@ -108,6 +104,16 @@ export function SiteNavbar({ route, theme, apiMode, onNavigate, onToggleTheme }:
 
         {/* Right actions */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            onClick={onOpenPalette}
+            className="hidden lg:inline-flex items-center gap-1.5 px-2.5 h-9 rounded-full border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface-inset)] text-[11px] font-mono font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer transition"
+            title="Open Command Palette (Ctrl+K / ⌘K)"
+            aria-label="Open Command Palette"
+          >
+            <Search className="w-3.5 h-3.5 text-accent-ember" />
+            <span>⌘K</span>
+          </button>
+
           <button
             onClick={onToggleTheme}
             className="w-9 h-9 rounded-full flex items-center justify-center border border-[var(--border-subtle)] hover:border-[var(--border-strong)] bg-[var(--surface-inset)] text-[var(--text-primary)] cursor-pointer transition"

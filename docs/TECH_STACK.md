@@ -1,32 +1,42 @@
 # Tech Stack
 
-SafetyLens intentionally favors a **minimal, auditable, zero-API-key Python stack** suited to regulated pharmacovigilance workflows where determinism, reproducibility, and transparency matter more than model complexity.
+SafetyLens intentionally favors a **minimal, auditable, zero-API-key stack** suited to pharmacovigilance workflows where determinism, reproducibility, and transparency matter more than model complexity.
 
-| Layer | Choice | Why It Is Used |
+| Layer | Exact Dependency / Tool | Why It Is Used |
 | :--- | :--- | :--- |
-| **Language & Runtime** | Python 3.11+ (tested on 3.13) | Native `tomllib`, typed `dataclasses`, `decimal.Decimal`, `pathlib`, `hashlib` |
-| **Configuration** | TOML (`config.toml` + `tomllib`) | Human-readable, diff-friendly, zero extra dependency; separates lexicons and thresholds from code |
-| **Domain Modeling** | Standard-library `dataclasses` (frozen findings) | Explicit schemas with zero magic and guaranteed immutability of emitted findings |
-| **Text & Unit Parsing** | `re`, `decimal.Decimal`, `difflib` | Exact decimal math prevents binary float drift (`0.1 + 0.2`), explicit regex rules keep false positives explainable, and Unicode normalization handles `µg`/`μg`/`mcg` |
-| **Tabular Analytics & Export** | `pandas` | Batch summary tables, CSV export, and per-check evaluation matrices |
-| **Testing** | `pytest` | Clean-baseline zero-finding assertions, parser unit tests, edge-case coverage, and regression checks |
-| **Interactive Reports** | Self-contained HTML/CSS/JS report (zero CDN/server) | Opens locally in any browser; works with side-by-side filtering, severity badges, and feedback export |
-| **Full-Stack Studio** | FastAPI + Uvicorn + React 19 + TypeScript + Vite + Tailwind CSS + Three.js | REST API over the deterministic engine plus an interactive 3D WebGL risk universe, side-by-side evidence drawer, live E2B(R3) XML analyzer, and server-persisted HITL feedback |
-| **Optional UI** | `streamlit` | Optional standalone Python workbench (`app.py`) |
-| **CI Automation** | GitHub Actions | Runs `pytest` and the evaluation regression check on every push and pull request |
+| **Core Language & Runtime** | Python 3.11+ (tested on 3.13) | Native `tomllib`, typed `dataclasses`, `decimal.Decimal`, `pathlib`, `hashlib` |
+| **Configuration** | TOML (`config.toml` + `tomllib`) | Human-readable, diff-friendly, zero extra dependency; keeps lexicons and thresholds out of code |
+| **Domain Modeling** | Standard-library `dataclasses` (frozen findings) | Explicit schemas and guaranteed immutability of emitted findings |
+| **Parsing & Matching** | `re`, `decimal.Decimal`, `difflib` | Exact decimal math avoids binary float drift (`0.1 + 0.2`); explicit regexes and Unicode normalization handle `µg`/`μg`/`mcg` |
+| **Tabular Analytics & Export** | `pandas` (`>=2.0`) | Batch summary tables, CSV export, and per-check evaluation matrices |
+| **REST Backend** | `fastapi` (`>=0.115`), `uvicorn` (`>=0.30`), `pydantic`, `python-multipart` | Serves `/api/*` endpoints and compiled `frontend/dist` SPA from one process |
+| **Testing** | `pytest` (`>=7.0`), `httpx` (`>=0.27`) | Clean-baseline zero-finding assertions, parser unit tests, hold-outs, stress tests, and FastAPI integration tests |
+| **Frontend Framework** | React 19, TypeScript 5.7, Vite 6 | Strict type safety, lazy-loaded hash routes, and `manualChunks` code splitting |
+| **Styling & Design System** | Tailwind CSS v4 (`@tailwindcss/vite`) | Custom CSS variable tokens for **Obsidian Pro** (`#09090B` + `#F97316`) & **Editorial Ivory** (`#F8F6F1` + `#C2410C`), `color-scheme` sync |
+| **3D Visualizations & Icons** | Three.js (`0.172`), custom SVG/CSS charts, `lucide-react` | `RiskUniverse3D`, `EvalMetrics3D`, `MiniRiskBeacon3D`, radial rings, timelines, and bespoke **Aperture Shield** SVG mark *(no Recharts)* |
+| **2D Physics Background** | Native HTML5 `<canvas>` (`InteractiveDotGrid.tsx`) | Cursor-repelling anchored dot field with spring decay and `prefers-reduced-motion` fallback |
+| **Standalone HTML Report** | Self-contained HTML/CSS/JS (`safetylens/html_report.py`) | Opens offline in any browser with zero CDN or server |
+| **Optional Python UI** | `streamlit` (commented optional extra) | Quick Python-only workbench (`app.py`) |
+| **CI & Static Hosting** | GitHub Actions (`ci.yml`, `pages.yml`) | Runs `pytest`, eval regression check, Node 22 build, and static GitHub Pages snapshot publishing |
+
+## Planned Additions (Upcoming Phases)
+
+- **Phase 4 (Scroll Storytelling):** `gsap`, `@gsap/react`, and `lenis` for scroll-scrubbed 3D landing choreography.
+- **Phase 5 (Security & Packaging):** `defusedxml` for hardened XML parsing, `pyproject.toml` `[project.scripts]` (`safetylens`), and multi-stage `Dockerfile` + `docker-compose.yml`.
 
 ## Deliberate Non-Dependencies
 
-- **No mandatory LLM API or network access:** Core consistency checks must remain deterministic, reproducible, PHI-safe, and free of hallucinations. An optional explainer interface exists strictly as a disabled-by-default extension seam.
-- **No heavy NLP runtime required for core checks:** A lightweight ConText-style negation/temporality scope detector (inspired by Harkema et al., 2009) covers core scope rules transparently without multi-hundred-megabyte model downloads.
-- **No external database:** Append-only JSONL keeps reviewer feedback auditable, git-friendly, and inspectable during prototyping.
+- **No mandatory LLM API or network access:** Core consistency checks stay deterministic, reproducible, privacy-safe, and free of hallucinations.
+- **No charting bloat:** Radial rings, timelines, waffle matrices, and bar meters use lightweight inline SVG/CSS rather than heavy charting libraries.
+- **No external database required:** Append-only JSONL keeps reviewer feedback auditable and git-friendly.
+- **No authentication / login layer:** Free, open-source, local-first by design.
 
-## Extension Path for Production
+## Extension Path for Regulated Production
 
 | Prototype Component | Production Equivalent |
 | :--- | :--- |
-| JSON case snapshots | Read-only ICH E2B(R3) XML / safety-database replica stream |
+| Local JSON / sample E2B(R3) XML | Read-only ICH E2B(R3) XML / safety-database replica stream |
 | Config synonym lexicons | Governed MedDRA / WHODrug / UCUM terminology services |
-| `difflib` fuzzy matching | Blocking + vector / Jaro-Winkler / Fellegi-Sunter duplicate linkage |
-| Rule-based concept extraction | Hybrid rules + validated clinical NLP / OCR confidence scores (with human-in-the-loop) |
+| `difflib` fuzzy matching | Blocking + Jaro-Winkler / Fellegi-Sunter duplicate linkage |
+| Rule-based concept extraction | Hybrid rules + validated clinical NLP / OCR confidence scores |
 | JSONL feedback store | Validated, access-controlled audit table with 21 CFR Part 11 / Annex 11 controls |

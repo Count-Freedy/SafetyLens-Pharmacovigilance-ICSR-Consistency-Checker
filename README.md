@@ -70,7 +70,7 @@ SafetyLens checks **100% of cases** deterministically in **~3.35 ms/case** (no s
 | **Uncertainty & OCR Heuristics** | Automatically tags `10×`/`100×` zero-drop ratios (`50 mg` vs `5 mg`), adjacent-digit transpositions (`54` ↔ `45`, `12` ↔ `21`), partial dates (`"12 May"`), and DMY/MDY numeric ambiguity. |
 | **Native ICH E2B(R3) XML** | Parses E2B(R3)-tagged XML directly (`safetylens/e2b_loader.py`) with UCUM dosing-interval conversion (`0.5 d` → `twice daily`, `8 h` → `three times daily`). |
 | **Pre-Lock Readiness Gate** | Orthogonal vigiGrade-inspired **Completeness (`0.0–1.0`)** × **Consistency (`0–100`)** score classifies every case into `READY_TO_LOCK`, `REVIEW_RECOMMENDED`, or `HOLD_BEFORE_LOCK` (`--strict` returns exit code `2`). |
-| **Full-Stack 3D Studio (`v0.4.0`)** | FastAPI + React 19 + TypeScript + Tailwind v4 + **Three.js** (`Midnight Pro` ↔ `Clinical Daylight` theme toggle, 6-step Guided Tour, `(i)` InfoTips everywhere, **3D Risk Universe** w/ animated arcs & camera presets, **3D Benchmark Prism City**, **Live 3D Risk Beacon**, Split Triage Inbox w/ `J/K/C/D/F` shortcuts & notes, Visual Guided Form Builder, Portfolio Cases Directory, 100-dot Low-Prevalence Waffle Matrix, and Import/Export Data Hub). |
+| **Full-Stack 3D Studio** | FastAPI + React 19 + TypeScript + Vite 6 + Tailwind v4 + **Three.js** (`Obsidian Pro` ↔ `Editorial Ivory` theme toggle, Aperture Shield logo, `Ctrl+K` Command Palette, physics dot field, **3D Risk Universe** w/ distinct status geometry & Spread/Flow controls, **3D Benchmark Prism City** w/ TP/Stress/F2 toggle, **Live 3D Risk Beacon**, Split Triage Inbox w/ `J/K/C/D/F` shortcuts, Unified Guided Form & E2B XML Sandbox, Portfolio Cases Directory, 100-dot Waffle Matrix, and Import/Export Data Hub). |
 | **Closed-Loop Feedback & CI** | Append-only JSONL disposition store (`feedback` / `health` CLI) flagging noisy rules below threshold; optional disabled-by-default LLM phrasing hook (`safetylens/llm_hook.py`); dual Python + Frontend GitHub Actions CI. |
 
 ---
@@ -167,9 +167,9 @@ python main.py health
 
 *(Optional standalone Streamlit UI: `pip install streamlit && streamlit run app.py`.)*
 
-### 4. Production Self-Hosting (Docker & CLI — Preview)
+### 4. Production Self-Hosting (Upcoming in `v1.0.0`)
 
-For `v1.0.0`, SafetyLens will ship with a `safetylens` CLI package entry point (`pip install .`) plus a multi-stage `Dockerfile` and `docker-compose.yml` bundling the compiled React/Three.js UI and hardened FastAPI server in one non-root container (`docker compose up --build`).
+Phase 5 will add the installable `safetylens` CLI package entry point (`pip install .`) plus a multi-stage `Dockerfile` and `docker-compose.yml` bundling the compiled React/Three.js UI and hardened FastAPI server in one non-root container. Until then, run directly via `python main.py` and `python -m uvicorn api.server:app`.
 
 ---
 

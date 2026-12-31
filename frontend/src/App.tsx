@@ -1,8 +1,10 @@
-import { Suspense, lazy, useEffect, useState } from "react";
-import { getApiMode } from "./api";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { api, getApiMode } from "./api";
+import { CommandPalette } from "./components/CommandPalette";
 import { SiteFooter } from "./components/SiteFooter";
 import { SiteNavbar } from "./components/SiteNavbar";
 import { useHashRoute } from "./lib/router";
+import type { CaseListItem } from "./types";
 
 const OverviewView = lazy(() =>
   import("./components/OverviewView").then((m) => ({ default: m.OverviewView }))
@@ -38,6 +40,9 @@ export function App() {
     return saved === "light" || saved === "dark" ? saved : "dark";
   });
   const [apiMode, setApiMode] = useState<"api" | "static" | "checking">("checking");
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [cases, setCases] = useState<CaseListItem[]>([]);
+  const [seedCaseId, setSeedCaseId] = useState<string | null>(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -47,7 +52,31 @@ export function App() {
 
   useEffect(() => {
     void getApiMode().then(setApiMode);
+    void api.cases().then((r) => setCases(r.cases)).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => (t === "dark" ? "light" : "dark"));
+  }, []);
+
+  const openCaseFromPalette = useCallback(
+    (caseId: string) => {
+      setSeedCaseId(caseId);
+      navigate("workbench");
+    },
+    [navigate]
+  );
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-clip">
@@ -56,13 +85,20 @@ export function App() {
         theme={theme}
         apiMode={apiMode}
         onNavigate={navigate}
-        onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+        onToggleTheme={toggleTheme}
+        onOpenPalette={() => setPaletteOpen(true)}
       />
 
       <div className="flex-1 min-w-0">
         <Suspense fallback={<RouteFallback />}>
           {route === "overview" && <OverviewView theme={theme} onNavigate={navigate} />}
-          {route === "workbench" && <WorkbenchView theme={theme} />}
+          {route === "workbench" && (
+            <WorkbenchView
+              theme={theme}
+              initialCaseId={seedCaseId}
+              onClearInitialCase={() => setSeedCaseId(null)}
+            />
+          )}
           {route === "how-it-works" && <HowItWorksView theme={theme} onNavigate={navigate} />}
           {route === "sandbox" && <SandboxView />}
           {route === "about" && <AboutView theme={theme} />}
@@ -70,6 +106,15 @@ export function App() {
       </div>
 
       <SiteFooter onNavigate={navigate} />
+
+      <CommandPalette
+        open={paletteOpen}
+        cases={cases}
+        onClose={() => setPaletteOpen(false)}
+        onNavigate={navigate}
+        onOpenCase={openCaseFromPalette}
+        onToggleTheme={toggleTheme}
+      />
     </div>
   );
 }

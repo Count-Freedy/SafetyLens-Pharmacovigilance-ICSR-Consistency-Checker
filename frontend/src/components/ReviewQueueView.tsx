@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { CHECK_META, TAG_META } from "../data/glossary";
 import type { FeedbackDecision, FindingItem } from "../types";
-import { CaseTimeline, HighlightedEvidence, RiskGauge, SeverityBadge, StatusBadge } from "./Badges";
+import { CaseTimeline, ChannelBadge, HighlightedEvidence, RiskGauge, SeverityBadge, StatusBadge } from "./Badges";
 import { InfoTip } from "./InfoTip";
 
 interface Props {
@@ -167,6 +167,7 @@ export function ReviewQueueView({
                 <SeverityBadge severity={f.severity} />
                 <StatusBadge status={f.readiness_status} showTip />
                 <span className="font-mono text-xs font-bold text-accent-ember">{f.check_id}</span>
+                <ChannelBadge evidence={f.where_evidence_is} />
                 {meta && <InfoTip title={`${meta.id} · ${meta.title}`} body={`${meta.plainEnglish} (E2B: ${meta.e2b})`} />}
               </div>
               <h3 className="text-base font-extrabold text-[var(--text-primary)] mt-1">

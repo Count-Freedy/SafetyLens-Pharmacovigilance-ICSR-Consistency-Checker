@@ -3,6 +3,7 @@
 
 :root,
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg-canvas: #09090b;
   --bg-secondary: #0d0c0b;
   --bg-canvas-3d: #0b0a09;
@@ -60,6 +61,7 @@
 }
 
 [data-theme="light"] {
+  color-scheme: light;
   --bg-canvas: #f8f6f1;
   --bg-secondary: #f2efe8;
   --bg-canvas-3d: #efece4;

@@ -1,5 +1,6 @@
-import { ArrowLeft, ArrowRight, CheckCircle2, Compass, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, Sparkles, X } from "lucide-react";
 import { TOUR_STEPS } from "../data/glossary";
+import { SafetyLensLogo } from "./SafetyLensLogo";
 
 interface Props {
   open: boolean;
@@ -26,9 +27,7 @@ export function WalkthroughModal({ open, step, onStepChange, onJumpTab, onClose 
       <div className="relative w-full max-w-xl glass-panel rounded-3xl p-6 sm:p-7 shadow-2xl border border-[var(--border-strong)]">
         <div className="flex items-start justify-between gap-4 mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl btn-ember flex items-center justify-center shadow-lg">
-              <Compass className="w-5 h-5 text-white" />
-            </div>
+            <SafetyLensLogo size={40} />
             <div>
               <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-accent-ember">
                 {current.eyebrow}

@@ -20,6 +20,7 @@ import { HealthEvalView } from "./HealthEvalView";
 import { InfoTip } from "./InfoTip";
 import { ReviewQueueView } from "./ReviewQueueView";
 import { RiskUniverse3D } from "./RiskUniverse3D";
+import { SafetyLensLogo } from "./SafetyLensLogo";
 import { WalkthroughModal } from "./WalkthroughModal";
 import { CHECK_META, METRIC_META, STATUS_META } from "../data/glossary";
 import type {
@@ -36,9 +37,11 @@ type WorkbenchTab = "overview" | "queue" | "analyzer" | "cases" | "health";
 
 interface Props {
   theme: "dark" | "light";
+  initialCaseId?: string | null;
+  onClearInitialCase?: () => void;
 }
 
-export function WorkbenchView({ theme }: Props) {
+export function WorkbenchView({ theme, initialCaseId, onClearInitialCase }: Props) {
   const [tab, setTab] = useState<WorkbenchTab>("overview");
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [findings, setFindings] = useState<FindingItem[]>([]);
@@ -100,6 +103,13 @@ export function WorkbenchView({ theme }: Props) {
       setDrawerLoading(false);
     }
   }, []);
+
+  useEffect(() => {
+    if (initialCaseId) {
+      void openCase(initialCaseId);
+      onClearInitialCase?.();
+    }
+  }, [initialCaseId, openCase, onClearInitialCase]);
 
   const submitFeedback = useCallback(
     async (caseId: string, checkId: string, hash: string, decision: FeedbackDecision, note = "") => {
@@ -178,8 +188,8 @@ export function WorkbenchView({ theme }: Props) {
           backdropFilter: "blur(16px)",
         }}
       >
-        <div className="text-[10px] font-mono font-bold uppercase tracking-widest text-accent-ember px-2 mb-3">
-          Studio Workspace
+        <div className="px-2 pb-3 mb-3 border-b border-[var(--border-subtle)]">
+          <SafetyLensLogo size={30} showWordmark subtitle="Studio Workspace" />
         </div>
 
         <nav className="space-y-1.5 flex-1">
@@ -450,7 +460,7 @@ export function WorkbenchView({ theme }: Props) {
                         />
                       </h2>
                       <p className="text-xs text-[var(--text-muted)]">
-                        Drag to orbit, use camera presets, or click any glowing sphere to open its side-by-side dossier.
+                        Drag to orbit, use camera presets, or click any 3D node to focus and open its side-by-side dossier.
                       </p>
                     </div>
                   </div>
@@ -537,7 +547,17 @@ export function WorkbenchView({ theme }: Props) {
           {tab === "cases" && <CasesDirectoryView cases={cases} onOpenCase={(id) => void openCase(id)} />}
 
           {tab === "health" && overview && (
-            <HealthEvalView ruleHealth={ruleHealth} evalChecks={overview.evaluation_checks} theme={theme} />
+            <HealthEvalView
+              ruleHealth={ruleHealth}
+              evalChecks={overview.evaluation_checks}
+              metrics={{
+                precision: overview.micro_precision,
+                recall: overview.micro_recall,
+                f2: overview.micro_f2,
+                cleanFpr: overview.clean_fpr,
+              }}
+              theme={theme}
+            />
           )}
         </main>
       </div>
