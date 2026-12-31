@@ -12,7 +12,7 @@
 - **X-axis (`Completeness`, `0.0 → 1.0`):** Are mandatory fields filled in? *(Standard database checks stop here.)*
 - **Y-axis (`Consistency`, `0 → 100`):** Do structured fields, written narrative, source letters, follow-ups, labels, and peer cases agree with each other?
 - **Z-axis (`Risk Depth`, `0 → 100`):** Potential patient-safety and regulatory impact of the worst finding.
-- **Red Translucent Slab:** Cases that look **100% complete** on paper yet contain a **critical hidden contradiction** (`ICSR-103`, `ICSR-110`).
+- **Crimson Danger Slab & Octahedron Nodes:** Cases that look **100% complete** on paper yet contain a **critical hidden contradiction** (`ICSR-103`, `ICSR-110`).
 - **Curved Arcs:** Link related cases automatically — ember orange for fuzzy duplicates (`C14`), graphite/stone for label-version conflicts (`C10`), amber for peer causality comparison (`C9`).
 
 *Locally in SafetyLens Studio (`http://127.0.0.1:8000`), this renders in live **Three.js WebGL** with drag-to-orbit, scroll-to-zoom, camera fly-to presets, animated energy pulses traveling along cross-case arcs, filter dimming, and click-to-inspect dossiers.*

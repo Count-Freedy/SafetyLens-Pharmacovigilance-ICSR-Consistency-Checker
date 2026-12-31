@@ -3,6 +3,7 @@ import { prefersReducedMotion } from "../lib/threeUtils";
 
 interface Props {
   theme: "dark" | "light";
+  intensity?: number;
   className?: string;
 }
 
@@ -18,14 +19,9 @@ interface Dot {
 }
 
 /**
- * Interactive physics dot field for editorial pages.
- * - Gentle ambient organic drift around each home anchor
- * - Cursor repulsion velocity within ~150px with ember-orange illumination
- * - Soft dot-to-dot elastic separation among displaced neighbors
- * - Faint hairline energy links between nearby active dots
- * - Caps DPR <= 1.5, pauses on document.hidden, static fallback on reduced motion
+ * Interactive physics dot field mounted once globally across all 5 routes.
  */
-export function InteractiveDotGrid({ theme, className = "" }: Props) {
+export function InteractiveDotGrid({ theme, intensity = 1, className = "" }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -109,7 +105,7 @@ export function InteractiveDotGrid({ theme, className = "" }: Props) {
       ctx.clearRect(0, 0, width, height);
 
       const baseRgb = isDark ? "255,255,255" : "20,19,17";
-      const baseAlpha = isDark ? 0.1 : 0.11;
+      const baseAlpha = (isDark ? 0.11 : 0.12) * intensity;
       const emberRgb = isDark ? "249,115,22" : "194,65,12";
       const activeIndices: number[] = [];
 
@@ -196,7 +192,7 @@ export function InteractiveDotGrid({ theme, className = "" }: Props) {
         ctx.beginPath();
         ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
         if (d.heat > 0.04) {
-          const alpha = Math.min(0.95, baseAlpha + d.heat * (isDark ? 0.82 : 0.72));
+          const alpha = Math.min(0.95, baseAlpha + d.heat * (isDark ? 0.82 : 0.72) * intensity);
           ctx.fillStyle = `rgba(${emberRgb},${alpha.toFixed(3)})`;
         } else {
           ctx.fillStyle = `rgba(${baseRgb},${baseAlpha})`;
@@ -257,7 +253,7 @@ export function InteractiveDotGrid({ theme, className = "" }: Props) {
       document.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [theme]);
+  }, [theme, intensity]);
 
   return (
     <canvas

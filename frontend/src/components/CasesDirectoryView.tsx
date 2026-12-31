@@ -127,7 +127,7 @@ export function CasesDirectoryView({ cases, onOpenCase }: Props) {
 
       {/* Grid view */}
       {view === "grid" ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div data-tour="cases-grid" className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtered.map((c) => {
             const borderGlow =
               c.readiness.status === "HOLD_BEFORE_LOCK"

@@ -19,6 +19,19 @@ export function parseHashRoute(hash: string): AppRoute {
   return "overview";
 }
 
+export function parseCaseParam(hash: string): string | null {
+  const qIdx = hash.indexOf("?");
+  if (qIdx === -1) return null;
+  const params = new URLSearchParams(hash.slice(qIdx + 1));
+  const cid = params.get("case")?.trim();
+  return cid || null;
+}
+
+export function getCaseDeepLink(caseId: string): string {
+  const origin = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}` : "";
+  return `${origin}#/workbench?case=${encodeURIComponent(caseId)}`;
+}
+
 export function routeToHash(route: AppRoute): string {
   return ROUTE_HASH_MAP[route];
 }
@@ -32,20 +45,24 @@ export function navigateTo(route: AppRoute): void {
   }
 }
 
-export function useHashRoute(): [AppRoute, (route: AppRoute) => void] {
+export function useHashRoute(): [AppRoute, (route: AppRoute) => void, string | null] {
   const [route, setRoute] = useState<AppRoute>(() =>
     typeof window !== "undefined" ? parseHashRoute(window.location.hash) : "overview"
+  );
+  const [caseParam, setCaseParam] = useState<string | null>(() =>
+    typeof window !== "undefined" ? parseCaseParam(window.location.hash) : null
   );
 
   useEffect(() => {
     const sync = () => {
       const next = parseHashRoute(window.location.hash);
       setRoute(next);
+      setCaseParam(parseCaseParam(window.location.hash));
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
-  return [route, navigateTo];
+  return [route, navigateTo, caseParam];
 }

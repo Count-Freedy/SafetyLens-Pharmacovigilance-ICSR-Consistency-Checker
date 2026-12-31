@@ -1,5 +1,7 @@
-import { FileText, Layers, MessageSquare, Printer, ShieldAlert, X } from "lucide-react";
+import { useState } from "react";
+import { Check, FileText, Link2, Layers, MessageSquare, Printer, ShieldAlert, X } from "lucide-react";
 import { CHECK_META } from "../data/glossary";
+import { getCaseDeepLink } from "../lib/router";
 import type { CaseDetailData, FeedbackDecision } from "../types";
 import { CaseTimeline, ChannelBadge, HighlightedEvidence, SeverityBadge, StatusBadge } from "./Badges";
 import { InfoTip } from "./InfoTip";
@@ -12,7 +14,17 @@ interface Props {
 }
 
 export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
+  const [copied, setCopied] = useState(false);
   if (!detail && !loading) return null;
+
+  const copyLink = () => {
+    if (!detail) return;
+    const url = getCaseDeepLink(detail.case.case_id);
+    navigator.clipboard?.writeText(url).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    });
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -48,13 +60,23 @@ export function CaseDrawer({ detail, loading, onClose, onFeedback }: Props) {
           </div>
           <div className="flex items-center gap-1.5">
             {detail && (
-              <button
-                onClick={() => window.print()}
-                className="p-2 rounded-xl hover:bg-[var(--surface-hover)] text-[var(--text-muted)] cursor-pointer"
-                title="Print dossier"
-              >
-                <Printer className="w-4 h-4" />
-              </button>
+              <>
+                <button
+                  onClick={copyLink}
+                  className="px-2.5 py-1.5 rounded-full bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-[11px] font-mono font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer transition"
+                  title="Copy shareable case deep link"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-accent-emerald" /> : <Link2 className="w-3.5 h-3.5 text-accent-ember" />}
+                  <span className="hidden sm:inline">{copied ? "Copied!" : "Copy Link"}</span>
+                </button>
+                <button
+                  onClick={() => window.print()}
+                  className="p-2 rounded-xl hover:bg-[var(--surface-hover)] text-[var(--text-muted)] cursor-pointer"
+                  title="Print dossier"
+                >
+                  <Printer className="w-4 h-4" />
+                </button>
+              </>
             )}
             <button
               onClick={onClose}

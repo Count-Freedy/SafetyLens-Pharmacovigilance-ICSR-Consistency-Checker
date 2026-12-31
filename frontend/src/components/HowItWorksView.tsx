@@ -2,10 +2,8 @@ import { useMemo, useState } from "react";
 import { ArrowRight, BookOpen, CheckCircle2, Code2, Search, ShieldAlert } from "lucide-react";
 import { CHECK_META } from "../data/glossary";
 import type { AppRoute } from "../lib/router";
-import { InteractiveDotGrid } from "./InteractiveDotGrid";
 
 interface Props {
-  theme: "dark" | "light";
   onNavigate: (route: AppRoute) => void;
 }
 
@@ -17,7 +15,7 @@ const FIVE_PARTS = [
   { n: 5, title: "Question for the reviewer", plain: "A calm yes/no question for a qualified person to verify.", tech: "Read-only prompt — zero database writes, zero autonomous field mutation." },
 ];
 
-export function HowItWorksView({ theme, onNavigate }: Props) {
+export function HowItWorksView({ onNavigate }: Props) {
   const [audience, setAudience] = useState<"plain" | "tech">("plain");
   const [demoMismatch, setDemoMismatch] = useState(true);
   const [activePart, setActivePart] = useState(0);
@@ -35,8 +33,6 @@ export function HowItWorksView({ theme, onNavigate }: Props) {
 
   return (
     <div className="relative w-full overflow-x-clip">
-      <InteractiveDotGrid theme={theme} />
-
       <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-10 space-y-8 animate-fade-in">
         {/* Header + Audience Toggle */}
         <div className="glass-panel rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">

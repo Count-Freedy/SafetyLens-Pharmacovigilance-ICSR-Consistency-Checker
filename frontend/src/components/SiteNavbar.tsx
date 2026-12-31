@@ -55,17 +55,36 @@ export function SiteNavbar({ route, theme, apiMode, onNavigate, onToggleTheme, o
     onNavigate(next);
   };
 
+  const isWorkbench = route === "workbench";
+
   return (
     <div
-      className={`sticky top-0 z-50 px-3 sm:px-6 pt-3 pb-1 transition-transform duration-300 pointer-events-none ${
-        hidden ? "-translate-y-[120%]" : "translate-y-0"
-      }`}
+      className={
+        isWorkbench
+          ? "sticky top-0 z-50 w-full border-b transition-colors"
+          : `fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 pb-1 transition-transform duration-300 pointer-events-none ${
+              hidden ? "-translate-y-[120%]" : "translate-y-0"
+            }`
+      }
+      style={
+        isWorkbench
+          ? {
+              background: "var(--surface-header)",
+              borderColor: "var(--border-sidebar)",
+              backdropFilter: "blur(16px)",
+            }
+          : undefined
+      }
     >
       <header
-        className={`pointer-events-auto mx-auto max-w-5xl rounded-full border transition-all duration-300 px-3 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-4 ${
-          elevated ? "border-[var(--border-strong)] shadow-xl" : "border-[var(--border-subtle)] shadow-lg"
-        }`}
-        style={{ background: "var(--surface-navbar)", backdropFilter: "blur(16px)" }}
+        className={
+          isWorkbench
+            ? "w-full px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4"
+            : `pointer-events-auto mx-auto max-w-5xl rounded-full border transition-all duration-300 px-3 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-4 ${
+                elevated ? "border-[var(--border-strong)] shadow-xl" : "border-[var(--border-subtle)] shadow-lg"
+              }`
+        }
+        style={isWorkbench ? undefined : { background: "var(--surface-navbar)", backdropFilter: "blur(16px)" }}
       >
         {/* Brand lockup — Aperture Shield */}
         <button
@@ -160,7 +179,7 @@ export function SiteNavbar({ route, theme, apiMode, onNavigate, onToggleTheme, o
       {/* Mobile floating dropdown */}
       {drawerOpen && (
         <div
-          className="pointer-events-auto md:hidden mx-auto max-w-5xl mt-2 rounded-3xl border border-[var(--border-subtle)] p-3 space-y-1 shadow-2xl animate-fade-in"
+          className={`pointer-events-auto md:hidden ${isWorkbench ? "mx-3 mb-2" : "mx-auto max-w-5xl mt-2"} rounded-3xl border border-[var(--border-subtle)] p-3 space-y-1 shadow-2xl animate-fade-in`}
           style={{ background: "var(--surface-card-elevated)" }}
         >
           {NAV_LINKS.map((item) => {

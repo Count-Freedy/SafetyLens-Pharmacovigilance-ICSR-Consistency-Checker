@@ -132,7 +132,7 @@ export function AnalyzerView({ theme }: Props) {
       </div>
 
       {mode === "builder" ? (
-        <div className="glass-panel rounded-3xl p-6 space-y-5">
+        <div data-tour="analyzer-presets" className="glass-panel rounded-3xl p-6 space-y-5">
           {/* Quick Presets */}
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] mb-2 flex items-center gap-1.5">

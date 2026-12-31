@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Activity,
   Box,
@@ -56,7 +57,44 @@ export function WorkbenchView({ theme, initialCaseId, onClearInitialCase }: Prop
   const [showWelcome, setShowWelcome] = useState(() => !localStorage.getItem("safetylens_welcome_hidden"));
   const [dataHubOpen, setDataHubOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [shortcutsPos, setShortcutsPos] = useState({ top: 72, left: 12 });
+  const shortcutsBtnRef = useRef<HTMLButtonElement | null>(null);
+  const shortcutsPanelRef = useRef<HTMLDivElement | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const positionShortcuts = useCallback(() => {
+    const btn = shortcutsBtnRef.current;
+    if (!btn) return;
+    const br = btn.getBoundingClientRect();
+    const w = 272;
+    const h = shortcutsPanelRef.current?.offsetHeight || 260;
+    const left = Math.min(Math.max(br.right - w, 12), window.innerWidth - w - 12);
+    const top = Math.min(br.bottom + 8, window.innerHeight - h - 12);
+    setShortcutsPos({ top, left });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!shortcutsOpen) return;
+    positionShortcuts();
+    const raf = requestAnimationFrame(positionShortcuts);
+    return () => cancelAnimationFrame(raf);
+  }, [shortcutsOpen, positionShortcuts]);
+
+  useEffect(() => {
+    if (!shortcutsOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (shortcutsBtnRef.current?.contains(target) || shortcutsPanelRef.current?.contains(target)) return;
+      setShortcutsOpen(false);
+    };
+    const onResize = () => positionShortcuts();
+    document.addEventListener("mousedown", onDoc);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.removeEventListener("mousedown", onDoc);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [shortcutsOpen, positionShortcuts]);
 
   const [drawerDetail, setDrawerDetail] = useState<CaseDetailData | null>(null);
   const [drawerLoading, setDrawerLoading] = useState(false);
@@ -178,10 +216,10 @@ export function WorkbenchView({ theme, initialCaseId, onClearInitialCase }: Prop
   };
 
   return (
-    <div className="min-h-[calc(100vh-4.5rem)] flex overflow-x-clip">
+    <div className="min-h-[calc(100vh-3.5rem)] flex overflow-x-clip">
       {/* Workbench Sidebar */}
       <aside
-        className="hidden lg:flex flex-col w-64 shrink-0 border-r p-4 sticky top-[4.5rem] h-[calc(100vh-4.5rem)]"
+        className="hidden lg:flex flex-col w-64 shrink-0 border-r p-4 sticky top-14 h-[calc(100vh-3.5rem)]"
         style={{
           background: "var(--surface-sidebar)",
           borderColor: "var(--border-sidebar)",
@@ -264,7 +302,10 @@ export function WorkbenchView({ theme, initialCaseId, onClearInitialCase }: Prop
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/35 text-accent-emerald inline-flex items-center gap-1.5 font-semibold">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-slow" />
                   {overview.ms_per_case.toFixed(2)} ms/case
-                  <InfoTip title={METRIC_META.ms_per_case.title} body={METRIC_META.ms_per_case.tip} />
+                  <InfoTip
+                    title="Live local batch avg (this run)"
+                    body="Measured on this local batch run. Compare against the 50-run benchmark mean of 3.35 ms/case (p95 6.13 ms) documented in docs/EVALUATION.md."
+                  />
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-ember-soft border text-accent-ember inline-flex items-center gap-1.5 font-semibold">
                   FPR {(overview.clean_fpr * 100).toFixed(1)}%
@@ -273,20 +314,29 @@ export function WorkbenchView({ theme, initialCaseId, onClearInitialCase }: Prop
               </div>
             )}
 
-            <div className="relative">
-              <button
-                onClick={() => setShortcutsOpen((v) => !v)}
-                className="px-3 py-1.5 rounded-full bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
-                title="Keyboard shortcuts"
-              >
-                <Keyboard className="w-3.5 h-3.5 text-accent-ember" />
-                <span className="hidden sm:inline">? Shortcuts</span>
-              </button>
+            <button
+              ref={shortcutsBtnRef}
+              onClick={() => setShortcutsOpen((v) => !v)}
+              className="px-3 py-1.5 rounded-full bg-[var(--surface-inset)] hover:bg-[var(--surface-hover)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 cursor-pointer"
+              title="Keyboard shortcuts"
+            >
+              <Keyboard className="w-3.5 h-3.5 text-accent-ember" />
+              <span className="hidden sm:inline">? Shortcuts</span>
+            </button>
 
-              {shortcutsOpen && (
+            {shortcutsOpen &&
+              typeof document !== "undefined" &&
+              createPortal(
                 <div
-                  className="absolute right-0 mt-2 z-50 w-64 rounded-2xl border border-[var(--border-strong)] p-4 shadow-2xl space-y-2.5 animate-fade-in"
-                  style={{ background: "var(--tip-bg)" }}
+                  ref={shortcutsPanelRef}
+                  role="dialog"
+                  aria-label="Keyboard shortcuts"
+                  className="fixed z-[9999] w-[272px] max-w-[calc(100vw-24px)] rounded-2xl border border-[var(--border-strong)] p-4 shadow-2xl space-y-2.5"
+                  style={{
+                    top: shortcutsPos.top,
+                    left: shortcutsPos.left,
+                    background: "var(--tip-bg)",
+                  }}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-accent-ember">
@@ -306,19 +356,20 @@ export function WorkbenchView({ theme, initialCaseId, onClearInitialCase }: Prop
                       { k: "C", d: "Confirm finding" },
                       { k: "D", d: "Dismiss finding" },
                       { k: "F", d: "Needs Follow-Up" },
+                      { k: "Ctrl+K / ⌘K", d: "Command Palette" },
                       { k: "Esc", d: "Close drawer / modal" },
                     ].map((row) => (
                       <div key={row.k} className="flex items-center justify-between gap-2">
                         <span className="text-[var(--text-secondary)]">{row.d}</span>
-                        <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-inset)] border border-[var(--border-subtle)] font-mono text-[10px] font-bold text-[var(--text-primary)]">
+                        <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-inset)] border border-[var(--border-subtle)] font-mono text-[10px] font-bold text-[var(--text-primary)] whitespace-nowrap">
                           {row.k}
                         </kbd>
                       </div>
                     ))}
                   </div>
-                </div>
+                </div>,
+                document.body
               )}
-            </div>
 
             <button
               onClick={() => setDataHubOpen(true)}
@@ -383,7 +434,7 @@ export function WorkbenchView({ theme, initialCaseId, onClearInitialCase }: Prop
                   }}
                   className="px-4 py-2 rounded-full btn-ember text-xs font-extrabold cursor-pointer"
                 >
-                  Start 6-Step Tour
+                  Start 5-Step Spotlight Tour
                 </button>
                 <button
                   onClick={() => {
@@ -449,7 +500,7 @@ export function WorkbenchView({ theme, initialCaseId, onClearInitialCase }: Prop
               </section>
 
               <section className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-                <div className="xl:col-span-2 glass-panel rounded-3xl p-5 space-y-3">
+                <div data-tour="risk-universe" className="xl:col-span-2 glass-panel rounded-3xl p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="text-sm font-extrabold text-[var(--text-primary)] flex items-center gap-2">

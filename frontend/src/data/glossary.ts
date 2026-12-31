@@ -335,7 +335,7 @@ export const TOUR_STEPS: TourStep[] = [
     body: "Every floating 3D node is one ICSR positioned across three axes at once — drag to rotate, scroll to zoom, and click any node to open its full evidence dossier.",
     bullets: [
       "Right side (Completeness ≥ 0.80) = all required fields filled in.",
-      "Red translucent slab = “Complete but Inconsistent” — cases that fool normal validation!",
+      "Crimson octahedron nodes inside the danger slab = “Complete but Inconsistent” — cases that fool normal validation!",
       "Curved arcs connect related cases (duplicate pairs, label mismatches, and peer causality comparisons).",
     ],
     actionLabel: "Go to Review Queue",

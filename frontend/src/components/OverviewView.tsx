@@ -1,9 +1,15 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
 import { ArrowRight, ArrowUpRight, CheckCircle2, FileWarning, ShieldAlert } from "lucide-react";
 import type { AppRoute } from "../lib/router";
 import { prefersReducedMotion } from "../lib/threeUtils";
-import { InteractiveDotGrid } from "./InteractiveDotGrid";
 import { MiniRiskBeacon3D } from "./MiniRiskBeacon3D";
+import { OverviewStoryCanvas } from "./OverviewStoryCanvas";
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 interface Props {
   theme: "dark" | "light";
@@ -159,11 +165,75 @@ const CAPABILITIES = [
 ];
 
 export function OverviewView({ theme, onNavigate }: Props) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const scrollProgressRef = useRef(0);
   const [selectedDiff, setSelectedDiff] = useState(0);
   const [signalIdx, setSignalIdx] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const current = QUICK_DIFF_CASES[selectedDiff];
   const signal = HERO_SIGNALS[signalIdx];
+
+  // Lenis smooth scrolling — created ONLY on #/ and fully destroyed on unmount
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const lenis = new Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+      touchMultiplier: 1.2,
+    });
+    const onLenisScroll = () => ScrollTrigger.update();
+    lenis.on("scroll", onLenisScroll);
+
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.off("scroll", onLenisScroll);
+      lenis.destroy();
+    };
+  }, []);
+
+  // Single GSAP ScrollTrigger timeline driving the fixed 3D sculpture + chapter reveals
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) {
+        scrollProgressRef.current = 0;
+        return;
+      }
+
+      const driver = { p: 0 };
+      gsap.to(driver, {
+        p: 1,
+        ease: "none",
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.6,
+          onUpdate: () => {
+            scrollProgressRef.current = driver.p;
+          },
+        },
+      });
+
+      gsap.utils.toArray<HTMLElement>("[data-story-reveal]").forEach((el) => {
+        gsap.from(el, {
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: el,
+            start: "top 84%",
+            once: true,
+          },
+        });
+      });
+    },
+    { scope: rootRef }
+  );
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -184,29 +254,22 @@ export function OverviewView({ theme, onNavigate }: Props) {
   const resetTilt = () => setTilt({ rx: 0, ry: 0 });
 
   return (
-    <div className="relative w-full overflow-x-clip">
-      <InteractiveDotGrid theme={theme} />
+    <div ref={rootRef} className="relative w-full overflow-x-clip">
+      <OverviewStoryCanvas theme={theme} scrollProgressRef={scrollProgressRef} />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-8 space-y-20 sm:space-y-24">
+      <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-12 space-y-24 sm:space-y-32">
         {/* Chapter 1 — Balanced 12-Col Editorial Hero */}
-        <section className="relative py-8 sm:py-12 editorial-grid-lines rounded-[2rem] border border-[var(--border-subtle)] px-6 sm:px-10 lg:px-12 overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-80"
-            style={{ background: "radial-gradient(circle, var(--accent-brand-glow) 0%, transparent 70%)" }}
-          />
-
+        <section className="relative py-8 sm:py-14 px-6 sm:px-10 lg:px-12 rounded-[2rem] border border-[var(--border-subtle)] backdrop-blur-md overflow-hidden" style={{ background: theme === "dark" ? "rgba(9,9,11,0.52)" : "rgba(248,246,241,0.68)" }}>
           <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Left copy — 7 cols */}
             <div className="lg:col-span-7 space-y-6 min-w-0">
-              <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em]">
                 <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ember-soft border text-accent-ember font-bold tracking-[0.1em]">
                   <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse-slow" />
-                  Open Source · v1.0 · No Login Required
+                  Open Source · No Login Required
                 </span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.9rem] font-extrabold text-[var(--text-primary)] leading-[1.03] tracking-[-0.035em] break-words">
+              <h1 className="text-4xl sm:text-5xl lg:text-[4rem] font-extrabold text-[var(--text-primary)] leading-[1.03] tracking-[-0.035em] break-words">
                 100% complete
                 <br />
                 does <span className="text-accent-ember">not</span> mean
@@ -245,7 +308,7 @@ export function OverviewView({ theme, onNavigate }: Props) {
               </div>
             </div>
 
-            {/* Right visual — 5 cols Live 3D/HUD Signal Preview Card */}
+            {/* Right — Live 3D/HUD Signal Ticker */}
             <div className="lg:col-span-5 min-w-0">
               <div
                 onMouseMove={handleCardMove}
@@ -266,7 +329,6 @@ export function OverviewView({ theme, onNavigate }: Props) {
                   </span>
                 </div>
 
-                {/* 3D Core + Gate Numbers */}
                 <div className="flex items-center gap-4 rounded-2xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] p-3.5">
                   <MiniRiskBeacon3D status={signal.status} theme={theme} />
                   <div className="min-w-0 flex-1 space-y-2">
@@ -300,7 +362,6 @@ export function OverviewView({ theme, onNavigate }: Props) {
                   </div>
                 </div>
 
-                {/* Live contradiction comparison */}
                 <div className="space-y-2 text-xs font-mono">
                   <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)]">
                     <span className="text-[var(--text-muted)] shrink-0">DB Field</span>
@@ -318,7 +379,6 @@ export function OverviewView({ theme, onNavigate }: Props) {
                   </div>
                 </div>
 
-                {/* Ticker dots */}
                 <div className="flex items-center justify-between pt-1">
                   <div className="flex items-center gap-1.5">
                     {HERO_SIGNALS.map((s, i) => (
@@ -332,7 +392,7 @@ export function OverviewView({ theme, onNavigate }: Props) {
                       />
                     ))}
                   </div>
-                  <span className="text-[10px] font-mono text-[var(--text-muted)]">~3.35 ms/case</span>
+                  <span className="text-[10px] font-mono text-[var(--text-muted)]">Benchmark mean: 3.35 ms/case</span>
                 </div>
               </div>
             </div>
@@ -342,9 +402,9 @@ export function OverviewView({ theme, onNavigate }: Props) {
         {/* Continuous Non-Stopping Capability Marquee */}
         <section
           aria-label="Key capabilities"
-          className="marquee-mask overflow-hidden border-y py-4 -mx-5 sm:-mx-8 px-5 sm:px-8"
+          className="marquee-mask overflow-hidden border-y py-4 -mx-5 sm:-mx-8 px-5 sm:px-8 backdrop-blur-sm"
           style={{
-            background: "var(--bg-secondary)",
+            background: theme === "dark" ? "rgba(13,12,11,0.78)" : "rgba(242,239,232,0.86)",
             borderColor: theme === "light" ? "#dfd9cc" : "var(--border-subtle)",
           }}
         >
@@ -361,12 +421,12 @@ export function OverviewView({ theme, onNavigate }: Props) {
           </div>
         </section>
 
-        {/* Interactive Quick-Diff Preview Card */}
-        <section className="space-y-6">
+        {/* Chapter 2 — Live Case Diff Preview (3D Planes Separate Behind) */}
+        <section data-story-reveal className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1.5 max-w-2xl">
               <div className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-accent-ember">
-                Live Case Diff Preview
+                01 · The Hidden Defect
               </div>
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
                 See what schema validation misses.
@@ -479,11 +539,11 @@ export function OverviewView({ theme, onNavigate }: Props) {
           </div>
         </section>
 
-        {/* Numbered Editorial Capability Cards (01–04) */}
-        <section className="space-y-6">
+        {/* Chapter 3 — Numbered Editorial Capability Cards (3D Nodes Align Into Pipeline) */}
+        <section data-story-reveal className="space-y-6">
           <div className="space-y-1.5">
             <div className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-accent-ember">
-              Engineering Architecture
+              02 · Deterministic Pipeline (C1–C15)
             </div>
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
               Built for auditability, not black-box guesses.
@@ -515,12 +575,12 @@ export function OverviewView({ theme, onNavigate }: Props) {
           </div>
         </section>
 
-        {/* Verified Benchmarks Strip */}
-        <section className="glass-panel rounded-3xl p-6 sm:p-10 space-y-6">
+        {/* Chapter 4 — Verified Benchmarks Strip */}
+        <section data-story-reveal className="glass-panel rounded-3xl p-6 sm:p-10 space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="text-[11px] font-mono font-bold uppercase tracking-[0.16em] text-accent-emerald">
-                Measured Benchmarks
+                03 · Benchmarks &amp; Stress Proof
               </div>
               <h2 className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[var(--text-primary)]">
                 Honest metrics — including OCR blind spots.
@@ -530,7 +590,7 @@ export function OverviewView({ theme, onNavigate }: Props) {
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             {[
-              { label: "Mean Latency", val: "3.35 ms", sub: "~299 cases/sec", tone: "text-accent-ember" },
+              { label: "Benchmark mean (50 runs)", val: "3.35 ms", sub: "~299 cases/sec", tone: "text-accent-ember" },
               { label: "Clean / Hard-Neg FPR", val: "0.0%", sub: "0 / 9 false alarms", tone: "text-accent-emerald" },
               { label: "Spelling & Paraphrase F1", val: "1.000", sub: "UK/US · q12h · ALL CAPS", tone: "text-[var(--text-primary)]" },
               { label: "OCR Noise F1", val: "0.971", sub: "Honest drop on 5 mq / 5O mg", tone: "text-accent-amber" },
@@ -544,8 +604,8 @@ export function OverviewView({ theme, onNavigate }: Props) {
           </div>
         </section>
 
-        {/* Bottom CTA Card */}
-        <section className="glass-panel rounded-3xl p-7 sm:p-12 text-center space-y-5 overflow-hidden relative">
+        {/* Chapter 5 — Bottom CTA Card */}
+        <section data-story-reveal className="glass-panel rounded-3xl p-7 sm:p-12 text-center space-y-5 overflow-hidden relative">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 -bottom-24 mx-auto h-52 max-w-2xl rounded-full blur-3xl opacity-70"

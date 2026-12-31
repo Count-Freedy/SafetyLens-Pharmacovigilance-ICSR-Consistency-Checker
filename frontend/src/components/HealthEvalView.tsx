@@ -70,7 +70,7 @@ export function HealthEvalView({ ruleHealth, evalChecks, metrics, theme }: Props
       </div>
 
       {/* 3D Rule Prism City */}
-      <div className="glass-panel rounded-3xl p-6 space-y-3">
+      <div data-tour="prism-city" className="glass-panel rounded-3xl p-6 space-y-3">
         <div>
           <h2 className="text-base font-extrabold text-[var(--text-primary)]">
             3D Benchmark Prism City — Rules C1 to C15
@@ -216,7 +216,7 @@ export function HealthEvalView({ ruleHealth, evalChecks, metrics, theme }: Props
                     />
                   </div>
                   <div className="text-[10px] font-mono text-[var(--text-muted)] mt-1">
-                    Caught {ch.TP} · False alarms {ch.FP} · Missed {ch.FN}
+                    Caught {ch.TP} / {ch.TP + ch.FN} planted (case × check) pairs · False alarms {ch.FP} · Missed {ch.FN}
                   </div>
                 </div>
               ))}
@@ -234,11 +234,16 @@ export function HealthEvalView({ ruleHealth, evalChecks, metrics, theme }: Props
                 </div>
                 <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
                   Out of <strong>{stress.low_prevalence.total}</strong> simulated cases (
-                  <strong>{stress.low_prevalence.positive_cases}</strong> truly defective, 90 clean), SafetyLens caught{" "}
-                  <strong className="text-accent-emerald">{stress.low_prevalence.tp}</strong>, missed{" "}
-                  <strong className="text-accent-amber">{stress.low_prevalence.fn}</strong>, and raised{" "}
-                  <strong className="text-accent-rose">{stress.low_prevalence.fp}</strong> false alarms (
-                  <strong>{(stress.low_prevalence.fpr * 100).toFixed(1)}%</strong> FPR).
+                  <strong>{stress.low_prevalence.positive_cases}</strong> truly defective,{" "}
+                  {stress.low_prevalence.total - stress.low_prevalence.positive_cases} clean), SafetyLens caught{" "}
+                  <strong className="text-accent-emerald">
+                    {stress.low_prevalence.tp} of {stress.low_prevalence.positive_cases}
+                  </strong>{" "}
+                  defective cases, missed{" "}
+                  <strong className="text-accent-amber">{stress.low_prevalence.fn}</strong> cases, and raised{" "}
+                  <strong className="text-accent-rose">{stress.low_prevalence.fp}</strong> false alarms across{" "}
+                  {stress.low_prevalence.total - stress.low_prevalence.positive_cases} clean cases (
+                  <strong>{(stress.low_prevalence.fpr * 100).toFixed(1)}%</strong> FPR). Each dot = 1 case.
                 </p>
               </div>
               <div className="grid grid-cols-10 gap-1.5 p-2 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)]">

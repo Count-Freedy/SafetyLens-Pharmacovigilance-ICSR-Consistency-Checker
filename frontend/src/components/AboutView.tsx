@@ -1,9 +1,4 @@
 import { ArrowUpRight, Code2, ExternalLink, Github, GitPullRequest, Scale, ShieldCheck, Wrench } from "lucide-react";
-import { InteractiveDotGrid } from "./InteractiveDotGrid";
-
-interface Props {
-  theme: "dark" | "light";
-}
 
 const PROFILE_URL = "https://github.com/Count-Freedy";
 const REPO_URL = "https://github.com/Count-Freedy/SafetyLens-Pharmacovigilance-ICSR-Consistency-Checker";
@@ -39,11 +34,9 @@ const CONTRIB_AREAS = [
   },
 ];
 
-export function AboutView({ theme }: Props) {
+export function AboutView() {
   return (
     <div className="relative w-full overflow-x-clip">
-      <InteractiveDotGrid theme={theme} />
-
       <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 pt-24 sm:pt-28 pb-12 space-y-10 animate-fade-in">
         {/* Maintainer Card — Minimal Geometric CF Emblem (No real name, no headshot) */}
         <section className="glass-panel rounded-3xl p-7 sm:p-9 flex flex-col sm:flex-row items-center sm:items-start gap-7 overflow-hidden relative">

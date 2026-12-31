@@ -478,12 +478,12 @@ export function ReviewQueueView({
           </div>
 
           {/* Right rich detail pane */}
-          <div className="glass-panel rounded-2xl p-6">
+          <div data-tour="review-briefing" className="glass-panel rounded-2xl p-6">
             {activeFinding && renderFindingBody(activeFinding)}
           </div>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div data-tour="review-briefing" className="space-y-4">
           {filtered.map((f) => (
             <article key={f.finding_hash} className="glass-panel glass-panel-hover rounded-2xl p-6">
               {renderFindingBody(f)}
