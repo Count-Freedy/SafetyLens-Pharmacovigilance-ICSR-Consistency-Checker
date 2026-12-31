@@ -14,8 +14,8 @@ All metrics below are generated directly from running `python main.py eval --wri
 | Clean / hard-negative false-positive rate (FPR) | **0.0%** (0/9 cases) |
 | Micro Precision / Recall / F1 / F2 | 1.000 / 1.000 / 1.000 / 1.000 |
 | Macro Precision / Recall / F1 / F2 | 1.000 / 1.000 / 1.000 / 1.000 |
-| Mean latency (`50` batch runs) | **3.346 ms/case** |
-| p95 latency (`50` batch runs) | **6.132 ms/case** |
+| Mean latency (`50` batch runs) | **2.733 ms/case** |
+| p95 latency (`50` batch runs) | **2.830 ms/case** |
 
 ## Bucket Accuracy
 
@@ -54,7 +54,7 @@ None — 100% exact `(case × check)` agreement across all benchmark cases.
 
 - **F2 emphasis:** Weighting recall twice as heavily as precision (`F2`) reflects pharmacovigilance risk asymmetry, where missing a hospitalisation flag (`C5`) or wrong suspect product (`C7`) carries greater regulatory and safety consequence than reviewing an extra alert.
 - **Hard-negative specificity:** Zero false positives on negated/historical hospitalisations, Unicode microgram conversions (`500 µg` = `0.5 mg`), DMY/partial dates, concomitant medications, and cross-jurisdiction label differences confirms key scope guardrails work as designed.
-- **Performance:** Measured mean latency of **3.35 ms/case** (p95 **6.13 ms/case**) supports the decoupled pre-lock architecture without degrading safety database response times.
+- **Performance:** Measured mean latency of **2.73 ms/case** (p95 **2.83 ms/case**) supports the decoupled pre-lock architecture without degrading safety database response times.
 - **Key limitation (template leakage):** Rules and benchmark cases were authored together for functional verification. Evaluating real generalization requires an independently phrased hold-out set (e.g., paraphrased narratives, OCR noise, and multi-patient literature cases) plus reviewer-logged precision from live feedback.
 
 ## Adversarial Stress Test & Low-Prevalence Simulation

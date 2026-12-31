@@ -13,7 +13,7 @@ export function SiteFooter({ onNavigate }: Props) {
   const [copied, setCopied] = useState(false);
 
   const copyInstall = () => {
-    navigator.clipboard?.writeText("python -m uvicorn api.server:app").then(() => {
+    navigator.clipboard?.writeText("docker compose up --build").then(() => {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     });
@@ -104,7 +104,7 @@ export function SiteFooter({ onNavigate }: Props) {
               className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--surface-inset)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] font-mono text-xs text-[var(--text-primary)] cursor-pointer transition"
               title="Copy CLI install command"
             >
-              <span className="truncate">$ python -m uvicorn api.server:app</span>
+              <span className="truncate">$ docker compose up --build</span>
               {copied ? <Check className="w-3.5 h-3.5 text-accent-emerald shrink-0" /> : <Copy className="w-3.5 h-3.5 text-accent-ember shrink-0" />}
             </button>
             <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">

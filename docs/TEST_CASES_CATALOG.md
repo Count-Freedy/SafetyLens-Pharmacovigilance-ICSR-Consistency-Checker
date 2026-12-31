@@ -2,7 +2,7 @@
 
 Every case ID, sample file, label reference, and pytest count in this catalog is taken directly from the repository (`data/cases/manifest.json`, `data/e2b_samples/`, `data/labels/`, and `tests/`).
 
-> **Current baseline:** **25** synthetic benchmark cases · **1** ICH E2B(R3) XML sample · **5** reference labels · **6** test modules (**65 collected tests**).  
+> **Current baseline:** **25** synthetic benchmark cases · **1** ICH E2B(R3) XML sample · **5** reference labels · **7** test modules (**88 collected tests**).  
 > *Note: Full aggregate metrics and latency timings live in the auto-generated [EVALUATION.md](EVALUATION.md).*
 
 ---
@@ -69,7 +69,7 @@ Here is what happens step by step when `ICSR-103` (`data/cases/case_03_seriousne
 
 ---
 
-## 4. Automated Test Suite (`tests/` — 65 Collected Tests)
+## 4. Automated Test Suite (`tests/` — 88 Collected Tests)
 
 | Test File | Test Functions | Collected Tests | Coverage Scope |
 | :--- | ---: | ---: | :--- |
@@ -79,7 +79,8 @@ Here is what happens step by step when `ICSR-103` (`data/cases/case_03_seriousne
 | `tests/test_holdout_and_feedback.py` | 4 | 4 | Independently phrased hold-out narratives, JSONL feedback loop & noisy-rule alert, disabled-by-default LLM hook invariants, HTML workbench export & CLI smoke |
 | `tests/test_v02_features.py` | 4 | 4 | E2B(R3) XML loader & UCUM mapping, Completeness vs Consistency readiness separation, stress test channels, CLI `--strict` exit code `2` & quadrant HTML |
 | `tests/test_api.py` | 4 | 4 | FastAPI `/api/overview`, `/api/cases/{id}`, `/api/findings`, `/api/export/{json,csv}`, `/api/analyze-text` (E2B XML), and `/api/stress` |
-| **Total** | **40** | **65** | *Current baseline prior to Phase 5 security & edge-case test expansion* |
+| `tests/test_security_and_hardening.py` | 23 | 23 | XML security (XXE, Billion Laughs, DTD, malformed XML, bad/range age, bad page/version, missing drug), FastAPI hardening (`/api/health`, `/api/ready`, security headers, CORS allowlist, `413` `2 MB` body cap, `400`/`404`/`422` schemas), multi-drug & edge-case checks, CLI `readiness`/`--strict` exit codes |
+| **Total** | **63** | **88** | *`v1.0.0` production baseline* |
 
 ---
 
@@ -99,7 +100,7 @@ Here is what happens step by step when `ICSR-103` (`data/cases/case_03_seriousne
 ## 6. Reproduce Everything Locally
 
 ```bash
-# Run all 65 automated tests
+# Run all 88 automated tests
 python -m pytest -v
 
 # Check the single ICH E2B(R3) XML sample with strict gate (exits 2 on HOLD_BEFORE_LOCK)

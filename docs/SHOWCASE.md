@@ -91,7 +91,7 @@ Normal validation checks confirm each box is filled in and properly formatted. *
 <details>
 <summary><strong>Step 5 — Real ICH E2B(R3) XML Ingestion Example</strong></summary>
 
-SafetyLens reads `data/e2b_samples/sample_e2b_r3_icsr.xml` directly using Python's stdlib XML parser — converting UCUM interval `<G.k.4.r.2>0.5</G.k.4.r.2><G.k.4.r.3>d</G.k.4.r.3>` into `"twice daily"` and mapping `<E.i.3.2c>false</E.i.3.2c>` and `<E.i.7>1</E.i.7>`:
+SafetyLens reads `data/e2b_samples/sample_e2b_r3_icsr.xml` directly using `defusedxml` (with explicit `<!DOCTYPE` / `<!ENTITY` rejection) — converting UCUM interval `<G.k.4.r.2>0.5</G.k.4.r.2><G.k.4.r.3>d</G.k.4.r.3>` into `"twice daily"` and mapping `<E.i.3.2c>false</E.i.3.2c>` and `<E.i.7>1</E.i.7>`:
 
 ```bash
 python main.py check data/e2b_samples/sample_e2b_r3_icsr.xml --strict

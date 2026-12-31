@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11+"/>
   <img src="https://img.shields.io/badge/Frontend-React_19_%2B_TS_%2B_Three.js-06b6d4?logo=react&logoColor=white" alt="React + Three.js"/>
   <img src="https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
-  <img src="https://img.shields.io/badge/Tests-65%20passed-22c55e" alt="65 Tests Passed"/>
+  <img src="https://img.shields.io/badge/Tests-88%20passed-22c55e" alt="88 Tests Passed"/>
   <img src="https://img.shields.io/badge/API%20Key-Not%20Required-0ea5e9" alt="Offline Core"/>
   <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"/>
 </p>
@@ -98,7 +98,7 @@ Measured via `python main.py eval --write-doc` (`50` repeated batch runs) and `p
 
 | Metric | Measured Result | What It Means |
 | :--- | :--- | :--- |
-| Automated test suite (`pytest`) | **`65 passed`** | Parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, E2B XML, readiness gate, stress tests, HTML export, and FastAPI integration |
+| Automated test suite (`pytest`) | **`88 passed`** | Parsers, clean-zero baselines, hard negatives, paraphrased hold-outs, E2B XML & XXE security, FastAPI hardening, readiness gate, stress tests, HTML export, and CLI smoke tests |
 | Frontend build (`tsc -b && vite build`) | **0 errors · 0 vulnerabilities** | Strict TypeScript + production Vite bundle (`React 19`, `Tailwind v4`, `Three.js`) |
 | Benchmark cases / planted pairs | `25` cases / `18` `(case × check)` pairs | Covers clean baselines, consistency defects, hard negatives, and edge cases |
 | Clean & hard-negative FPR | **`0.0%`** (`0 / 9` cases) | Zero false alarms on clean baselines, negated/historical hospitalisations, `500 µg = 0.5 mg`, DMY/partial dates, and valid US vs EU label versions |
@@ -143,7 +143,7 @@ python -m uvicorn api.server:app --host 127.0.0.1 --port 8000
 ### 3. CLI Workflows (Pre-Lock Gate, Exports, Eval & Feedback)
 
 ```bash
-# Run full test suite (65 tests)
+# Run full test suite (88 tests)
 python -m pytest -v
 
 # Check a single JSON or ICH E2B(R3) XML (--strict exits 2 on HOLD_BEFORE_LOCK)
@@ -167,9 +167,17 @@ python main.py health
 
 *(Optional standalone Streamlit UI: `pip install streamlit && streamlit run app.py`.)*
 
-### 4. Production Self-Hosting (Upcoming in `v1.0.0`)
+### 4. Production Self-Hosting (`pip install .` & Docker)
 
-Phase 5 will add the installable `safetylens` CLI package entry point (`pip install .`) plus a multi-stage `Dockerfile` and `docker-compose.yml` bundling the compiled React/Three.js UI and hardened FastAPI server in one non-root container. Until then, run directly via `python main.py` and `python -m uvicorn api.server:app`.
+```bash
+# Option A: Install CLI entry point (`safetylens`) locally
+pip install .
+safetylens check data/e2b_samples/sample_e2b_r3_icsr.xml --strict
+
+# Option B: One-command non-root Docker self-hosting (UI + hardened FastAPI)
+docker compose up --build
+# Open http://127.0.0.1:8000 (health probe: /api/health, readiness: /api/ready)
+```
 
 ---
 
@@ -187,7 +195,7 @@ Phase 5 will add the installable `safetylens` CLI package entry point (`pip inst
 │   ├── cases/                    # 25 synthetic benchmark cases + ground-truth manifest.json
 │   ├── labels/                   # Illustrative versioned reference labels (EU/US)
 │   └── e2b_samples/              # Sample ICH E2B(R3)-tagged XML case
-├── tests/                        # 65 pytest unit, clean-baseline, hold-out, stress, and API tests
+├── tests/                        # 88 pytest unit, clean-baseline, hold-out, stress, security, and API tests
 ├── docs/                         # SHOWCASE.md, assets/, ARCHITECTURE, TECH_STACK, CHECKS, EVALUATION, GOVERNANCE
 └── .github/workflows/            # ci.yml (Python + Frontend build) & pages.yml (GitHub Pages 3D Studio deployment)
 ```
@@ -200,7 +208,7 @@ Phase 5 will add the installable `safetylens` CLI package entry point (`pip inst
 | :--- | :--- |
 | [docs/PLAIN_ENGLISH_GUIDE.md](docs/PLAIN_ENGLISH_GUIDE.md) | 60-second zero-jargon introduction (*Checklist Form vs. Doctor's Note*) |
 | [docs/PROBLEM_AND_SOLUTION.md](docs/PROBLEM_AND_SOLUTION.md) | Problem statement, engineering trade-offs, deployment modes & boundaries |
-| [docs/TEST_CASES_CATALOG.md](docs/TEST_CASES_CATALOG.md) | Verifiable catalog of all 25 benchmark cases, E2B XML, and 65 tests |
+| [docs/TEST_CASES_CATALOG.md](docs/TEST_CASES_CATALOG.md) | Verifiable catalog of all 25 benchmark cases, E2B XML, and 88 tests |
 | [docs/SHOWCASE.md](docs/SHOWCASE.md) | 3D isometric previews, interactive `<details>` tour, live sample outputs |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System flow, module boundaries, data contracts, design invariants |
 | [docs/TECH_STACK.md](docs/TECH_STACK.md) | Tech stack, non-dependencies, and production upgrade mapping |

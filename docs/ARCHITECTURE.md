@@ -85,13 +85,13 @@ flowchart LR
 ├── requirements.txt              # Python runtime + FastAPI + test dependencies
 ├── main.py                       # CLI entry point (check, batch, readiness, eval, stress, feedback, health)
 ├── app.py                        # Optional standalone Streamlit reviewer workbench
-├── api/server.py                 # FastAPI REST API + SPA static host
+├── api/server.py                 # Hardened FastAPI REST API + SPA static host
 ├── scripts/
 │   └── export_static_data.py     # Exports JSON/CSV snapshots for GitHub Pages
 ├── safetylens/
 │   ├── config.py                 # Typed TOML configuration loader
 │   ├── models.py                 # CaseRecord, SourceDoc, LabelRef, Finding, FeedbackRecord
-│   ├── e2b_loader.py             # Read-only ICH E2B(R3)-style XML adapter + UCUM mapping
+│   ├── e2b_loader.py             # DefusedXML ICH E2B(R3)-style XML adapter + UCUM mapping
 │   ├── readiness.py              # Orthogonal Completeness x Consistency pre-lock gate
 │   ├── scoring.py                # Risk scoring + OCR/transposition uncertainty analysis
 │   ├── feedback.py               # Append-only feedback store + per-rule health metrics
@@ -110,7 +110,7 @@ flowchart LR
 │       ├── data/glossary.ts      # Plain-English metadata for C1–C15, tags, presets & tour
 │       └── components/           # Logo, Navbar, Footer, CommandPalette, DotGrid, 3D scenes & views
 ├── data/                         # Synthetic cases (25), labels (5), E2B(R3) XML sample (1)
-├── tests/                        # Unit, clean-baseline, edge-case, hold-out, and API tests (65)
+├── tests/                        # Unit, clean-baseline, edge-case, hold-out, security, and API tests (88)
 └── docs/                         # Guides, architecture, evaluation, assets (Obsidian/Ember SVGs)
 ```
 
