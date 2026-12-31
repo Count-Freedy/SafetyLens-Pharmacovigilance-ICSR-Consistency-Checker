@@ -19,7 +19,7 @@ interface Props {
 const MARQUEE_ITEMS = [
   "ICH E2B(R3) XML",
   "15 DETERMINISTIC RULES",
-  "~3.35 MS/CASE",
+  "~2.73 MS/CASE",
   "0.0% CLEAN FPR",
   "ZERO LLM HALLUCINATIONS",
   "NO LOGIN REQUIRED",
@@ -392,7 +392,7 @@ export function OverviewView({ theme, onNavigate }: Props) {
                       />
                     ))}
                   </div>
-                  <span className="text-[10px] font-mono text-[var(--text-muted)]">Benchmark mean: 3.35 ms/case</span>
+                  <span className="text-[10px] font-mono text-[var(--text-muted)]">Benchmark mean: 2.73 ms/case</span>
                 </div>
               </div>
             </div>
@@ -590,7 +590,7 @@ export function OverviewView({ theme, onNavigate }: Props) {
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             {[
-              { label: "Benchmark mean (50 runs)", val: "3.35 ms", sub: "~299 cases/sec", tone: "text-accent-ember" },
+              { label: "Benchmark mean (50 runs)", val: "2.73 ms", sub: "~366 cases/sec", tone: "text-accent-ember" },
               { label: "Clean / Hard-Neg FPR", val: "0.0%", sub: "0 / 9 false alarms", tone: "text-accent-emerald" },
               { label: "Spelling & Paraphrase F1", val: "1.000", sub: "UK/US · q12h · ALL CAPS", tone: "text-[var(--text-primary)]" },
               { label: "OCR Noise F1", val: "0.971", sub: "Honest drop on 5 mq / 5O mg", tone: "text-accent-amber" },

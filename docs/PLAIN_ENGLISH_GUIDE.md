@@ -37,7 +37,7 @@ Every single box on the left looks completely normal *by itself*. You only spot 
 ## What SafetyLens Actually Does (and Doesn't Do)
 
 1. **It checks every case, not just a random sample.**  
-   Instead of having someone spot-check 5% of files at the end of the month, SafetyLens scans **100% of cases** in a few milliseconds each (~3.35 ms per case on our benchmark).
+   Instead of having someone spot-check 5% of files at the end of the month, SafetyLens scans **100% of cases** in a few milliseconds each (~2.73 ms per case on our benchmark).
 2. **It uses strict rules — not an AI chatbot that guesses.**  
    You don't need an API key, an internet connection, or a language model. If a number is off, SafetyLens checks it with exact decimal math (`500 µg = 0.5 mg`). If a note says *"no hospitalisation"* or *"hospitalised in 2019 for something else"*, context rules know to leave it alone instead of crying wolf.
 3. **It never edits a case behind your back.**  

@@ -62,7 +62,7 @@ flowchart LR
 
 ## Key Architectural Decisions
 
-1. **Decoupled read-only sidecar:** Cases are loaded from JSON or ICH E2B(R3) XML snapshots without mutating the source database or blocking case entry. Deterministic checks run in **~3.35 ms/case** mean latency.
+1. **Decoupled read-only sidecar:** Cases are loaded from JSON or ICH E2B(R3) XML snapshots without mutating the source database or blocking case entry. Deterministic checks run in **~2.73 ms/case** mean latency (`p95 2.83 ms`, 50-run benchmark).
 2. **Configuration over code:** All file locations, synonym dictionaries, unit aliases, negation/temporality triggers, dose/date tolerances, risk weights, and feedback-alert thresholds live in `config.toml` rather than Python modules.
 3. **Strict five-part finding contract:** Every check emits immutable `Finding` records separating:
    - **What was found** — specific field, statement, or assessment needing review

@@ -84,7 +84,7 @@ Normal validation checks confirm each box is filled in and properly formatted. *
 | **F1 Score** | Balanced single score combining Precision & Recall equally | Overall detector quality |
 | **F2 Score** | Weights Recall **2× higher** than Precision | Prioritizes catching serious safety issues first |
 | **FPR (`0.0%`)** | Clean cases falsely flagged by mistake | Zero false alarms on quiet days |
-| **`ms/case` (`3.35 ms`)** | Time to run all 15 checks on one complete report | Scans ~300 cases per second with zero slowdown |
+| **`ms/case` (`2.73 ms`)** | Time to run all 15 checks on one complete report | Scans ~366 cases per second with zero slowdown |
 
 </details>
 
@@ -109,7 +109,7 @@ python main.py check data/e2b_samples/sample_e2b_r3_icsr.xml --strict
 ```mermaid
 flowchart LR
     U["Safety Reviewer / QA"] --> IN["Case Input\nJSON · ICH E2B(R3) XML · Guided Form"]
-    IN --> ENG["SafetyLens Engine\n~3.35 ms/case · Offline & Read-Only"]
+    IN --> ENG["SafetyLens Engine\n~2.73 ms/case · Offline & Read-Only"]
     ENG --> GATE{"Pre-Lock Gate"}
     GATE -- "Risk ≥ 80" --> H["HOLD_BEFORE_LOCK\n(Exit code 2 under --strict)"]
     GATE -- "Risk 35–79" --> R["REVIEW_RECOMMENDED"]

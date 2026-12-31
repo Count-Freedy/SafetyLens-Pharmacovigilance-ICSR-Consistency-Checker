@@ -304,7 +304,7 @@ export function WorkbenchView({ theme, initialCaseId, onClearInitialCase }: Prop
                   {overview.ms_per_case.toFixed(2)} ms/case
                   <InfoTip
                     title="Live local batch avg (this run)"
-                    body="Measured on this local batch run. Compare against the 50-run benchmark mean of 3.35 ms/case (p95 6.13 ms) documented in docs/EVALUATION.md."
+                    body="Measured on this local batch run. Compare against the 50-run benchmark mean of 2.73 ms/case (p95 2.83 ms) documented in docs/EVALUATION.md."
                   />
                 </span>
                 <span className="px-2.5 py-1 rounded-full bg-ember-soft border text-accent-ember inline-flex items-center gap-1.5 font-semibold">

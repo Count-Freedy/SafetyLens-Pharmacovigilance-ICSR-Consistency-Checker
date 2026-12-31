@@ -34,7 +34,7 @@
 
 Standard safety-database validation checks only answer *"Is every required field filled in and formatted properly?"* — so **`50 mg`**, **`Once daily`**, **`Not hospitalised`**, and **`Recovered`** all pass individually even when the attached doctor's letter says **`5 mg tablet`**, **`twice daily`**, **`hospitalised 2 days`**, and **`not fully resolved`**.
 
-SafetyLens checks **100% of cases** deterministically in **~3.35 ms/case** (no sampling delay, no LLM hallucinations, no database slowdown, zero autonomous edits) and emits calm, traceable **five-part review briefings** that keep qualified human reviewers in control.
+SafetyLens checks **100% of cases** deterministically in **~2.73 ms/case** (no sampling delay, no LLM hallucinations, no database slowdown, zero autonomous edits) and emits calm, traceable **five-part review briefings** that keep qualified human reviewers in control.
 
 <details>
 <summary><strong>New to ICSRs / Pharmacovigilance? Click for a 30-second plain-English overview</strong></summary>
@@ -103,7 +103,7 @@ Measured via `python main.py eval --write-doc` (`50` repeated batch runs) and `p
 | Benchmark cases / planted pairs | `25` cases / `18` `(case × check)` pairs | Covers clean baselines, consistency defects, hard negatives, and edge cases |
 | Clean & hard-negative FPR | **`0.0%`** (`0 / 9` cases) | Zero false alarms on clean baselines, negated/historical hospitalisations, `500 µg = 0.5 mg`, DMY/partial dates, and valid US vs EU label versions |
 | Micro / Macro P / R / F1 / F2 | **`1.000 / 1.000 / 1.000 / 1.000`** | Exact functional verification across all 15 rules *(see template-leakage note below)* |
-| Mean / p95 processing latency | **`3.346 ms/case`** / **`6.132 ms/case`** | **~299 cases/sec** (>3× faster than initial `11.07 ms/case` after regex caching & precomputed fast-rejects) |
+| Mean / p95 processing latency | **`2.733 ms/case`** / **`2.830 ms/case`** | **~366 cases/sec** (>4× faster than initial `11.07 ms/case` after regex caching & precomputed fast-rejects) |
 
 ### Adversarial Stress Test & Low-Prevalence Simulation
 
